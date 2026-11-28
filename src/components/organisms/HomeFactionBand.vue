@@ -368,18 +368,27 @@ const sizes = '(min-width: 960px) 1950px, 100vw';
     clip-path: polygon(2.75rem 0, 100% 0, 100% 100%, 0.25rem 100%);
   }
 
+  .c-factions__item {
+    --text-b: calc(1.75rem + var(--tilt-d) * (var(--i) / var(--n) + 0.22));
+  }
+
   .c-factions__glow {
     background:
-      linear-gradient(to top, rgba(var(--rgb-bg), 0.92) 0%, rgba(var(--rgb-bg), 0.55) 38%, transparent 66%),
+      linear-gradient(
+        to top,
+        rgba(var(--rgb-bg), 0.92) 0,
+        rgba(var(--rgb-bg), 0.86) calc(var(--text-b) + 4rem),
+        rgba(var(--rgb-bg), 0.55) calc(var(--text-b) + 9rem),
+        transparent calc(var(--text-b) + 17rem)
+      ),
       radial-gradient(130% 60% at 45% 100%, var(--faction-glow-strong), transparent 72%);
   }
 
-  /* The text climbs with the band's bottom edge, so every slice keeps the same air under its name. */
   .c-factions__text {
     position: absolute;
     left: 1.5rem;
     right: 3.25rem;
-    bottom: calc(1.75rem + var(--tilt-d) * (var(--i) / var(--n) + 0.22));
+    bottom: var(--text-b);
     gap: 0.375rem;
   }
 
