@@ -3,7 +3,7 @@
 import BaseLink from '@/components/atoms/BaseLink.vue';
 import Breadcrumbs from '@/components/molecules/Breadcrumbs.vue';
 import { t } from '@/content';
-import { bosses, characters, incursionsHeroCards } from '@/data/universe';
+import { BOSS_PAINTING_HEIGHT_AT_960, bosses, characters, incursionsHeroCards } from '@/data/universe';
 import { asset, pictureSources, to } from '@/site/links';
 import { scaledSizes } from '@/site/pageScale';
 
@@ -28,7 +28,7 @@ const squad = SQUAD_IDS.flatMap((id) => {
   const art = characters.find((character) => character.id === id)?.art.src;
   return art ? [{ id, feathered: FEATHERED.includes(id), ...picture(art) }] : [];
 });
-const hands = incursionsHeroCards.hands.map(({ painting, height }) => ({ height, ...picture(`/incursions/hand-${painting}-960.webp`) }));
+const hands = incursionsHeroCards.hands.map(({ src, height }) => ({ height, ...picture(src) }));
 const designs = incursionsHeroCards.designs.map((id) => picture(`/incursions/design-${id}-480.webp`));
 const mutation = picture(`/incursions/back-${incursionsHeroCards.mutationBack}-480.webp`);
 </script>
@@ -39,7 +39,7 @@ const mutation = picture(`/incursions/back-${incursionsHeroCards.mutationBack}-4
       <span class="c-inc-hero__sky"></span>
       <picture v-if="boss" class="c-inc-hero__boss">
         <source v-for="source in boss.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="scaledSizes(SIZES.boss)" />
-        <img :src="boss.src" alt="" width="960" height="1344" fetchpriority="high" decoding="async" />
+        <img :src="boss.src" alt="" width="960" :height="BOSS_PAINTING_HEIGHT_AT_960" fetchpriority="high" decoding="async" />
       </picture>
       <span class="c-inc-hero__haze"></span>
       <picture

@@ -193,7 +193,8 @@ export const router = createRouter({
       if (el) return glideToElement(el, from === START_LOCATION).then(() => false as const);
       return { el: target.hash, behavior: prefersReducedMotion() ? 'auto' : 'smooth' };
     }
-    return { top: 0 };
+    jumpTo(0);
+    return false;
   },
 });
 

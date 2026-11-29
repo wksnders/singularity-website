@@ -11,6 +11,7 @@ import MarkdownBlock from '@/components/molecules/MarkdownBlock.vue';
 import ScrollSpyRail from '@/components/molecules/ScrollSpyRail.vue';
 import SectionIndex from '@/components/molecules/SectionIndex.vue';
 import SectionBand from '@/components/molecules/SectionBand.vue';
+import CalebrenaHero from '@/components/organisms/CalebrenaHero.vue';
 import PageHero from '@/components/organisms/PageHero.vue';
 import TerminusHero from '@/components/organisms/TerminusHero.vue';
 import { useDocumentTitle } from '@/composables/useDocumentTitle';
@@ -33,7 +34,13 @@ const slug = computed(() => `universe/incursions/${props.aiId}`);
 const { has: hasLore, meta } = useEntityDoc(() => slug.value);
 const challenge = computed(() => meta('challenge', t('incursion.challengePlaceholder')));
 
-const terminus = computed(() => props.aiId === 'paths-of-terminus');
+const OWN_HEROES: Partial<Record<string, 'terminus' | 'calebrena'>> = { 'paths-of-terminus': 'terminus', calebrena: 'calebrena' };
+const ownHero = computed(() => OWN_HEROES[props.aiId]);
+
+const heroCrumbs = computed(() => [
+  { label: t('ia.universe.incursions.label'), to: to('incursions') },
+  { label: ai.value?.name ?? '' },
+]);
 
 const sections = computed<SectionEntry[]>(() => [
   { id: 'lore', label: t('incursion.sections.lore') },
@@ -49,14 +56,13 @@ useDocumentTitle(() => ai.value?.name ?? t('incursion.missingTitle'));
 
 <template>
   <div v-if="ai" class="inc1">
-    <TerminusHero v-if="terminus" id="encounter-hero" :title="ai.name" :mark="ai.brand">
-      <Breadcrumbs
-        :crumbs="[
-          { label: t('ia.universe.incursions.label'), to: to('incursions') },
-          { label: ai.name },
-        ]"
-      />
+    <TerminusHero v-if="ownHero === 'terminus'" id="encounter-hero" :title="ai.name" :mark="ai.brand">
+      <Breadcrumbs :crumbs="heroCrumbs" />
     </TerminusHero>
+
+    <CalebrenaHero v-else-if="ownHero === 'calebrena'" id="encounter-hero" :title="ai.name">
+      <Breadcrumbs :crumbs="heroCrumbs" />
+    </CalebrenaHero>
 
     <PageHero
       v-else
@@ -93,7 +99,7 @@ useDocumentTitle(() => ai.value?.name ?? t('incursion.missingTitle'));
       <SectionIndex :sections="sections" />
     </PageHero>
 
-    <ScrollSpyRail :key="aiId" :sections="sections" :hide-over-id="terminus ? 'encounter-hero' : undefined" />
+    <ScrollSpyRail :key="aiId" :sections="sections" :hide-over-id="ownHero ? 'encounter-hero' : undefined" />
 
     <SectionBand id="lore" class="l-band--line-top" :heading="t('incursion.sections.lore')">
       <MonoLabel tone="faint">{{ t('incursion.loreNote') }}</MonoLabel>

@@ -1519,14 +1519,38 @@ export const bossWall: string[] = [
   'calebrena-world-breaker',
 ].map((id) => bossPainting(bosses.find((b) => b.id === id)?.cardId ?? id, 480));
 
-/** Hand paintings are keyed as bossPainting keys a painting (height at 960 wide); the design faces and mutation back keep the locale suffix their files carry. */
+const HAND_HEIGHTS_AT_960 = {
+  'TI-069X': 889,
+  'TI-070X': 1197,
+  'TI-071X': 920,
+  'TI-072X': 1115,
+  'TI-073X': 923,
+  'TI-074X': 895,
+  'TI-075X': 1086,
+  'TI-076X': 878,
+  'TI-077X': 822,
+} as const;
+
+export type HandKey = keyof typeof HAND_HEIGHTS_AT_960;
+
+export const handPainting = (key: HandKey, width: number) => `/incursions/hand-${key}-${width}.webp`;
+
+export const BOSS_PAINTING_HEIGHT_AT_960 = 1344;
+
+const hand = (painting: HandKey) => ({ painting, src: handPainting(painting, 960), height: HAND_HEIGHTS_AT_960[painting] });
+
 export const incursionsHeroCards = {
-  hands: [
-    { painting: 'TI-074X', height: 895 },
-    { painting: 'TI-069X', height: 889 },
-  ],
+  hands: (['TI-074X', 'TI-069X'] as const).map(hand),
   designs: ['TI-127D-EN', 'TI-122D-EN', 'TI-125D-EN'],
   mutationBack: 'calebrena-mutation-EN',
+};
+
+const worldBuilder = bosses.find((b) => b.id === 'calebrena-world-builder');
+
+/** Hand i sits under letter i of the hero's title. */
+export const calebrenaHeroArt = {
+  painting: worldBuilder && { ...worldBuilder.art, height: BOSS_PAINTING_HEIGHT_AT_960 },
+  hands: (['TI-077X', 'TI-075X', 'TI-070X', 'TI-076X', 'TI-069X', 'TI-074X', 'TI-073X', 'TI-072X', 'TI-071X'] as const).map(hand),
 };
 
 /** Its alt text is `incursions.unlocks.packAlt` in ui.json. */
