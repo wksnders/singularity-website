@@ -79,9 +79,11 @@ const exit = computed(() => {
       ? { label: t('cardsPage.exit.character'), to: to('character', { characterId: row.slug }) }
       : row.kind === 'programs'
         ? { label: t('cardsPage.exit.brand'), to: to('brand', { brandId: row.brandIds[0] }) }
-        : row.kind === 'architech'
-          ? { label: t('cardsPage.exit.incursions'), to: to('incursions') }
-          : { label: t('cardsPage.exit.rules'), to: to('rules') };
+        : row.kind === 'bosses'
+          ? { label: t('cardsPage.exit.encounter'), to: to('incursion', { aiId: row.boss.encounterId }) }
+          : row.kind === 'architech'
+            ? { label: t('cardsPage.exit.incursions'), to: to('incursions') }
+            : { label: t('cardsPage.exit.rules'), to: to('rules') };
   return router.resolve(target.to).path === route.path ? null : target;
 });
 </script>

@@ -1390,10 +1390,14 @@ export const rogueAIs: RogueAI[] = [
 export const bossPainting = (printedId: string, width: number) =>
   `/incursions/${printedId.replace(/-[A-Z]{2}$/, '')}-${width}.webp`;
 
-const boss = (input: Omit<Boss, 'set' | 'art'>): Boss => ({
+/** Card faces keep the locale suffix, unlike bossPainting. */
+export const bossCardFace = (printedId: string, width: number) => `/incursions/card-${printedId}-${width}.webp`;
+
+const boss = (input: Omit<Boss, 'set' | 'art' | 'cardArt'>): Boss => ({
   ...input,
   set: 'INC',
   art: { ...noArt, src: bossPainting(input.cardId, 960), alt: `${input.name}, ${input.epithet}, boss painting` },
+  cardArt: { ...noArt, src: bossCardFace(input.cardId, 960), alt: `${input.name}, ${input.epithet}, boss card` },
 });
 
 export const bosses: Boss[] = [

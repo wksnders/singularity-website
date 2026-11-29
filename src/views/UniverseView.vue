@@ -31,7 +31,7 @@ import {
 import { useQueryFilter } from '@/composables/useQueryFilter';
 import { provideSections } from '@/composables/useSections';
 import { matchesQuery, nameHaystack, searchHaystack } from '@/site/cardText';
-import { cardRows } from '@/site/cards';
+import { cardRows, listedRows } from '@/site/cards';
 import { characterFactionOptions, factionTags } from '@/site/characters';
 import { pictureSources, to } from '@/site/links';
 import type { Art, Character } from '@/data/types';
@@ -137,7 +137,7 @@ const encounterFaces = rogueAIs.map((ai) => {
 const hand = wallRows[0].slice(0, 4);
 
 const dbCounts = [
-  { label: 'cardsPage.countMany', n: cardRows.length },
+  { label: 'cardsPage.countMany', n: listedRows.length },
   { label: 'faction.stats.programs', n: cardRows.filter((row) => row.kind === 'programs').length },
   { label: 'faction.stats.characters', n: cardRows.filter((row) => row.kind === 'characters').length },
 ];

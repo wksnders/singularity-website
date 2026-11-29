@@ -19,19 +19,23 @@ import {
   ALL,
   CARD_TILE_SIZES,
   EXTRA_FACETS,
+  GAMES,
   PRINTED_TOTAL,
   SORTS,
   TRANSCRIBED_TOTAL,
   cardBySlug,
   cardRows,
   facetGroups,
+  facetsWithin,
+  inGame,
   isDefault,
+  listedRows,
   matches,
   sortRows,
 } from '@/site/cards';
 import { asset, pictureSources, soon, to } from '@/site/links';
 import { pageScale } from '@/site/pageScale';
-import type { FacetKey, SortKey } from '@/site/cards';
+import type { CardRow, FacetKey, FacetState, Game, SortKey } from '@/site/cards';
 
 const OVERLAP = 64;
 
@@ -58,25 +62,49 @@ watch(db.query, (value) => {
 const searchField = ref<HTMLInputElement | null>(null);
 const moreOpen = ref(false);
 
+const poolOf = (game: Game) => listedRows.filter((row) => inGame(row, game));
+
 /* The FIELD is the source of truth for what is shown, not the URL: routing is async, so filtering off `db.query` would leave the grid one keystroke behind. */
-const strictRows = computed(() =>
-  cardRows.filter((row) => matches(row, db.facets.value, searchText.value)),
+/* A query matching no whole word widens to the old substring pass rather than dead-ending, and stays strict unless that found something, so a facet emptying the grid is never blamed on the query. */
+function resultsIn(game: Game): { rows: CardRow[]; widened: boolean; facets: FacetState } {
+  const pool = poolOf(game);
+  const facets = game === db.game.value ? db.facets.value : facetsWithin(pool, db.facets.value);
+  const strict = pool.filter((row) => matches(row, facets, searchText.value));
+  const loose =
+    searchText.value.trim() && strict.length === 0
+      ? pool.filter((row) => matches(row, facets, searchText.value, true))
+      : [];
+  return loose.length ? { rows: loose, widened: true, facets } : { rows: strict, widened: false, facets };
+}
+
+/* Every game's count is live, so a search shows at a glance which game holds its matches. */
+const results = computed(
+  () => Object.fromEntries(GAMES.map((game) => [game, resultsIn(game)])) as Record<Game, ReturnType<typeof resultsIn>>,
+);
+const current = computed(() => results.value[db.game.value]);
+const widened = computed(() => current.value.widened);
+const shown = computed(() => sortRows(current.value.rows, db.sort.value));
+
+const groups = computed(() =>
+  facetGroups(poolOf(db.game.value), db.facets.value, searchText.value, widened.value),
 );
 
-/* A query matching no whole word widens to the old substring pass rather than dead-ending, and stays empty unless that found something, so a facet emptying the grid is never blamed on the query. */
-const looseRows = computed(() =>
-  searchText.value.trim() && strictRows.value.length === 0
-    ? cardRows.filter((row) => matches(row, db.facets.value, searchText.value, true))
-    : [],
-);
+const pickGame = (game: Game) => db.setGame(game, results.value[game].facets);
 
-const widened = computed(() => looseRows.value.length > 0);
-
-const shown = computed(() =>
-  sortRows(widened.value ? looseRows.value : strictRows.value, db.sort.value),
-);
-
-const groups = computed(() => facetGroups(db.facets.value, searchText.value, widened.value));
+/** When this game has nothing, the other may: the empty state offers it in one click rather than only Clear. */
+const elsewhere = computed(() => {
+  const here = db.game.value;
+  if (shown.value.length || here === 'all') return null;
+  const game: Game = here === 'incursions' ? 'competitive' : 'incursions';
+  const n = results.value[game].rows.length;
+  if (!n) return null;
+  const fill = (key: string) =>
+    t(`cardsPage.games.${key}`)
+      .replace('{here}', t(`cardsPage.games.${here}`))
+      .replace('{game}', t(`cardsPage.games.${game}`))
+      .replace('{n}', String(n));
+  return { game, body: fill('elsewhereBody'), action: fill('elsewhereAction') };
+});
 
 const phone = useMediaQuery('(max-width: 37.4988em)');
 const extraFacets = computed<FacetKey[]>(() => (phone.value ? [...EXTRA_FACETS, 'box'] : EXTRA_FACETS));
@@ -164,6 +192,20 @@ onMounted(() => {
     :style="{ '--cards-overlap': `${OVERLAP * pageScale}px` }"
   >
     <div class="cards__bar">
+      <div class="cards__games" role="group" :aria-label="t('cardsPage.games.aria')">
+        <button
+          v-for="game in GAMES"
+          :key="game"
+          type="button"
+          class="cards__game"
+          :aria-pressed="db.game.value === game"
+          @click="pickGame(game)"
+        >
+          {{ t(`cardsPage.games.${game}`) }}
+          <span class="cards__game-count">{{ results[game].rows.length }}</span>
+        </button>
+      </div>
+
       <div class="cards__tools">
         <div class="cards__search">
           <label class="l-sr-only" for="card-search">{{ t('cardsPage.searchLabel') }}</label>
@@ -276,9 +318,9 @@ onMounted(() => {
       variant="noResults"
       :kicker="t('filters.noResults')"
       :title="t('cardsPage.emptyTitle')"
-      :body="t('cardsPage.emptyBody')"
-      :action-label="t('filters.clear')"
-      @action="resetAll()"
+      :body="elsewhere?.body ?? t('cardsPage.emptyBody')"
+      :action-label="elsewhere?.action ?? t('filters.clear')"
+      @action="elsewhere ? pickGame(elsewhere.game) : resetAll()"
     />
 
     <div class="cards__foot">
@@ -322,6 +364,50 @@ onMounted(() => {
   background: rgba(var(--rgb-surface), 0.94);
   -webkit-backdrop-filter: blur(0.625rem);
   backdrop-filter: blur(0.625rem);
+}
+
+.cards__games {
+  display: flex;
+  gap: var(--space-3);
+  margin: calc(var(--space-3) * -1) calc(var(--space-3) * -1) 0;
+  padding: 0 var(--space-3);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-line);
+  scrollbar-width: none;
+}
+
+.cards__game {
+  flex: 0 0 auto;
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  min-height: 3.25rem;
+  padding: var(--space-3) 0 0;
+  border: 0;
+  border-bottom: 0.125rem solid transparent;
+  background: none;
+  color: var(--color-ink-soft);
+  font-family: var(--font-label);
+  font-weight: 600;
+  font-size: var(--size-label-m);
+  letter-spacing: var(--track-label-tight);
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cards__game:hover {
+  color: var(--color-accent-text);
+}
+
+.cards__game[aria-pressed='true'] {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-ink);
+}
+
+.cards__game-count {
+  font-weight: 500;
+  color: var(--color-ink-faint);
 }
 
 .cards__tools {
@@ -551,6 +637,12 @@ onMounted(() => {
 @media (min-width: 56.25em) {
   .cards__bar {
     padding: var(--space-4) var(--space-5);
+  }
+
+  .cards__games {
+    gap: var(--space-5);
+    margin: calc(var(--space-4) * -1) calc(var(--space-5) * -1) 0;
+    padding: 0 var(--space-5);
   }
 
   .cards__search {

@@ -1946,6 +1946,7 @@ export const libraryZone: CardText = {
 export const architechDesigns: CardText[] = [
   {
     name: 'Treasure Cache',
+    cardId: 'TI-122D-EN',
     type: 'Patch: Ally',
     subType: 'Architech Design',
     cost: 2,
@@ -1954,6 +1955,7 @@ export const architechDesigns: CardText[] = [
   },
   {
     name: 'Scroll of Dispel Code',
+    cardId: 'TI-123D-EN',
     type: 'Patch: Ally',
     subType: 'Architech Design',
     cost: 2,
@@ -1962,6 +1964,7 @@ export const architechDesigns: CardText[] = [
   },
   {
     name: "Fortune's Cross",
+    cardId: 'TI-124D-EN',
     type: 'Patch: Ally',
     subType: 'Architech Design',
     cost: 2,
@@ -1970,6 +1973,7 @@ export const architechDesigns: CardText[] = [
   },
   {
     name: 'Blessing of One',
+    cardId: 'TI-125D-EN',
     type: 'Patch: Ally',
     subType: 'Architech Design',
     cost: 1,
@@ -1978,6 +1982,7 @@ export const architechDesigns: CardText[] = [
   },
   {
     name: 'Small Boots',
+    cardId: 'TI-126D-EN',
     type: 'Patch: Ally',
     subType: 'Architech Design',
     cost: 1,
@@ -1986,6 +1991,7 @@ export const architechDesigns: CardText[] = [
   },
   {
     name: 'Green Torch',
+    cardId: 'TI-127D-EN',
     type: 'Patch: Ally',
     subType: 'Architech Design',
     cost: 2,
@@ -1994,6 +2000,7 @@ export const architechDesigns: CardText[] = [
   },
   {
     name: 'Skip-Skip',
+    cardId: 'TI-128D-EN',
     type: 'Patch: Ally',
     subType: 'Architech Design',
     cost: 2,
@@ -2002,6 +2009,7 @@ export const architechDesigns: CardText[] = [
   },
   {
     name: 'Rejuvenating Aura',
+    cardId: 'TI-129D-EN',
     type: 'Patch: Ally',
     subType: 'Architech Design',
     cost: 3,
@@ -2010,6 +2018,7 @@ export const architechDesigns: CardText[] = [
   },
   {
     name: 'Protocol of Holding',
+    cardId: 'TI-130D-EN',
     type: 'Patch: Ally',
     subType: 'Architech Design',
     cost: 3,
@@ -2018,6 +2027,7 @@ export const architechDesigns: CardText[] = [
   },
   {
     name: 'Blue Screams',
+    cardId: 'TI-131D-EN',
     type: 'Patch: Ally',
     subType: 'Architech Design',
     cost: 2,
@@ -2026,6 +2036,7 @@ export const architechDesigns: CardText[] = [
   },
   {
     name: 'Rainbow Ink',
+    cardId: 'TI-132D-EN',
     type: 'Patch: Ally',
     subType: 'Architech Design',
     cost: 2,
@@ -2034,6 +2045,7 @@ export const architechDesigns: CardText[] = [
   },
   {
     name: 'Force Cantrip',
+    cardId: 'TI-133D-EN',
     type: 'Patch: Ally',
     subType: 'Architech Design',
     cost: 3,

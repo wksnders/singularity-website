@@ -89,7 +89,8 @@
     },
     "unrevealed": "Not revealed yet",
     "unnamed": "[ unrevealed program ]",
-    "artPlaceholder": "[ printed card 63×88 ]"
+    "artPlaceholder": "[ printed card 63×88 ]",
+    "perPlayer": "per player"
   },
   "universe": {
     "anyFaction": "Any faction",
@@ -671,7 +672,16 @@
       "characters": "Characters",
       "programs": "Programs",
       "architech": "Architech Designs",
-      "environments": "Environments"
+      "environments": "Environments",
+      "bosses": "Bosses"
+    },
+    "games": {
+      "aria": "Which game's cards",
+      "competitive": "Competitive",
+      "incursions": "Incursions",
+      "all": "Both",
+      "elsewhereBody": "Nothing in {here} matches that. {game} has {n}.",
+      "elsewhereAction": "See them in {game}"
     },
     "boxes": {
       "CORE": "Core box",
@@ -694,14 +704,16 @@
     "openCard": "Open",
     "stats": {
       "access": "Brand access",
-      "printing": "Printing"
+      "printing": "Printing",
+      "encounter": "Encounter"
     },
     "noErrata": "No errata affects this card.",
     "exit": {
       "character": "Full character page",
       "brand": "About the brand",
       "incursions": "How Incursions play",
-      "rules": "How the board works, in the rules"
+      "rules": "How the board works, in the rules",
+      "encounter": "The full encounter"
     },
     "exitKeywords": "Keywords in the rules reference",
     "footnote": "{shown} of {total} printed cards are transcribed",
@@ -710,7 +722,8 @@
     "missingDismiss": "Dismiss",
     "kindOne": {
       "character": "Character card",
-      "program": "Program"
+      "program": "Program",
+      "boss": "Boss card"
     },
     "printings": "Printings"
   },

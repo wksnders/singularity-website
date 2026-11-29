@@ -1,4 +1,4 @@
-/* Every control on the card database, held in the URL: `?q= ?face= ?sort= ?type= ?faction= ?set= ?brand= ?printed= ?cost=` are UI state, never a citation form.
+/* Every control on the card database, held in the URL: `?q= ?face= ?sort= ?game= ?type= ?faction= ?set= ?brand= ?printed= ?cost=` are UI state, never a citation form.
 
    `?card=` AND `?printing=` ARE NOT HERE — they belong to `useCardParam`, which every page showing cards uses.
    A PARAM AT ITS DEFAULT IS DELETED, not written, or the first keystroke pins every default into a shared link. */
@@ -7,9 +7,9 @@ import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import { useCardParam, useQueryWriter } from '@/composables/useCardParam';
 import type { CardParamOptions } from '@/composables/useCardParam';
-import { ALL, FACET_KEYS, SORTS, defaultFacets } from '@/site/cards';
+import { ALL, FACET_KEYS, GAMES, SORTS, defaultFacets } from '@/site/cards';
 import { queryString } from '@/site/query';
-import type { FacetKey, FacetState, SortKey } from '@/site/cards';
+import type { FacetKey, FacetState, Game, SortKey } from '@/site/cards';
 
 export type Face = 'art' | 'card';
 
@@ -34,6 +34,10 @@ export function useCardDb(options: CardDbOptions) {
 
   const query = computed(() => str('q') ?? '');
   const face = computed<Face>(() => (str('face') === 'art' ? 'art' : 'card'));
+  const game = computed<Game>(() => {
+    const value = str('game');
+    return GAMES.includes(value as Game) ? (value as Game) : 'competitive';
+  });
   const sort = computed<SortKey>(() => {
     const value = str('sort');
     return SORTS.includes(value as SortKey) ? (value as SortKey) : 'printed';
@@ -52,11 +56,19 @@ export function useCardDb(options: CardDbOptions) {
   const setFacet = (key: FacetKey, value: string) =>
     write({ [PARAM_OF[key]]: facets.value[key] === value || value === ALL ? null : value }, 'replace');
 
+  /** One write, so the game and the facets it can't show change together. */
+  function setGame(value: Game, facetsThere: FacetState): void {
+    const patch: Record<string, string | null> = { game: value === 'competitive' ? null : value };
+    for (const key of FACET_KEYS) patch[PARAM_OF[key]] = facetsThere[key] === ALL ? null : facetsThere[key];
+    write(patch, 'replace');
+  }
+
+  /** The game is what is being browsed, not a filter on it, so Clear leaves it. */
   function reset(): void {
     const patch: Record<string, string | null> = { q: null };
     for (const key of FACET_KEYS) patch[PARAM_OF[key]] = null;
     write(patch, 'replace');
   }
 
-  return { query, face, sort, facets, setQuery, setFace, setSort, setFacet, reset, card };
+  return { query, face, sort, game, facets, setQuery, setFace, setSort, setGame, setFacet, reset, card };
 }

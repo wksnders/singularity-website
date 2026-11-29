@@ -151,7 +151,7 @@ export interface RogueAI {
 }
 
 /** An Incursion boss: printed as a character card, but kept out of `characters` because its HP can be a printed formula and it belongs to an encounter, not a faction. */
-export interface Boss extends Pick<Character, 'id' | 'cardId' | 'order' | 'name' | 'epithet' | 'set' | 'abilityText' | 'flavour' | 'art'> {
+export interface Boss extends Pick<Character, 'id' | 'cardId' | 'order' | 'name' | 'epithet' | 'set' | 'abilityText' | 'flavour' | 'art' | 'cardArt'> {
   /** A `rogueAIs` id. */
   encounterId: string;
   /** As printed, glyph tokens and all: a number or a formula such as "4 + 3 [x] [#P]". */

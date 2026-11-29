@@ -12,6 +12,7 @@ import ScrollSpyRail from '@/components/molecules/ScrollSpyRail.vue';
 import SectionIndex from '@/components/molecules/SectionIndex.vue';
 import SectionBand from '@/components/molecules/SectionBand.vue';
 import PageHero from '@/components/organisms/PageHero.vue';
+import TerminusHero from '@/components/organisms/TerminusHero.vue';
 import { useDocumentTitle } from '@/composables/useDocumentTitle';
 import { useEntityDoc } from '@/composables/useEntityDoc';
 import { provideSections } from '@/composables/useSections';
@@ -32,6 +33,8 @@ const slug = computed(() => `universe/incursions/${props.aiId}`);
 const { has: hasLore, meta } = useEntityDoc(() => slug.value);
 const challenge = computed(() => meta('challenge', t('incursion.challengePlaceholder')));
 
+const terminus = computed(() => props.aiId === 'paths-of-terminus');
+
 const sections = computed<SectionEntry[]>(() => [
   { id: 'lore', label: t('incursion.sections.lore') },
   { id: 'challenge', label: t('incursion.sections.challenge') },
@@ -46,7 +49,17 @@ useDocumentTitle(() => ai.value?.name ?? t('incursion.missingTitle'));
 
 <template>
   <div v-if="ai" class="inc1">
+    <TerminusHero v-if="terminus" id="encounter-hero" :title="ai.name" :mark="ai.brand">
+      <Breadcrumbs
+        :crumbs="[
+          { label: t('ia.universe.incursions.label'), to: to('incursions') },
+          { label: ai.name },
+        ]"
+      />
+    </TerminusHero>
+
     <PageHero
+      v-else
       :art="ai.art"
       :placeholder="t('incursion.hero.artPlaceholder')"
       :pending-note="t('incursion.hero.pending')"
@@ -80,7 +93,7 @@ useDocumentTitle(() => ai.value?.name ?? t('incursion.missingTitle'));
       <SectionIndex :sections="sections" />
     </PageHero>
 
-    <ScrollSpyRail :sections="sections" />
+    <ScrollSpyRail :key="aiId" :sections="sections" :hide-over-id="terminus ? 'encounter-hero' : undefined" />
 
     <SectionBand id="lore" class="l-band--line-top" :heading="t('incursion.sections.lore')">
       <MonoLabel tone="faint">{{ t('incursion.loreNote') }}</MonoLabel>

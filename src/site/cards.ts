@@ -2,6 +2,7 @@
 
 import { t } from '@/content';
 import {
+  bosses,
   brandById,
   brands,
   characters,
@@ -9,17 +10,18 @@ import {
   factions,
   printingsOf,
   programs,
+  rogueAIById,
 } from '@/data/universe';
 import { escapeRe } from '@/site/highlight';
 import { otherCards } from '@/data/programs';
 import { brandAbbr } from '@/site/brands';
 import { expandIcons, matchesQuery, nameHaystack, searchHaystack } from '@/site/cardText';
 import type { CardLine } from '@/site/cardText';
-import type { Art, Character, Printing, Program, SetCode } from '@/data/types';
+import type { Art, Boss, Character, Printing, Program, SetCode } from '@/data/types';
 import type { OtherCard } from '@/data/programs';
 
 /** The `?type=` facet, and the row discriminant. */
-type CardKind = 'characters' | 'programs' | 'architech' | 'environments';
+type CardKind = 'characters' | 'programs' | 'architech' | 'environments' | 'bosses';
 
 interface RowBase {
   /** URL identity. Unique across every kind — `assertCardSlugs()` is the guard. */
@@ -46,7 +48,8 @@ interface RowBase {
 export type CardRow =
   | (RowBase & { kind: 'characters'; character: Character })
   | (RowBase & { kind: 'programs'; program: Program })
-  | (RowBase & { kind: 'architech' | 'environments'; other: OtherCard });
+  | (RowBase & { kind: 'architech' | 'environments'; other: OtherCard })
+  | (RowBase & { kind: 'bosses'; boss: Boss });
 
 function characterRow(c: Character): CardRow {
   const any = c.factionIds === 'any';
@@ -109,12 +112,35 @@ function otherRow(o: OtherCard): CardRow {
   };
 }
 
-/** PRINTED ORDER: the cast, then programs by brand, then the designs, the board, the zone. */
+function bossRow(b: Boss): CardRow {
+  return {
+    kind: 'bosses',
+    boss: b,
+    slug: b.id,
+    name: b.name,
+    sceneArt: b.art,
+    cardArt: b.cardArt,
+    set: b.set,
+    factionIds: [],
+    anyFaction: false,
+    brandIds: [],
+    printedType: null,
+    cost: null,
+    rules: [b.abilityText, b.secondText ?? ''].filter(Boolean),
+    flavour: b.flavour,
+  };
+}
+
+/** PRINTED ORDER: the cast, then programs by brand, then the bosses, the designs, the board, the zone. */
 export const cardRows: CardRow[] = [
   ...characters.map(characterRow),
   ...programs.map(programRow),
+  ...[...bosses].sort((a, b) => a.cardId.localeCompare(b.cardId)).map(bossRow),
   ...otherCards.map(otherRow),
 ];
+
+/** What the database lists: a card is shown once its printed face is on the site, never as an empty frame. */
+export const listedRows: CardRow[] = cardRows.filter((row) => row.cardArt.src);
 
 export const cardBySlug = (slug: string): CardRow | null =>
   cardRows.find((row) => row.slug === slug) ?? null;
@@ -191,6 +217,7 @@ function buildHaystack(row: CardRow): string {
   ];
   if (row.kind === 'characters') return searchHaystack([...shared, String(row.character.hp)]);
   if (row.kind === 'programs') return searchHaystack([...shared, row.program.subType]);
+  if (row.kind === 'bosses') return searchHaystack([...shared, row.boss.hp]);
   return searchHaystack([...shared, row.other.type, row.other.subType, row.other.ability]);
 }
 
@@ -288,7 +315,7 @@ interface FacetGroup {
   options: FacetOption[];
 }
 
-const KIND_ORDER: CardKind[] = ['characters', 'programs', 'architech', 'environments'];
+const KIND_ORDER: CardKind[] = ['characters', 'programs', 'architech', 'environments', 'bosses'];
 const SETS: SetCode[] = ['CORE', 'EX1', 'INC'];
 
 /** Every value the pool actually contains, in a stable order. */
@@ -339,9 +366,25 @@ function optionIcon(key: FacetKey, id: string): string | null {
   return key === 'brand' ? (brandById(id)?.icon ?? null) : null;
 }
 
-/** Counted with the other facets and the query applied, so a count says what clicking it would leave. Zero-count options are dropped, except the selected one — clearing it needs a control still on screen. */
-export function facetGroups(facets: FacetState, query: string, loose = false): FacetGroup[] {
-  return FACET_KEYS.map((key) => {
+/** The database opens on the competitive game; Incursions is the co-op box. */
+export const GAMES = ['competitive', 'incursions', 'all'] as const;
+export type Game = (typeof GAMES)[number];
+
+export const inGame = (row: CardRow, game: Game): boolean =>
+  game === 'all' || (row.set === 'INC') === (game === 'incursions');
+
+/** The facets that still pick something among `rows`; the rest fall back to ALL, so a switch of game never strands the reader on a filter the new game cannot show. */
+export function facetsWithin(rows: CardRow[], facets: FacetState): FacetState {
+  const out = { ...facets };
+  for (const key of FACET_KEYS) {
+    if (!rows.some((row) => matches(row, { ...defaultFacets(), [key]: facets[key] }, ''))) out[key] = ALL;
+  }
+  return out;
+}
+
+/** Counted with the other facets and the query applied, so a count says what clicking it would leave. Zero-count options are dropped, except the selected one — clearing it needs a control still on screen. A group left with no choice, or one holding every card, is dropped too: it can narrow nothing. */
+export function facetGroups(rows: CardRow[], facets: FacetState, query: string, loose = false): FacetGroup[] {
+  return FACET_KEYS.flatMap((key) => {
     const options = optionIds(key)
       .map<FacetOption>((id) => ({
         id,
@@ -349,12 +392,20 @@ export function facetGroups(facets: FacetState, query: string, loose = false): F
         color: optionColor(key, id),
         icon: optionIcon(key, id),
         showDot: key === 'faction' || key === 'brand',
-        count: cardRows.filter((row) => matches(row, { ...facets, [key]: id }, query, loose)).length,
+        count: rows.filter((row) => matches(row, { ...facets, [key]: id }, query, loose)).length,
         /* Split, so every brand in a multi-brand `?brand=` reads as selected rather than none of them. */
         on: facets[key].split(',').includes(id),
       }))
       .filter((option) => option.count > 0 || option.on);
-    return { key, label: t(`cardsPage.facets.${key}`), aria: t(`cardsPage.facetAria.${key}`), options };
+    const [only] = options;
+    const narrowsNothing =
+      !only ||
+      (options.length === 1 &&
+        !only.on &&
+        only.count === rows.filter((row) => matches(row, { ...facets, [key]: ALL }, query, loose)).length);
+    return narrowsNothing
+      ? []
+      : [{ key, label: t(`cardsPage.facets.${key}`), aria: t(`cardsPage.facetAria.${key}`), options }];
   });
 }
 
@@ -380,6 +431,14 @@ export function linesOf(row: CardRow): CardLine[] {
     return [
       { label: t('character.statHp'), values: [String(c.hp)] },
       { label: t('character.statAbility'), values: [c.abilityName] },
+      { label: t('cards.rules'), values: row.rules.map(expandIcons) },
+      { label: t('cards.flavour'), values: [row.flavour] },
+      ...tail,
+    ].filter((line) => line.values.some(Boolean));
+  }
+  if (row.kind === 'bosses') {
+    return [
+      { label: t('character.statHp'), values: [row.boss.hp.replace(/\s*\[x\]\s*\[#P\]/g, ` ${t('cards.perPlayer')}`)] },
       { label: t('cards.rules'), values: row.rules.map(expandIcons) },
       { label: t('cards.flavour'), values: [row.flavour] },
       ...tail,
@@ -430,6 +489,7 @@ export function zoomKicker(row: CardRow): string {
       .filter(Boolean)
       .join(' · ');
   }
+  if (row.kind === 'bosses') return [upper(t('cardsPage.kindOne.boss')), setLabel].join(' · ');
   if (row.kind === 'architech') {
     return [upper(row.other.subType ?? row.other.type), setLabel].join(' · ');
   }
@@ -458,6 +518,11 @@ export function zoomStats(row: CardRow, brandTo: (id: string) => ZoomStat['to'])
       ...(names.length ? [{ label: t('cardsPage.stats.access'), value: names.join(' · ') }] : []),
       ...tail,
     ];
+  }
+
+  if (row.kind === 'bosses') {
+    const encounter = rogueAIById(row.boss.encounterId);
+    return [...(encounter ? [{ label: t('cardsPage.stats.encounter'), value: encounter.name }] : []), set, ...tail];
   }
 
   if (row.kind === 'programs') {
