@@ -7,7 +7,7 @@ import type { Art, Program, SetCode } from './types';
 
 const PROGRAM_ARTIST = 'Josh Bruce';
 
-/** Rungs card-art.py writes. Changing this without rerunning it ships 404s. */
+/** Changing this without regenerating the files ships 404s. */
 export const CARD_WIDTHS = { avif: [420, 840, 1260, 1680], webp: [420, 840] };
 
 const WITHOUT_FACE = new Set<string>();

@@ -29,7 +29,7 @@ import { allPrograms, cardFace } from './programs';
 
 const noArt = { src: null, alt: '', artist: null };
 
-/** Rungs character-art.py writes; WebP stops low because alpha triples its size. */
+/** WebP stops low because alpha triples its size. */
 export const ART_WIDTHS = { avif: [640, 1280, 1920, 2560], webp: [640, 1280] };
 
 /* The locale suffix is stripped because one illustration serves every localisation; card faces keep the full id because those are language-specific. */
@@ -1386,7 +1386,7 @@ export const rogueAIs: RogueAI[] = [
   { id: 'invader', name: 'Invader', art: { ...noArt }, brand: rogueBrand('invader') },
 ];
 
-/* Painting files are named for the printed id without its locale suffix, as character art is; widths must match PAINTINGS in private/incursions-derive.py. */
+/* Painting files drop the printed id's locale suffix, as character art does. */
 export const bossPainting = (printedId: string, width: number) =>
   `/incursions/${printedId.replace(/-[A-Z]{2}$/, '')}-${width}.webp`;
 
@@ -1707,7 +1707,7 @@ export const newsCategories: NewsCategory[] = [
   { id: 'errata', name: 'Errata' },
 ];
 
-/* press-assets.py writes these and fails if they drift: do not hand-edit. */
+/* Generated: do not hand-edit. */
 const pressCover = (id: string, alt: string, focal?: { x: number; y: number }): Art => ({
   src: `/press/covers/${id}-560.webp`,
   alt,
@@ -1773,7 +1773,7 @@ export const pressKit = { files: 25, zipBytes: 37991455, href: '/press/singulari
 
 export const wallpaperSizes = { desktop: '3840 × 2160', phone: '1290 × 2796' };
 
-/** private/wallpapers-derive.py --site writes the files and prints `bytes`; the first of each kind is the one the gallery opens on. */
+/** The first of each kind is the one the gallery opens on. */
 export const wallpapers: Wallpaper[] = [
   { id: 'obelisk', kind: 'desktop', name: 'The Obelisk', bytes: 2290008 },
   { id: 'celestial-bodies', kind: 'desktop', name: 'Meeting of the Celestial Bodies', bytes: 1894800 },

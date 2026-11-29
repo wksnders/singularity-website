@@ -71,19 +71,14 @@ export function asset(path: string): string {
 const PRESS_WIDTHS = { avif: [560, 1080], webp: [560, 1080] };
 const BOX_WIDTHS = { avif: [360, 480, 720, 960, 1200], webp: [480, 960] };
 const TRAILER_WIDTHS = { avif: [640, 960, 1280], webp: [640, 1280] };
-/** Rungs private/community-derive.py writes; capped at the photo's own width. */
+/** Capped at the photo's own width. */
 const COMMUNITY_WIDTHS = { avif: [480, 699], webp: [699] };
-/** Rungs private/avatars-derive.py writes for the gallery previews. */
 const AVATAR_WIDTHS = { avif: [256, 512], webp: [512] };
 const FRAMED_AVATAR_WIDTHS = { avif: [184], webp: [184] };
-/** Rungs private/wallpapers-derive.py --site writes. */
 const WALLPAPER_WIDTHS = { avif: [480, 960, 1600], webp: [960] };
 const PHONE_WALLPAPER_WIDTHS = { avif: [320, 640], webp: [640] };
-/** Rungs private/incursions-derive.py writes. */
 const INCURSION_WIDTHS = { avif: [240, 480, 960, 1920], webp: [480, 960] };
-/** Rungs private/try-it-derive.py writes. */
 const TRY_WIDTHS = { avif: [480, 960, 1200], webp: [480, 1200] };
-/** Rungs private/hero-art-derive.py writes. */
 const HERO_ART_WIDTHS = { avif: [640, 1280, 1920, 2560, 3200], webp: [1280, 2560] };
 
 /* find() takes the first match, so a nested prefix must sit above its parent. */

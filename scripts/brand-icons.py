@@ -1,50 +1,4 @@
 #!/usr/bin/env python3
-"""
-Derive the shipped brand marks from the master art.
-
-    private/brand-icons/<Display Name>.png   1024px RGBA masters
-    private/assets/brands/<brand-id>.png     384px, quantised, what ships
-
-NEITHER SIDE IS IN GIT. private/ is gitignored at both ends; the derived marks
-reach the site by being uploaded to the Space, not by being committed. A fresh
-clone therefore cannot rebuild them: the 1024px originals live in the art
-library, and this folder is the working copy. If you need to change a mark,
-put the new master here and re-run; if this folder is empty, fetch the
-originals before you do.
-
-Why derive at all rather than serving the masters directly:
-
-  · private/assets/ is uploaded VERBATIM. The masters total 2.9 MB and the
-    site never renders a mark larger than 112 CSS px, so serving them would
-    cost 2.9 MB of download to display 382 KB of pixels.
-  · The filename becomes the URL. Masters are named for humans
-    ("Benobasa's Fist.png"); the web needs `benobasas-fist.png` — no percent
-    encoding for spaces and apostrophes, which is the kind of path that works
-    on one host and 404s on another. SLUGS maps the two, and that map is also
-    the record of which master belongs to which brand id.
-  · The marks are flat colour over a halftone field — a few dozen distinct
-    colours, no photographic gradient. A quantised PNG beats WebP by 3x here
-    (22 KB vs 62 KB at matched quality). Do not "modernise" this to WebP
-    without measuring; the measurement is the reason.
-
-  · UNREVEALED ART NEVER GOES IN private/assets/. Marks for brands that have
-    not been announced stay in private/brand-icons-unrevealed/ and out of
-    SLUGS. Adding one here publishes it the moment the assets are uploaded,
-    and object keys are guessable, so being unlisted protects nothing.
-
-SIZE is 384, not 256, because the masters are not in git to re-derive from.
-384 is visually indistinguishable from the master at 112 CSS px on a 3x
-display; 256 softens the halftone and fringes the linework there. The extra
-144 KB buys headroom that cannot be recovered later.
-
-Alpha is trimmed to the mark's own bounding box before resizing, so every
-badge fills its box identically. Several marks are deliberately NOT circular
-(Mega Byte's bite, Zodiac Reliquary's gate) — never clip these to a circle
-in CSS.
-
-Run: python3 scripts/brand-icons.py    (needs Pillow; not a site dependency)
-"""
-
 from pathlib import Path
 
 from PIL import Image
@@ -54,12 +8,14 @@ MASTERS = ROOT / "private" / "brand-icons"
 OUT = ROOT / "private" / "assets" / "brands"
 OUT_ROGUE = ROOT / "private" / "assets" / "rogue-ai"
 
+# Not 256: the masters are not in git, and 256 softens the halftone at 3x.
 SIZE = 384
+# A quantised PNG is 3x smaller than WebP for these marks: measure before switching.
 COLOURS = 64
 # LuX's ring is a full-spectrum gradient and bands badly at 64.
 COLOURS_BY_SLUG = {"lux-vault": 160}
 
-# master display name -> brand id in src/data/universe.ts
+# Unannounced brands stay out: an uploaded mark is public even if nothing links to it.
 SLUGS = {
 
     "Scrap Brigade": "scrap-brigade",

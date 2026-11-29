@@ -47,7 +47,7 @@ const pressSources = (src: string | null) => pictureSources(src);
 
 const heroSources = pictureSources(communityHeroArt.src);
 const HERO_MIN_HEIGHT = 'max(min(100svh, 70.8vw), min(72svh, 155vw))';
-/* The cover-cropped art's drawn width: wider than the window wherever the hero is taller than the art's 1.41:1 allows; change with HERO_MIN_HEIGHT. */
+/* Change with HERO_MIN_HEIGHT: the cover-cropped art is drawn wider than the window. */
 const HERO_SIZES = '(orientation: portrait) 219vw, 100vw';
 
 const groupMeta = (group: PressGroup) => {
@@ -58,7 +58,6 @@ const groupMeta = (group: PressGroup) => {
     .join(' · ');
 };
 
-/* One source, so the page and the clipboard cannot disagree. */
 const boilerplate = computed(
   () => `${game.name} ${t('community.press.boilerplateBody', { count: characters.length })}`,
 );
@@ -76,12 +75,10 @@ const sections = computed<SectionEntry[]>(() => [
 
 provideSections(sections);
 
-/* Matches .comm__viewers and .comm__rail: two viewers side by side from 60em inside the 70rem content column, swipe rails below that. */
 const WALLPAPER_SIZES = {
   desktop: { viewer: '(min-width: 70em) 790px, 70vw', thumb: '(min-width: 70em) 150px, 13vw', rail: '72vw' },
   phone: { viewer: '(min-width: 70em) 250px, 22vw', thumb: '56px', rail: '40vw' },
 };
-/* Matches .comm__rail--avatar: one row of sixteen inside the 70rem content column, a swipe rail on phones. */
 const AVATAR_SIZES = '(min-width: 70em) 66px, (min-width: 48em) 6vw, 24vw';
 
 const wallpaperGroups = (['desktop', 'phone'] as const).map((kind) => ({
@@ -100,7 +97,6 @@ const wallpaperGroups = (['desktop', 'phone'] as const).map((kind) => ({
 const shownId = reactive({ desktop: wallpaperGroups[0].tiles[0].id, phone: wallpaperGroups[1].tiles[0].id });
 const shown = (group: (typeof wallpaperGroups)[number]) => group.tiles.find((tile) => tile.id === shownId[group.kind]) ?? group.tiles[0];
 
-/* One label per tile, read by the visible name and the alt text: several avatars share a character, so a label that still repeats gets a number. */
 const avatarTiles = computed(() => {
   const labelled = avatars.map((avatar) => {
     const name = (avatar.characterId ? characterById(avatar.characterId)?.name : bosses.find((boss) => boss.id === avatar.bossId)?.name) ?? avatar.id;
@@ -147,7 +143,6 @@ const factSheet = computed(() => [
     <SectionIndex :sections="sections" />
   </PageHero>
 
-  <!-- The rail would sit on the Discord band's art, so it hides while that band is on screen. -->
   <ScrollSpyRail :sections="sections" hide-over-id="discord" />
 
   <SectionBand
@@ -155,7 +150,6 @@ const factSheet = computed(() => [
     class="l-band--alt l-band--line-top"
     :heading="t('community.sections.wallpapers')"
   >
-    <!-- From 60em each kind is a viewer whose thumbnails swap the large preview; below that the same tiles are swipe rails. -->
     <div class="comm__viewers">
       <div v-for="group in wallpaperGroups" :key="group.kind" class="comm__viewer" :class="`comm__viewer--${group.kind}`">
         <h3 class="comm__dl-title">{{ t(`community.wallpapers.${group.kind}`) }}</h3>
@@ -348,7 +342,6 @@ const factSheet = computed(() => [
     </div>
   </SectionBand>
 
-  <!-- Mid-page on purpose: the hero already carries one painting, and Support, next, sends rules questions here. -->
   <section id="discord" tabindex="-1" class="comm__discord">
     <div class="comm__discord-art" aria-hidden="true">
       <ArtFrame :art="communityDiscordArt" ratio="auto" :sources="pictureSources(communityDiscordArt.src)" />
@@ -587,27 +580,44 @@ const factSheet = computed(() => [
   margin-top: var(--space-6);
 }
 
-/* The moon over 101's city, with the copy centred under it. No section count here: the band is its own statement, and the hero's chips and the rail still number it. */
 .comm__discord {
+  --arc-rise: 0.066;
+
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  container-type: inline-size;
   display: flex;
   align-items: flex-end;
-  min-height: clamp(30rem, 44vw, 36rem);
+  min-height: calc(clamp(30rem, 44vw, 36rem) + var(--arc-rise) * 100vw / 3);
 }
 
 .comm__discord-art {
+  --arc-r: calc((0.25 + var(--arc-rise) * var(--arc-rise)) / (2 * var(--arc-rise)) * 100cqw);
+
   position: absolute;
   inset: 0;
   z-index: -2;
+  clip-path: circle(var(--arc-r) at 50% var(--arc-r));
+}
+
+.comm__discord-art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle var(--arc-r) at 50% var(--arc-r),
+    transparent calc(100% - 0.1562rem),
+    rgba(var(--rgb-accent-text), 0.65) calc(100% - 0.0938rem)
+  );
+  pointer-events: none;
 }
 
 .comm__discord-art > .c-art {
   height: 100%;
 }
 
-/* Dark enough at the foot for the copy to hold 4.5:1 over the city's brightest pink; change with the copy's position. */
+/* Holds the copy at 4.5:1 over the brightest pink; change with the copy's position. */
 .comm__discord::before {
   content: '';
   position: absolute;
@@ -805,7 +815,6 @@ const factSheet = computed(() => [
   text-overflow: ellipsis;
 }
 
-/* Rails swipe sideways on narrow screens; the next tile peeks in so the row reads as scrollable. */
 .comm__rail {
   display: flex;
   gap: var(--space-3);
@@ -877,7 +886,6 @@ const factSheet = computed(() => [
   margin-bottom: 0;
 }
 
-/* The phone viewer stacks its thumbnails beside the preview so both viewers stay about the same height. */
 .comm__viewer--phone {
   grid-template-columns: minmax(0, 1fr) 3.5rem;
   grid-template-areas: 'title title' 'art thumbs' 'bar bar';
