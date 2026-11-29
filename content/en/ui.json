@@ -204,14 +204,14 @@
   "support": {
     "name": "Your name",
     "email": "Email address",
-    "order": "Order number (if you have one)",
+    "order": "Pledge / Order ID (if you have one)",
     "message": "What went wrong?",
     "submit": "Send to support",
     "sending": "Sending…",
     "fallback": "Or email us directly:",
-    "done": "Sent. We answer order and refund questions within two working days.",
+    "done": "Sent. We answer order and refund questions in around 2-5 working days.",
     "error": "That didn't send, the message never left this page, so nothing has reached us. Copy your text somewhere safe, then try again in a few minutes or use the email route above.",
-    "closed": "Support is not open yet. Nothing typed here would reach us, so the form stays shut until it can."
+    "closed": "Support is not in this web page yet. Nothing typed here would reach us, so the form stays shut until it can."
   },
   "home": {
     "hero": {
