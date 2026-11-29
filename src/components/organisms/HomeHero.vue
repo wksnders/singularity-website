@@ -9,14 +9,13 @@ import HomeHeroPanel from '@/components/molecules/HomeHeroPanel.vue';
 import SiteLockup from '@/components/molecules/SiteLockup.vue';
 import { useLidSplitScene } from '@/composables/useLidSplitScene';
 import { echoNav, releaseHomeHero, reportHeroIntro, reportHomeHero } from '@/composables/useChrome';
+import { useDock } from '@/composables/useDock';
 import { FINE_HOVER, useMediaQuery, viewHeight } from '@/composables/useMediaQuery';
-import { useSeekCatch } from '@/composables/useSeekCatch';
 import { useViewport } from '@/composables/useViewport';
 import { t } from '@/content';
 import { LID, MARK, lidStrips } from '@/data/lidArt';
 import { buyStoreName, characterById, factionById } from '@/data/universe';
 import { currentLocale } from '@/i18n/locales';
-import { jumpTo, registerHold } from '@/site/glide';
 import { FOOT, HERO, PANEL, SEAM, SPLIT } from '@/site/lidSplitScene';
 import type { LidDest, LidReadout } from '@/site/lidSplitScene';
 import { sheenUrl } from '@/site/lidGloss';
@@ -514,30 +513,15 @@ function holdLeft(y: number): number {
   return Math.max(0, start + hold.value * z - Math.max(y, start));
 }
 
-/* The browser scrolls to things in the docked page as if it moved with the scroll; while docked it doesn't, so its scrolls land short by the hold left. */
-function revealBelow(event: FocusEvent): void {
-  const target = event.target as HTMLElement;
-  if (!docked.value || !target.matches(':focus-visible')) return;
-  const left = holdLeft(window.scrollY);
-  /* Client rects against the window's height, in window px as the scroll is: the target may sit under more zoom than the hero. */
-  if (left > 0 && target.getBoundingClientRect().bottom > winH.value) {
-    jumpTo(window.scrollY + left);
-    const overshoot = target.getBoundingClientRect().bottom - winH.value;
-    if (overshoot > 0) jumpTo(window.scrollY + overshoot);
-  }
-}
-
-useSeekCatch({ docked, holdLeft, vh: winH, pageW: winW });
+const revealBelow = useDock({ docked, holdLeft, below, vh: winH, pageW: winW });
 watch(split.entrance, reportHeroIntro);
 
-let unregisterHold = () => {};
 let belowWatch: ResizeObserver | null = null;
 
 onMounted(async () => {
   /* The watch only sees changes: a skipped entrance stays null and must still release the nav. */
   reportHeroIntro(split.entrance.value);
   window.addEventListener('pointerdown', dropTags, { passive: true });
-  unregisterHold = registerHold((el) => (docked.value && below.value?.contains(el) ? holdLeft(window.scrollY) : 0));
   /* Before the tick: a cold hash load scrolls to its target on that tick, and needs the band's height. */
   bandH.value = ((band.value?.$el as HTMLElement | undefined)?.offsetHeight ?? 0) / pageScale.value;
   measured.value = true;
@@ -554,7 +538,6 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   window.removeEventListener('pointerdown', dropTags);
   belowWatch?.disconnect();
-  unregisterHold();
   releaseHomeHero();
 });
 

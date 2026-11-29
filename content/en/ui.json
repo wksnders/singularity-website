@@ -795,8 +795,11 @@
     "mutations": {
       "start": {
         "label": "Recommended start",
-        "designs": "1 Design",
-        "mutations": "0 Mutations",
+        "designOne": "Design",
+        "designMany": "Designs",
+        "mutationOne": "Mutation",
+        "mutationMany": "Mutations",
+        "reset": "Back to recommended",
         "easier": "Easier",
         "harder": "Harder"
       },

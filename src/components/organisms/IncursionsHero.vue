@@ -1,7 +1,11 @@
 <script setup lang="ts">
 /* Pinned and scroll-driven only where the last @media and its @supports match, so nothing here may need the scroll to be read. */
+import { computed, ref } from 'vue';
 import BaseLink from '@/components/atoms/BaseLink.vue';
 import Breadcrumbs from '@/components/molecules/Breadcrumbs.vue';
+import { useDock } from '@/composables/useDock';
+import { useMediaQuery } from '@/composables/useMediaQuery';
+import { useViewport } from '@/composables/useViewport';
 import { t } from '@/content';
 import { BOSS_PAINTING_HEIGHT_AT_960, bosses, characters, incursionsHeroCards } from '@/data/universe';
 import { asset, pictureSources, to } from '@/site/links';
@@ -31,82 +35,107 @@ const squad = SQUAD_IDS.flatMap((id) => {
 const hands = incursionsHeroCards.hands.map(({ src, height }) => ({ height, ...picture(src) }));
 const designs = incursionsHeroCards.designs.map((id) => picture(`/incursions/design-${id}-480.webp`));
 const mutation = picture(`/incursions/back-${incursionsHeroCards.mutationBack}-480.webp`);
+
+/* The pinned layout's @media and @supports below: keep them in step. */
+const pinnable = useMediaQuery('(min-width: 60em) and (min-height: 35em) and (prefers-reduced-motion: no-preference)');
+const docked = computed(() => pinnable.value && CSS.supports('animation-timeline: scroll()'));
+
+const { vh, pageW } = useViewport();
+const hero = ref<HTMLElement | null>(null);
+const scene = ref<HTMLElement | null>(null);
+const lead = ref<HTMLElement | null>(null);
+const below = ref<HTMLElement | null>(null);
+
+function holdLeft(y: number): number {
+  if (!hero.value || !scene.value || !lead.value) return 0;
+  const start = hero.value.getBoundingClientRect().top + window.scrollY;
+  const hold = lead.value.getBoundingClientRect().height - scene.value.getBoundingClientRect().height;
+  return Math.max(0, start + hold - Math.max(y, start));
+}
+
+const revealBelow = useDock({ docked, holdLeft, below, vh, pageW });
 </script>
 
 <template>
-  <section class="c-inc-hero">
-    <div class="c-inc-hero__scene" aria-hidden="true">
-      <span class="c-inc-hero__sky"></span>
-      <picture v-if="boss" class="c-inc-hero__boss">
-        <source v-for="source in boss.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="scaledSizes(SIZES.boss)" />
-        <img :src="boss.src" alt="" width="960" :height="BOSS_PAINTING_HEIGHT_AT_960" fetchpriority="high" decoding="async" />
-      </picture>
-      <span class="c-inc-hero__haze"></span>
-      <picture
-        v-for="(figure, i) in squad"
-        :key="figure.id"
-        class="c-inc-hero__fig"
-        :class="[`c-inc-hero__fig--${i}`, { 'c-inc-hero__fig--feathered': figure.feathered }]"
-      >
-        <source v-for="source in figure.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="scaledSizes(SIZES.figure)" />
-        <img :src="figure.src" alt="" width="1280" height="1568" loading="lazy" decoding="async" />
-      </picture>
-    </div>
+  <section ref="hero" class="c-inc-hero">
+    <div class="c-inc-hero__runway">
+      <div id="incursions-hero-scene" ref="scene" class="c-inc-hero__scene" aria-hidden="true">
+        <span class="c-inc-hero__sky"></span>
+        <picture v-if="boss" class="c-inc-hero__boss">
+          <source v-for="source in boss.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="scaledSizes(SIZES.boss)" />
+          <img :src="boss.src" alt="" width="960" :height="BOSS_PAINTING_HEIGHT_AT_960" fetchpriority="high" decoding="async" />
+        </picture>
+        <span class="c-inc-hero__haze"></span>
+        <picture
+          v-for="(figure, i) in squad"
+          :key="figure.id"
+          class="c-inc-hero__fig"
+          :class="[`c-inc-hero__fig--${i}`, { 'c-inc-hero__fig--feathered': figure.feathered }]"
+        >
+          <source v-for="source in figure.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="scaledSizes(SIZES.figure)" />
+          <img :src="figure.src" alt="" width="1280" height="1568" loading="lazy" decoding="async" />
+        </picture>
+      </div>
 
-    <div class="c-inc-hero__lead">
-      <div class="c-inc-hero__frame">
-        <Breadcrumbs
-          :crumbs="[
-            { label: t('ia.universe.label'), to: to('universe') },
-            { label: t('ia.universe.incursions.label') },
-          ]"
-        />
-        <h1 class="c-inc-hero__title">{{ t('ia.universe.incursions.label') }}</h1>
-        <div class="c-inc-hero__allies">
-          <h2 class="c-inc-hero__beat">{{ t('incursions.hero.allies.title') }}</h2>
-          <p>{{ t('incursions.hero.allies.body') }}</p>
-        </div>
-        <p class="c-inc-hero__next">
-          <BaseLink :to="{ hash: '#roster' }">{{ t('incursions.hero.encounters') }} <span aria-hidden="true">↓</span></BaseLink>
-        </p>
-        <div class="c-inc-hero__stakes">
-          <div class="c-inc-hero__piles" aria-hidden="true">
-            <span class="c-inc-hero__pile c-inc-hero__pile--design">
-              <picture v-for="(card, i) in designs" :key="card.src" class="c-inc-hero__card" :class="`c-inc-hero__card--${i}`">
-                <source v-for="source in card.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="scaledSizes(SIZES.card)" />
-                <img :src="card.src" alt="" width="480" height="671" decoding="async" />
-              </picture>
-            </span>
-            <span class="c-inc-hero__pile c-inc-hero__pile--mutation">
-              <picture v-for="i in designs.length" :key="i" class="c-inc-hero__card" :class="`c-inc-hero__card--${i - 1}`">
-                <source v-for="source in mutation.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="scaledSizes(SIZES.card)" />
-                <img :src="mutation.src" alt="" width="480" height="671" decoding="async" />
-              </picture>
-            </span>
+      <div ref="lead" class="c-inc-hero__lead">
+        <div class="c-inc-hero__frame">
+          <Breadcrumbs
+            :crumbs="[
+              { label: t('ia.universe.label'), to: to('universe') },
+              { label: t('ia.universe.incursions.label') },
+            ]"
+          />
+          <h1 class="c-inc-hero__title">{{ t('ia.universe.incursions.label') }}</h1>
+          <div class="c-inc-hero__allies">
+            <h2 class="c-inc-hero__beat">{{ t('incursions.hero.allies.title') }}</h2>
+            <p>{{ t('incursions.hero.allies.body') }}</p>
           </div>
-          <p class="c-inc-hero__stakes-line">{{ t('incursions.hero.stakes') }}</p>
-          <p class="c-inc-hero__stakes-more">
-            <BaseLink :to="{ hash: '#mutations' }">{{ t('incursions.hero.stakesMore') }} <span aria-hidden="true">↓</span></BaseLink>
+          <p class="c-inc-hero__next">
+            <BaseLink :to="{ hash: '#roster' }">{{ t('incursions.hero.encounters') }} <span aria-hidden="true">↓</span></BaseLink>
           </p>
+          <div class="c-inc-hero__stakes">
+            <div class="c-inc-hero__piles" aria-hidden="true">
+              <span class="c-inc-hero__pile c-inc-hero__pile--design">
+                <picture v-for="(card, i) in designs" :key="card.src" class="c-inc-hero__card" :class="`c-inc-hero__card--${i}`">
+                  <source v-for="source in card.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="scaledSizes(SIZES.card)" />
+                  <img :src="card.src" alt="" width="480" height="671" decoding="async" />
+                </picture>
+              </span>
+              <span class="c-inc-hero__pile c-inc-hero__pile--mutation">
+                <picture v-for="i in designs.length" :key="i" class="c-inc-hero__card" :class="`c-inc-hero__card--${i - 1}`">
+                  <source v-for="source in mutation.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="scaledSizes(SIZES.card)" />
+                  <img :src="mutation.src" alt="" width="480" height="671" decoding="async" />
+                </picture>
+              </span>
+            </div>
+            <p class="c-inc-hero__stakes-line">{{ t('incursions.hero.stakes') }}</p>
+            <p class="c-inc-hero__stakes-more">
+              <BaseLink :to="{ hash: '#mutations' }">{{ t('incursions.hero.stakesMore') }} <span aria-hidden="true">↓</span></BaseLink>
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="c-inc-hero__answer">
+        <picture
+          v-for="(hand, i) in hands"
+          :key="hand.src"
+          class="c-inc-hero__hand"
+          :class="i ? 'c-inc-hero__hand--right' : 'c-inc-hero__hand--left'"
+          aria-hidden="true"
+        >
+          <source v-for="source in hand.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="scaledSizes(SIZES.hand)" />
+          <img :src="hand.src" alt="" width="960" :height="hand.height" decoding="async" />
+        </picture>
+        <div class="c-inc-hero__reply">
+          <h2 class="c-inc-hero__beat c-inc-hero__beat--threat">{{ t('incursions.hero.answer.title') }}</h2>
+          <p>{{ t('incursions.hero.answer.body') }}</p>
         </div>
       </div>
     </div>
 
-    <div class="c-inc-hero__answer">
-      <picture
-        v-for="(hand, i) in hands"
-        :key="hand.src"
-        class="c-inc-hero__hand"
-        :class="i ? 'c-inc-hero__hand--right' : 'c-inc-hero__hand--left'"
-        aria-hidden="true"
-      >
-        <source v-for="source in hand.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="scaledSizes(SIZES.hand)" />
-        <img :src="hand.src" alt="" width="960" :height="hand.height" decoding="async" />
-      </picture>
-      <div class="c-inc-hero__reply">
-        <h2 class="c-inc-hero__beat c-inc-hero__beat--threat">{{ t('incursions.hero.answer.title') }}</h2>
-        <p>{{ t('incursions.hero.answer.body') }}</p>
-      </div>
+    <div ref="below" class="c-inc-hero__below" @focusin="revealBelow">
+      <slot />
     </div>
   </section>
 </template>
@@ -145,11 +174,17 @@ const mutation = picture(`/incursions/back-${incursionsHeroCards.mutationBack}-4
   --inc-stakes-ink: 1;
   --inc-answer-ink: 0;
   position: relative;
-  /* ScrollSpyRail is fixed and would sit on the scene. */
-  z-index: calc(var(--z-rail) + 1);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   background: var(--color-bg);
+}
+
+.c-inc-hero__runway {
+  display: contents;
+}
+
+.c-inc-hero__below {
+  grid-area: 3 / 1;
 }
 
 .c-inc-hero__scene {
@@ -460,6 +495,10 @@ const mutation = picture(`/incursions/back-${incursionsHeroCards.mutationBack}-4
   .c-inc-hero__answer {
     grid-row: 7;
   }
+
+  .c-inc-hero__below {
+    grid-row: 8;
+  }
 }
 
 @media (max-width: 47.4375em) {
@@ -489,6 +528,7 @@ const mutation = picture(`/incursions/back-${incursionsHeroCards.mutationBack}-4
     /* Slot 1's --b0 + --h0, and slot 4's right edge. */
     --squad-reach: 18.65;
     --squad-edge: 15.6;
+    --max-sky: 6;
     --stage-h: calc(var(--u) * 56.25);
   }
 
@@ -636,23 +676,36 @@ const mutation = picture(`/incursions/back-${incursionsHeroCards.mutationBack}-4
   }
 }
 
-@media (min-width: 60em) and (min-height: 44em) and (min-aspect-ratio: 5/4) and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
+@media (min-width: 60em) and (min-height: 35em) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
     .c-inc-hero {
       --u: min(1rem, 100vw / 90, 100svh / 56.25);
       --u-art: calc(var(--u) + (min(100vw / 90, 100svh / 56.25) - var(--u)) * 0.3);
-      --spare: calc(100svh - var(--u) * 56.25 - (var(--u-art) - var(--u)) * var(--squad-reach));
+      --free-height: calc(100svh - var(--u) * 56.25 - (var(--u-art) - var(--u)) * var(--squad-reach));
+      --spare: min(var(--free-height), var(--u) * var(--max-sky));
       --u-boss: min(calc(var(--u) + var(--spare) * 0.3 / var(--title-top)), calc(100vw / (2 * 15 + 58)));
       --sky: calc(var(--spare) - (var(--u-boss) - var(--u)) * var(--title-top));
-      --stage-h: 100svh;
+      --stage-h: calc(100svh - var(--free-height) + var(--spare));
       --travel: calc(var(--u) * 30 + var(--spare));
       animation-name: c-inc-hero-turn, c-inc-hero-lead, c-inc-hero-stakes, c-inc-hero-answer;
       /* Firefox has needed a duration to run a scroll-driven animation. */
       animation-duration: 1ms;
       animation-timing-function: cubic-bezier(0.3333, 0, 0.6667, 1);
       animation-fill-mode: both;
-      animation-timeline: view();
-      animation-range: contain 2% contain 96%, contain 3% contain 34%, contain 2% contain 20%, contain 20% contain 62%;
+      /* The page's scroll, not the hero's: the ranges count from the top, so the hero must open the page. */
+      animation-timeline: scroll(root);
+      animation-range:
+        calc(var(--travel) * 0.02) calc(var(--travel) * 0.96),
+        calc(var(--travel) * 0.03) calc(var(--travel) * 0.34),
+        calc(var(--travel) * 0.02) calc(var(--travel) * 0.2),
+        calc(var(--travel) * 0.2) calc(var(--travel) * 0.62);
+    }
+
+    /* Bounds the sticky stage to the hold: the section also holds what docks below. */
+    .c-inc-hero__runway {
+      display: grid;
+      grid-area: 1 / 1;
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .c-inc-hero__scene,
@@ -666,6 +719,19 @@ const mutation = picture(`/incursions/back-${incursionsHeroCards.mutationBack}-4
     .c-inc-hero__lead {
       height: calc(var(--stage-h) + var(--travel));
       pointer-events: none;
+    }
+
+    /* Docks under the stage for the hold; the ::after is its room, as sticky never moves into padding. */
+    .c-inc-hero__below {
+      position: sticky;
+      top: var(--stage-h);
+      margin-top: calc(-1 * var(--travel));
+    }
+
+    .c-inc-hero::after {
+      content: '';
+      grid-area: 4 / 1;
+      height: var(--travel);
     }
 
     .c-inc-hero__frame > * {

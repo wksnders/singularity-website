@@ -1,10 +1,11 @@
 <script setup lang="ts">
 
-import { computed } from 'vue';
+import { computed, nextTick, reactive, ref } from 'vue';
 import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import BaseLink from '@/components/atoms/BaseLink.vue';
 import BrandMark from '@/components/atoms/BrandMark.vue';
 import MonoLabel from '@/components/atoms/MonoLabel.vue';
+import UiButton from '@/components/atoms/UiButton.vue';
 import BandFoot from '@/components/molecules/BandFoot.vue';
 import ScrollSpyRail from '@/components/molecules/ScrollSpyRail.vue';
 import SectionBand from '@/components/molecules/SectionBand.vue';
@@ -14,6 +15,7 @@ import { firstParagraph } from '@/content/excerpt';
 import { architechDesigns } from '@/data/programs';
 import { bossGroups, bosses, dominationPack, incursionsHeroCards, rogueAIs } from '@/data/universe';
 import { asset, isHidden, pictureSources, to } from '@/site/links';
+import { patternUrl } from '@/site/patterns';
 import { scaledSizes } from '@/site/pageScale';
 import type { SectionEntry } from '@/site/sections';
 
@@ -31,6 +33,31 @@ const designFaces = [...incursionsHeroCards.designs]
   .map((id, index, all) => ({ ...picture(`/incursions/design-${id}-480.webp`), offset: fromCentre(index, all.length) }));
 const mutationBack = picture(`/incursions/back-${incursionsHeroCards.mutationBack}-480.webp`);
 const mutationPile = Array.from({ length: MUTATION_PILE }, (_, index) => fromCentre(index, MUTATION_PILE));
+
+const RECOMMENDED_START = { designs: 1, mutations: 0 };
+const START_LIMIT = { designs: 3, mutations: 10 };
+const startTexture = { '--start-texture': `url(${patternUrl('common-texture')})` };
+const start = reactive({ ...RECOMMENDED_START });
+const isRecommendedStart = computed(
+  () => start.designs === RECOMMENDED_START.designs && start.mutations === RECOMMENDED_START.mutations,
+);
+const designWord = computed(() => t(`incursions.mutations.start.${start.designs === 1 ? 'designOne' : 'designMany'}`));
+const mutationWord = computed(() => t(`incursions.mutations.start.${start.mutations === 1 ? 'mutationOne' : 'mutationMany'}`));
+
+const addDesign = () => (start.designs = Math.min(start.designs + 1, START_LIMIT.designs));
+const makeHarder = () => {
+  if (start.designs > 0) start.designs--;
+  else start.mutations = Math.min(start.mutations + 1, START_LIMIT.mutations);
+};
+const isHardest = computed(() => start.designs === 0 && start.mutations >= START_LIMIT.mutations);
+
+/* The reset button unmounts as it is pressed, so focus is handed to Easier rather than dropped to the page. */
+const startControls = ref<HTMLElement | null>(null);
+async function resetStart(): Promise<void> {
+  Object.assign(start, RECOMMENDED_START);
+  await nextTick();
+  startControls.value?.querySelector('button')?.focus();
+}
 
 const architechDesignsInDatabase = to('cards', {}, { query: { game: 'incursions', type: 'architech' } });
 
@@ -74,43 +101,43 @@ const exits = computed(() =>
 
 <template>
   <div class="inc">
-    <IncursionsHero />
+    <IncursionsHero>
+      <!-- #roster is a public anchor: the hero and outside links land on the first encounter through it. -->
+      <div id="roster" tabindex="-1">
+        <SectionBand
+          v-for="(encounter, index) in encounters"
+          :id="encounter.id"
+          :key="encounter.id"
+          class="l-band--line-top"
+          :class="{ 'l-band--alt': index % 2 }"
+          :heading="encounter.name"
+        >
+          <p v-if="encounter.challenge" class="l-lede inc__body">{{ encounter.challenge }}</p>
+          <p v-if="encounter.lore" class="inc__lore">{{ encounter.lore }}</p>
 
-    <ScrollSpyRail :sections="sections" />
+          <ul class="inc__bosses">
+            <li v-for="boss in encounter.bosses" :key="boss.id" class="inc__boss">
+              <ArtFrame
+                :art="boss.art"
+                ratio="5 / 7"
+                radius="m"
+                :placeholder="t('incursions.roster.artPlaceholder')"
+                :sources="pictureSources(boss.art.src)"
+                :sizes="scaledSizes(BOSS_SIZES)"
+              />
+              <h3 class="inc__boss-name">
+                {{ boss.name }}
+                <span class="inc__boss-epithet">{{ boss.epithet }}</span>
+              </h3>
+            </li>
+          </ul>
 
-    <!-- #roster is a public anchor: the hero and outside links land on the first encounter through it. -->
-    <div id="roster" tabindex="-1">
-      <SectionBand
-        v-for="(encounter, index) in encounters"
-        :id="encounter.id"
-        :key="encounter.id"
-        class="l-band--line-top"
-        :class="{ 'l-band--alt': index % 2 }"
-        :heading="encounter.name"
-      >
-        <p v-if="encounter.challenge" class="l-lede inc__body">{{ encounter.challenge }}</p>
-        <p v-if="encounter.lore" class="inc__lore">{{ encounter.lore }}</p>
+          <BandFoot :to="to('incursion', { aiId: encounter.id })" :label="t('incursions.encounterMore')" />
+        </SectionBand>
+      </div>
+    </IncursionsHero>
 
-        <ul class="inc__bosses">
-          <li v-for="boss in encounter.bosses" :key="boss.id" class="inc__boss">
-            <ArtFrame
-              :art="boss.art"
-              ratio="5 / 7"
-              radius="m"
-              :placeholder="t('incursions.roster.artPlaceholder')"
-              :sources="pictureSources(boss.art.src)"
-              :sizes="scaledSizes(BOSS_SIZES)"
-            />
-            <h3 class="inc__boss-name">
-              {{ boss.name }}
-              <span class="inc__boss-epithet">{{ boss.epithet }}</span>
-            </h3>
-          </li>
-        </ul>
-
-        <BandFoot :to="to('incursion', { aiId: encounter.id })" :label="t('incursions.encounterMore')" />
-      </SectionBand>
-    </div>
+    <ScrollSpyRail :sections="sections" hide-over-id="incursions-hero-scene" />
 
     <SectionBand
       id="mutations"
@@ -118,15 +145,39 @@ const exits = computed(() =>
       :heading="t('incursions.sections.mutations')"
     >
       <div class="inc__tune">
-        <div class="l-surface inc__start">
-          <MonoLabel as="span" size="xs" tone="faint">{{ t('incursions.mutations.start.label') }}</MonoLabel>
-          <p class="inc__start-pair">
-            <span class="inc__start-value inc__easier">{{ t('incursions.mutations.start.designs') }}</span>
-            <span class="inc__start-value inc__harder">{{ t('incursions.mutations.start.mutations') }}</span>
+        <div class="inc__start" :style="startTexture">
+          <span class="inc__start-texture" aria-hidden="true"></span>
+          <p class="inc__start-head">
+            <MonoLabel v-if="isRecommendedStart" as="span" size="xs" tone="faint">{{ t('incursions.mutations.start.label') }}</MonoLabel>
+            <UiButton v-else variant="text" class="inc__start-reset" @click="resetStart">
+              <span aria-hidden="true">↺&nbsp;</span>{{ t('incursions.mutations.start.reset') }}
+            </UiButton>
           </p>
-          <p class="inc__start-ways" aria-hidden="true">
-            <MonoLabel as="span" size="xs" class="inc__easier">← {{ t('incursions.mutations.start.easier') }}</MonoLabel>
-            <MonoLabel as="span" size="xs" class="inc__harder">{{ t('incursions.mutations.start.harder') }} →</MonoLabel>
+          <p class="inc__start-pair" aria-live="polite">
+            <span class="inc__start-value inc__easier">
+              <span class="inc__start-n">{{ start.designs }}</span> {{ designWord }}
+            </span>
+            <span class="inc__start-value inc__harder">
+              <span class="inc__start-n">{{ start.mutations }}</span> {{ mutationWord }}
+            </span>
+          </p>
+          <p ref="startControls" class="inc__start-ways">
+            <UiButton
+              variant="text"
+              class="inc__start-way inc__easier"
+              :disabled="start.designs >= START_LIMIT.designs"
+              @click="addDesign"
+            >
+              <span aria-hidden="true">←&nbsp;</span>{{ t('incursions.mutations.start.easier') }}
+            </UiButton>
+            <UiButton
+              variant="text"
+              class="inc__start-way inc__harder"
+              :disabled="isHardest"
+              @click="makeHarder"
+            >
+              {{ t('incursions.mutations.start.harder') }}<span aria-hidden="true">&nbsp;→</span>
+            </UiButton>
           </p>
         </div>
 
@@ -325,26 +376,104 @@ const exits = computed(() =>
 }
 
 .inc__start {
+  --chamfer: 0.875rem;
+  --tab-width: min(11.5rem, 75%);
+  --tab-depth: 1.125rem;
+  --tab-left: var(--space-5);
+  --plate: polygon(
+    var(--chamfer) 0,
+    var(--tab-left) 0,
+    calc(var(--tab-left) + var(--tab-depth)) var(--tab-depth),
+    calc(var(--tab-left) + var(--tab-width) - var(--tab-depth)) var(--tab-depth),
+    calc(var(--tab-left) + var(--tab-width)) 0,
+    calc(100% - var(--chamfer)) 0,
+    100% var(--chamfer),
+    100% calc(100% - var(--chamfer)),
+    calc(100% - var(--chamfer)) 100%,
+    var(--chamfer) 100%,
+    0 calc(100% - var(--chamfer)),
+    0 var(--chamfer)
+  );
+
+  position: relative;
+  isolation: isolate;
   margin-bottom: var(--space-5);
-  padding: var(--space-6) var(--space-4) var(--space-7);
+  padding: var(--space-10) var(--space-5) var(--space-5);
+}
+
+/* Distinct z-indexes: ::after paints after the texture span, so equal ones would hide the texture. */
+.inc__start::before,
+.inc__start::after,
+.inc__start-texture {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  clip-path: var(--plate);
+  pointer-events: none;
+}
+
+.inc__start::before {
+  inset: 0;
+  z-index: -3;
+  background: rgba(var(--rgb-accent-text), 0.35);
+}
+
+.inc__start::after {
+  z-index: -2;
+  background: var(--color-hardware);
+}
+
+.inc__start-texture {
+  z-index: -1;
+  background: var(--color-ink);
+  opacity: 0.07;
+  mask-image: var(--start-texture), radial-gradient(closest-side, transparent 40%, #000);
+  mask-size: 13.75rem, 100% 100%;
+  mask-composite: intersect;
+  -webkit-mask-image: var(--start-texture), radial-gradient(closest-side, transparent 40%, #000);
+  -webkit-mask-size: 13.75rem, 100% 100%;
+  -webkit-mask-composite: source-in;
+}
+
+.inc__start-head {
+  position: absolute;
+  top: calc(var(--tab-depth) / 2 - 1.375rem);
+  left: var(--tab-left);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tab-width);
+  min-height: 2.75rem;
+}
+
+.c-btn--text.inc__start-reset {
+  font-size: var(--size-label-xs);
 }
 
 .inc__start-pair {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
+  gap: var(--space-4) var(--space-8);
 }
 
 .inc__start-value {
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-s);
-  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  font-weight: 600;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+}
+
+.inc__start-n {
   font-family: var(--font-display);
-  font-size: 1.375rem;
+  font-size: 3rem;
   font-weight: 700;
-  line-height: 1;
+  line-height: 0.82;
+  letter-spacing: normal;
   color: var(--lever);
 }
 
@@ -352,9 +481,14 @@ const exits = computed(() =>
   display: none;
 }
 
-.c-mono.inc__easier,
-.c-mono.inc__harder {
+/* :not(:disabled), so UiButton's disabled colour still wins at a limit. */
+.c-btn--text.inc__start-way:not(:disabled) {
   color: var(--lever);
+}
+
+.c-btn--text.inc__start-way {
+  font-size: var(--size-label-xs);
+  letter-spacing: var(--track-label-tight);
 }
 
 /* --fan-reach is the fanned cards' full width over the block's: change it with .inc__card--fanned. */
@@ -443,6 +577,8 @@ const exits = computed(() =>
   }
 
   .inc__start {
+    --tab-left: calc(50% - var(--tab-width) / 2);
+
     grid-area: start;
     align-self: center;
     margin-bottom: 0;
@@ -456,7 +592,7 @@ const exits = computed(() =>
   .inc__start-ways {
     display: flex;
     justify-content: space-between;
-    margin-top: var(--space-4);
+    margin: var(--space-2) calc(-1 * var(--space-1)) 0;
   }
 
   .inc__lever--easier {
