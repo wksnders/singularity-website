@@ -266,10 +266,11 @@ export interface PressGroup {
   fit: 'cover' | 'contain';
 }
 
-export interface WallpaperKind {
+export interface Wallpaper {
   id: string;
+  kind: 'desktop' | 'phone';
   name: string;
-  size: string;
+  bytes: number;
 }
 
 /** Every outbound URL on the site. `null` = not live yet → routes to /soon. */

@@ -76,6 +76,9 @@ const COMMUNITY_WIDTHS = { avif: [480, 699], webp: [699] };
 /** Rungs private/avatars-derive.py writes for the gallery previews. */
 const AVATAR_WIDTHS = { avif: [256, 512], webp: [512] };
 const FRAMED_AVATAR_WIDTHS = { avif: [184], webp: [184] };
+/** Rungs private/wallpapers-derive.py --site writes. */
+const WALLPAPER_WIDTHS = { avif: [480, 960, 1600], webp: [960] };
+const PHONE_WALLPAPER_WIDTHS = { avif: [320, 640], webp: [640] };
 /** Rungs private/incursions-derive.py writes. */
 const INCURSION_WIDTHS = { avif: [240, 480, 960, 1920], webp: [480, 960] };
 /** Rungs private/try-it-derive.py writes. */
@@ -93,6 +96,8 @@ const WIDTHS_BY_PREFIX: [string, { avif: number[]; webp: number[] }][] = [
   ['/trailer/', TRAILER_WIDTHS],
   ['/community/avatars/', AVATAR_WIDTHS],
   ['/community/avatars-framed/', FRAMED_AVATAR_WIDTHS],
+  ['/community/wallpapers/', WALLPAPER_WIDTHS],
+  ['/community/wallpapers-phone/', PHONE_WALLPAPER_WIDTHS],
   ['/community/obelisk-', HERO_ART_WIDTHS],
   ['/community/101-city-', HERO_ART_WIDTHS],
   ['/community/', COMMUNITY_WIDTHS],

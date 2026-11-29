@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import { computed } from 'vue';
+import { computed, reactive } from 'vue';
 import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import BaseLink from '@/components/atoms/BaseLink.vue';
 import JumpChip from '@/components/atoms/JumpChip.vue';
@@ -8,7 +8,6 @@ import MonoLabel from '@/components/atoms/MonoLabel.vue';
 import TbdValue from '@/components/atoms/TbdValue.vue';
 import UiButton from '@/components/atoms/UiButton.vue';
 import BandFoot from '@/components/molecules/BandFoot.vue';
-import FilterBar from '@/components/molecules/FilterBar.vue';
 import MarkdownBlock from '@/components/molecules/MarkdownBlock.vue';
 import ScrollSpyRail from '@/components/molecules/ScrollSpyRail.vue';
 import SectionBand from '@/components/molecules/SectionBand.vue';
@@ -30,17 +29,15 @@ import {
   pressKit,
   teamGroups,
   teamOf,
-  wallpaperKinds,
+  wallpaperSizes,
   wallpapers,
 } from '@/data/universe';
 import { useCopy } from '@/composables/useCopy';
-import { useQueryFilter } from '@/composables/useQueryFilter';
 import { provideSections } from '@/composables/useSections';
 import { pad } from '@/site/format';
 import { asset, outbound, pictureSources, to } from '@/site/links';
 import { scaledSizes } from '@/site/pageScale';
 import type { PressGroup } from '@/data/types';
-import type { FilterOption } from '@/site/filters';
 import type { SectionEntry } from '@/site/sections';
 
 const mb = (bytes: number) => `${(bytes / 1048576).toFixed(1)} MB`;
@@ -79,22 +76,31 @@ const sections = computed<SectionEntry[]>(() => [
 
 provideSections(sections);
 
-const kind = useQueryFilter('kind');
+/* Matches .comm__viewers and .comm__rail: two viewers side by side from 60em inside the 70rem content column, swipe rails below that. */
+const WALLPAPER_SIZES = {
+  desktop: { viewer: '(min-width: 70em) 790px, 70vw', thumb: '(min-width: 70em) 150px, 13vw', rail: '72vw' },
+  phone: { viewer: '(min-width: 70em) 250px, 22vw', thumb: '56px', rail: '40vw' },
+};
+/* Matches .comm__rail--avatar: one row of sixteen inside the 70rem content column, a swipe rail on phones. */
+const AVATAR_SIZES = '(min-width: 70em) 66px, (min-width: 48em) 6vw, 24vw';
 
-const kindOptions = computed<FilterOption[]>(() =>
-  wallpaperKinds.map((k) => ({ id: k.id, label: k.name })),
-);
+const wallpaperGroups = (['desktop', 'phone'] as const).map((kind) => ({
+  kind,
+  sizes: WALLPAPER_SIZES[kind],
+  tiles: wallpapers
+    .filter((wallpaper) => wallpaper.kind === kind)
+    .map((wallpaper) => ({
+      ...wallpaper,
+      meta: `${wallpaperSizes[kind]} · ${mb(wallpaper.bytes)}`,
+      preview: kind === 'desktop' ? `/community/wallpapers/${wallpaper.id}-960.webp` : `/community/wallpapers-phone/${wallpaper.id}-640.webp`,
+      file: `/downloads/${kind === 'desktop' ? 'wallpapers' : 'wallpapers-phone'}/singularity-wallpaper-${wallpaper.id}.jpg`,
+    })),
+}));
 
-const shownWallpapers = computed(() =>
-  kind.value.value ? wallpapers.filter((w) => w.kind === kind.value.value) : wallpapers,
-);
+const shownId = reactive({ desktop: wallpaperGroups[0].tiles[0].id, phone: wallpaperGroups[1].tiles[0].id });
+const shown = (group: (typeof wallpaperGroups)[number]) => group.tiles.find((tile) => tile.id === shownId[group.kind]) ?? group.tiles[0];
 
-const showAvatars = computed(() => !kind.value.value || kind.value.value === 'avatar');
-
-/* Matches .comm__avatar-grid's columns: two on phones, up to seven inside the 70rem content column. */
-const AVATAR_SIZES = '(min-width: 70em) 150px, (min-width: 40em) 22vw, 45vw';
-
-/* One label per tile, read by the visible name, the alt text and the download button: several avatars share a character, so a label that still repeats gets a number. */
+/* One label per tile, read by the visible name and the alt text: several avatars share a character, so a label that still repeats gets a number. */
 const avatarTiles = computed(() => {
   const labelled = avatars.map((avatar) => {
     const name = (avatar.characterId ? characterById(avatar.characterId)?.name : bosses.find((boss) => boss.id === avatar.bossId)?.name) ?? avatar.id;
@@ -114,8 +120,6 @@ const avatarTiles = computed(() => {
   });
 });
 
-const kindName = (id: string) => wallpaperKinds.find((k) => k.id === id)?.name ?? id;
-const kindSize = (id: string) => wallpaperKinds.find((k) => k.id === id)?.size ?? '';
 
 const factSheet = computed(() => [
   { label: t('community.facts.players'), value: game.players, reserved: false },
@@ -151,60 +155,117 @@ const factSheet = computed(() => [
     class="l-band--alt l-band--line-top"
     :heading="t('community.sections.wallpapers')"
   >
-    <FilterBar
-      :options="kindOptions"
-      :active="kind.value.value"
-      :count="shownWallpapers.length + (showAvatars ? avatars.length : 0)"
-      :count-label="t('community.wallpapers.count')"
-      :all-label="t('filters.all')"
-      @toggle="kind.toggle($event)"
-      @clear="kind.set(null)"
-    />
-
-    <div v-if="showAvatars" class="comm__avatars">
-      <div class="comm__avatars-head">
-        <h3 class="comm__avatars-title">{{ t('community.wallpapers.avatars') }}</h3>
-        <UiButton variant="quiet" :href="asset(avatarZip.href)" download>{{ t('community.wallpapers.allAvatars') }}</UiButton>
-        <MonoLabel tone="faint">ZIP · {{ avatarZip.files }} {{ t('community.wallpapers.count') }} · {{ mb(avatarZip.zipBytes) }}</MonoLabel>
-      </div>
-      <div class="comm__avatar-terms">
-        <p>{{ t('community.wallpapers.usageWelcome') }}</p>
-        <p>
-          {{ t('community.wallpapers.usageLimits') }}
-          <RouterLink :to="{ hash: '#support' }">{{ t('community.wallpapers.usageAsk') }}</RouterLink>
-        </p>
-      </div>
-      <ul class="l-grid comm__avatar-grid">
-        <li v-for="avatar in avatarTiles" :key="avatar.id" class="comm__wall">
-          <ArtFrame
-            :art="{ src: avatar.preview, alt: t('community.wallpapers.avatarAlt', { name: avatar.label }) }"
-            ratio="1 / 1"
-            radius="m"
-            placeholder=""
-            :sources="pictureSources(avatar.preview)"
-            :sizes="scaledSizes(AVATAR_SIZES)"
-          />
-          <p class="comm__avatar-name">{{ avatar.label }}</p>
-          <MonoLabel tone="faint">PNG · {{ avatar.px }} × {{ avatar.px }} · {{ kb(avatar.bytes) }}</MonoLabel>
-          <UiButton variant="quiet" :href="asset(avatar.file)" download>
-            {{ t('community.wallpapers.download') }}<span class="l-sr-only"> {{ avatar.label }}</span>
+    <!-- From 60em each kind is a viewer whose thumbnails swap the large preview; below that the same tiles are swipe rails. -->
+    <div class="comm__viewers">
+      <div v-for="group in wallpaperGroups" :key="group.kind" class="comm__viewer" :class="`comm__viewer--${group.kind}`">
+        <h3 class="comm__dl-title">{{ t(`community.wallpapers.${group.kind}`) }}</h3>
+        <ArtFrame
+          class="comm__viewer-art"
+          :art="{ src: shown(group).preview, alt: t('community.wallpapers.wallpaperAlt', { name: shown(group).name }) }"
+          :ratio="group.kind === 'desktop' ? '16 / 9' : '1290 / 2796'"
+          radius="m"
+          placeholder=""
+          :sources="pictureSources(shown(group).preview)"
+          :sizes="scaledSizes(group.sizes.viewer)"
+        />
+        <div class="comm__viewer-bar">
+          <p class="comm__dl-cap">
+            <span class="comm__dl-name">{{ shown(group).name }}</span>
+            <span class="comm__dl-meta">JPG · {{ shown(group).meta }}</span>
+          </p>
+          <UiButton
+            variant="quiet"
+            :href="asset(shown(group).file)"
+            :download="group.kind === 'desktop' ? '' : undefined"
+            :target="group.kind === 'phone' ? '_blank' : undefined"
+          >
+            {{ t('community.wallpapers.download') }}<span class="l-sr-only"> {{ shown(group).name }}</span>
           </UiButton>
+        </div>
+        <ul class="comm__thumbs">
+          <li v-for="tile in group.tiles" :key="tile.id">
+            <button
+              type="button"
+              class="comm__thumb"
+              :aria-pressed="tile.id === shownId[group.kind]"
+              :aria-label="t('community.wallpapers.show', { name: tile.name })"
+              @click="shownId[group.kind] = tile.id"
+            >
+              <ArtFrame
+                :art="{ src: tile.preview, alt: '' }"
+                :ratio="group.kind === 'desktop' ? '16 / 9' : '1 / 1'"
+                radius="s"
+                placeholder=""
+                :sources="pictureSources(tile.preview)"
+                :sizes="scaledSizes(group.sizes.thumb)"
+              />
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div v-for="group in wallpaperGroups" :key="group.kind" class="comm__dl-group comm__dl-group--rail">
+      <h3 class="comm__dl-title">{{ t(`community.wallpapers.${group.kind}`) }}</h3>
+      <ul class="comm__rail" :class="`comm__rail--${group.kind}`">
+        <li v-for="tile in group.tiles" :key="tile.id">
+          <a
+            class="comm__dl"
+            :href="asset(tile.file)"
+            :download="group.kind === 'desktop' ? '' : undefined"
+            :target="group.kind === 'phone' ? '_blank' : undefined"
+          >
+            <ArtFrame
+              :art="{ src: tile.preview, alt: t('community.wallpapers.wallpaperAlt', { name: tile.name }) }"
+              :ratio="group.kind === 'desktop' ? '16 / 9' : '1290 / 2796'"
+              radius="m"
+              placeholder=""
+              :sources="pictureSources(tile.preview)"
+              :sizes="scaledSizes(group.sizes.rail)"
+            />
+            <span class="comm__dl-cap">
+              <span class="comm__dl-name">{{ tile.name }}</span>
+              <span class="comm__dl-meta">{{ tile.meta }}</span>
+            </span>
+          </a>
         </li>
       </ul>
     </div>
 
-    <div v-if="shownWallpapers.length" class="l-grid">
-      <div v-for="wallpaper in shownWallpapers" :key="wallpaper.id" class="comm__wall">
-        <ArtFrame
-          :art="null"
-          :ratio="wallpaper.kind === 'avatar' ? '1 / 1' : wallpaper.kind === 'mobile' ? '9 / 16' : '16 / 9'"
-          radius="m"
-          :placeholder="`[ ${kindName(wallpaper.kind).toLowerCase()} ]`"
-        />
-        <MonoLabel tone="faint">
-          {{ kindName(wallpaper.kind) }} · {{ kindSize(wallpaper.kind) }}
-        </MonoLabel>
+    <div class="comm__dl-group">
+      <div class="comm__dl-head">
+        <h3 class="comm__dl-title">{{ t('community.wallpapers.avatars') }}</h3>
+        <a class="comm__dl-all" :href="asset(avatarZip.href)" download>
+          {{ t('community.wallpapers.allAvatars') }}
+          <span class="comm__dl-meta">ZIP · {{ avatarZip.files }} {{ t('community.wallpapers.count') }} · {{ mb(avatarZip.zipBytes) }}</span>
+        </a>
       </div>
+      <ul class="comm__rail comm__rail--avatar">
+        <li v-for="avatar in avatarTiles" :key="avatar.id">
+          <a class="comm__dl" :href="asset(avatar.file)" :title="avatar.label" download>
+            <ArtFrame
+              :art="{ src: avatar.preview, alt: t('community.wallpapers.avatarAlt', { name: avatar.label }) }"
+              ratio="1 / 1"
+              radius="m"
+              placeholder=""
+              :sources="pictureSources(avatar.preview)"
+              :sizes="scaledSizes(AVATAR_SIZES)"
+            />
+            <span class="comm__dl-cap">
+              <span class="comm__dl-name">{{ avatar.label }}</span>
+              <span class="comm__dl-meta">PNG · {{ avatar.px }} × {{ avatar.px }} · {{ kb(avatar.bytes) }}</span>
+            </span>
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="comm__avatar-terms">
+      <p>{{ t('community.wallpapers.usageWelcome') }}</p>
+      <p>
+        {{ t('community.wallpapers.usageLimits') }}
+        <RouterLink :to="{ hash: '#support' }">{{ t('community.wallpapers.usageAsk') }}</RouterLink>
+      </p>
     </div>
   </SectionBand>
 
@@ -682,51 +743,212 @@ const factSheet = computed(() => [
   color: var(--color-ink-soft);
 }
 
-.comm__wall {
-  display: grid;
-  gap: var(--space-2);
-}
-
-.comm__wall > .c-btn {
-  justify-self: start;
-}
-
-.comm__avatars {
+.comm__dl-group {
   margin-top: var(--space-6);
-  margin-bottom: var(--space-10);
 }
 
-.comm__avatars-head {
+.comm__dl-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-5);
-  margin-bottom: var(--space-5);
+  align-items: baseline;
+  gap: var(--space-2) var(--space-5);
+  margin-bottom: var(--space-3);
 }
 
-.comm__avatars-title {
+.comm__dl-title {
   margin-right: auto;
+  margin-bottom: var(--space-3);
   font-family: var(--font-display);
-  font-size: var(--size-h3);
+  font-size: var(--size-body-l);
   font-weight: 700;
 }
 
-.comm__avatar-terms {
-  margin-bottom: var(--space-5);
-  max-width: var(--width-reading);
-  font-size: var(--size-s);
-  line-height: 1.6;
+.comm__dl-head .comm__dl-title {
+  margin-bottom: 0;
+}
+
+.comm__dl-all {
+  font-weight: 600;
+}
+
+.comm__dl-meta {
+  font-family: var(--font-label);
+  font-size: var(--size-label-xs);
+  font-weight: 400;
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
   color: var(--color-ink-muted);
 }
 
-.comm__avatar-grid {
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+.comm__dl {
+  display: grid;
+  gap: var(--space-1);
+  color: inherit;
+  text-decoration: none;
+}
+
+.comm__dl:hover .c-art {
+  outline: 2px solid var(--color-ink-soft);
+  outline-offset: 2px;
+}
+
+.comm__dl-cap {
+  display: grid;
+  line-height: 1.3;
+}
+
+.comm__dl-name {
+  overflow: hidden;
+  font-size: var(--size-s);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Rails swipe sideways on narrow screens; the next tile peeks in so the row reads as scrollable. */
+.comm__rail {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0 0 var(--space-3);
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+}
+
+.comm__rail > li {
+  flex: none;
+  scroll-snap-align: start;
+}
+
+.comm__rail--desktop > li {
+  width: 72%;
+}
+
+.comm__rail--phone > li {
+  width: 40%;
+}
+
+.comm__rail--avatar > li {
+  width: 24%;
+}
+
+@media (min-width: 48em) {
+  .comm__rail--avatar {
+    overflow: visible;
+    padding-bottom: 0;
+  }
+
+  .comm__rail--avatar > li {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+  }
+
+  .comm__rail--avatar .comm__dl-cap {
+    display: none;
+  }
+}
+
+.comm__viewers {
+  display: none;
+}
+
+@media (min-width: 60em) {
+  .comm__viewers {
+    display: grid;
+    grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: start;
+    margin-top: var(--space-6);
+  }
+
+  .comm__dl-group--rail {
+    display: none;
+  }
+}
+
+.comm__viewer {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.comm__viewer .comm__dl-title {
+  margin-bottom: 0;
+}
+
+/* The phone viewer stacks its thumbnails beside the preview so both viewers stay about the same height. */
+.comm__viewer--phone {
+  grid-template-columns: minmax(0, 1fr) 3.5rem;
+  grid-template-areas: 'title title' 'art thumbs' 'bar bar';
+}
+
+.comm__viewer--phone .comm__dl-title {
+  grid-area: title;
+}
+
+.comm__viewer--phone .comm__viewer-art {
+  grid-area: art;
+}
+
+.comm__viewer--phone .comm__thumbs {
+  grid-area: thumbs;
+  grid-template-columns: 1fr;
+  align-content: start;
+}
+
+.comm__viewer--phone .comm__viewer-bar {
+  grid-area: bar;
+}
+
+.comm__viewer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.comm__viewer-bar .comm__dl-cap {
+  margin: 0;
+}
+
+.comm__thumbs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.comm__avatar-name {
-  font-weight: 600;
+.comm__thumb {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: none;
+  cursor: pointer;
+  opacity: 0.55;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.comm__thumb:hover,
+.comm__thumb[aria-pressed='true'] {
+  opacity: 1;
+}
+
+.comm__thumb[aria-pressed='true'] {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.comm__avatar-terms {
+  margin-top: var(--space-6);
+  max-width: var(--width-reading);
+  font-size: var(--size-s);
+  line-height: 1.6;
+  color: var(--color-ink-muted);
 }
 
 .comm__member-name {

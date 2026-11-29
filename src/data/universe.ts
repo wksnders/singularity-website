@@ -23,7 +23,7 @@ import type {
   TryRoute,
   TryTier,
   Video,
-  WallpaperKind,
+  Wallpaper,
 } from './types';
 import { allPrograms, cardFace } from './programs';
 
@@ -1767,17 +1767,20 @@ export const pressGroups: PressGroup[] = [
 
 export const pressKit = { files: 25, zipBytes: 37991455, href: '/press/singularity-exe-press-kit.zip' };
 
-export const wallpaperKinds: WallpaperKind[] = [
-  { id: 'desktop', name: 'Desktop', size: '2560 × 1440' },
-  { id: 'mobile', name: 'Mobile', size: '1170 × 2532' },
-  { id: 'avatar', name: 'Avatar', size: '512 × 512' },
-];
+export const wallpaperSizes = { desktop: '3840 × 2160', phone: '1290 × 2796' };
 
-/** Download gallery entries; `file` is null until the real exports land. */
-export const wallpapers = [
-  { id: 'wall-01', kind: 'desktop', file: null as string | null },
-  { id: 'wall-02', kind: 'desktop', file: null as string | null },
-  { id: 'wall-03', kind: 'mobile', file: null as string | null },
+/** private/wallpapers-derive.py --site writes the files and prints `bytes`; the first of each kind is the one the gallery opens on. */
+export const wallpapers: Wallpaper[] = [
+  { id: 'obelisk', kind: 'desktop', name: 'The Obelisk', bytes: 2290008 },
+  { id: 'celestial-bodies', kind: 'desktop', name: 'Meeting of the Celestial Bodies', bytes: 1894800 },
+  { id: 'evolving-forest', kind: 'desktop', name: 'Evolving Forest', bytes: 2000480 },
+  { id: 'night-at-the-club', kind: 'desktop', name: 'Night at the Club', bytes: 1693854 },
+  { id: 'subnet-operations', kind: 'desktop', name: 'Subnet Operations', bytes: 2207127 },
+  { id: 'shogunate-rivalry', kind: 'phone', name: 'Shogunate Rivalry', bytes: 904396 },
+  { id: 'shred-vs-onibaba', kind: 'phone', name: 'Shred vs Onibaba', bytes: 1109179 },
+  { id: 'chained-beast', kind: 'phone', name: 'Chained Beast', bytes: 955044 },
+  { id: 'alley-showdown', kind: 'phone', name: 'Alley Showdown', bytes: 878928 },
+  { id: '101', kind: 'phone', name: '101', bytes: 800653 },
 ];
 
 export const avatars: { id: string; characterId?: string; bossId?: string; px: number; bytes: number; framed?: boolean }[] = [

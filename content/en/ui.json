@@ -1175,6 +1175,10 @@
     },
     "wallpapers": {
       "count": "files",
+      "desktop": "Desktop wallpapers",
+      "phone": "Phone wallpapers",
+      "wallpaperAlt": "{name} wallpaper",
+      "show": "Show {name}",
       "avatars": "Avatars",
       "avatarAlt": "{name} avatar",
       "framed": "Framed",
