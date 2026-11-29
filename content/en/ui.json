@@ -775,7 +775,7 @@
       "encounters": "Scroll down for details on each encounter"
     },
     "sections": {
-      "mutations": "How you turn it up",
+      "mutations": "How you tune the fight",
       "unlocks": "Take their power",
       "next": "Where next"
     },
@@ -793,28 +793,24 @@
       "packAlt": "The Domination Pack: a mechanical hand with an eye in its palm, ringed in light over pink circuit traces."
     },
     "mutations": {
-      "body": "The base battles of Paths of Terminus, Calebrena and Invader are only the beginning. Beat one, and there is a dial you have not touched yet.",
-      "base": {
-        "kicker": "Base battle",
-        "title": "The encounter at base",
-        "body": "Hard enough for a first table, and the version Learn teaches you to run."
-      },
-      "stack": {
-        "kicker": "Stack mutations",
-        "title": "Ten or more per Incursion",
-        "body": "Each adds a terrifying twist. Draw any number at random; every one you add makes the fight measurably worse for you."
-      },
-      "max": {
-        "kicker": "Max mutations",
-        "title": "Every twist at once",
-        "body": "Meant to be beyond a table that has already won. Clearing it is the thing worth saying out loud."
+      "start": {
+        "label": "Recommended start",
+        "designs": "1 Design",
+        "mutations": "0 Mutations",
+        "easier": "Easier",
+        "harder": "Harder"
       },
       "designs": {
+        "label": "Makes it easier",
         "title": "Architech Designs",
-        "setNote": "Set INC",
-        "designs": "designs",
         "body": "Ghost traces of Old Code, flashing into being in times of dire circumstance. Ephemeral as shooting stars, and worth one small boon when you need it. You find them during an incursion, or draw them at the start for an optional edge.",
         "exit": "Every Architech Design in the card database →"
+      },
+      "twists": {
+        "label": "Makes it harder",
+        "count": "10+",
+        "title": "Mutations for each Incursion",
+        "body": "Each adds a terrifying twist. Every one you add makes the fight measurably harder for you."
       }
     },
     "next": {

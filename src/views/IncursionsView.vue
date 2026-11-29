@@ -2,6 +2,7 @@
 
 import { computed } from 'vue';
 import ArtFrame from '@/components/atoms/ArtFrame.vue';
+import BaseLink from '@/components/atoms/BaseLink.vue';
 import BrandMark from '@/components/atoms/BrandMark.vue';
 import MonoLabel from '@/components/atoms/MonoLabel.vue';
 import BandFoot from '@/components/molecules/BandFoot.vue';
@@ -11,15 +12,27 @@ import IncursionsHero from '@/components/organisms/IncursionsHero.vue';
 import { getDoc, metaString, t } from '@/content';
 import { firstParagraph } from '@/content/excerpt';
 import { architechDesigns } from '@/data/programs';
-import { bossGroups, bosses, dominationPack, rogueAIs } from '@/data/universe';
-import { pad } from '@/site/format';
-import { isHidden, pictureSources, to } from '@/site/links';
+import { bossGroups, bosses, dominationPack, incursionsHeroCards, rogueAIs } from '@/data/universe';
+import { asset, isHidden, pictureSources, to } from '@/site/links';
 import { scaledSizes } from '@/site/pageScale';
 import type { SectionEntry } from '@/site/sections';
 
 /* Matches .inc__bosses: two columns, four from 47.5em, inside the 70rem content column. */
 const BOSS_SIZES = '(min-width: 70em) 266px, (min-width: 47.5em) 23vw, 45vw';
 const PACK_SIZES = '(min-width: 387px) 240px, 62vw';
+const LEVER_CARD_SIZES = { design: '(min-width: 47.5em) 150px, 124px', mutation: '(min-width: 47.5em) 138px, 112px' };
+const MUTATION_PILE = 5;
+
+const picture = (path: string) => ({ src: asset(path), sources: pictureSources(path) });
+const fromCentre = (index: number, count: number) => index - (count - 1) / 2;
+
+const designFaces = [...incursionsHeroCards.designs]
+  .reverse()
+  .map((id, index, all) => ({ ...picture(`/incursions/design-${id}-480.webp`), offset: fromCentre(index, all.length) }));
+const mutationBack = picture(`/incursions/back-${incursionsHeroCards.mutationBack}-480.webp`);
+const mutationPile = Array.from({ length: MUTATION_PILE }, (_, index) => fromCentre(index, MUTATION_PILE));
+
+const architechDesignsInDatabase = to('cards', {}, { query: { game: 'incursions', type: 'architech' } });
 
 const encounters = computed(() =>
   rogueAIs.map((ai) => {
@@ -42,15 +55,6 @@ const sections = computed<SectionEntry[]>(() => [
   { id: 'unlocks', label: t('incursions.sections.unlocks') },
   { id: 'next', label: t('incursions.sections.next') },
 ]);
-
-const dials = computed(() =>
-  ['base', 'stack', 'max'].map((key, index) => ({
-    index: pad(index + 1),
-    kicker: t(`incursions.mutations.${key}.kicker`),
-    title: t(`incursions.mutations.${key}.title`),
-    body: t(`incursions.mutations.${key}.body`),
-  })),
-);
 
 const exits = computed(() =>
   [
@@ -113,26 +117,58 @@ const exits = computed(() =>
       class="l-band--alt l-band--line-top"
       :heading="t('incursions.sections.mutations')"
     >
-      <p class="l-lede inc__body">{{ t('incursions.mutations.body') }}</p>
+      <div class="inc__tune">
+        <div class="l-surface inc__start">
+          <MonoLabel as="span" size="xs" tone="faint">{{ t('incursions.mutations.start.label') }}</MonoLabel>
+          <p class="inc__start-pair">
+            <span class="inc__start-value inc__easier">{{ t('incursions.mutations.start.designs') }}</span>
+            <span class="inc__start-value inc__harder">{{ t('incursions.mutations.start.mutations') }}</span>
+          </p>
+          <p class="inc__start-ways" aria-hidden="true">
+            <MonoLabel as="span" size="xs" class="inc__easier">← {{ t('incursions.mutations.start.easier') }}</MonoLabel>
+            <MonoLabel as="span" size="xs" class="inc__harder">{{ t('incursions.mutations.start.harder') }} →</MonoLabel>
+          </p>
+        </div>
 
-      <ol class="inc__steps">
-        <li v-for="dial in dials" :key="dial.index" class="l-surface">
-          <MonoLabel tone="faint">{{ dial.index }} · {{ dial.kicker }}</MonoLabel>
-          <h3 class="inc__step-title">{{ dial.title }}</h3>
-          <p class="inc__step-body">{{ dial.body }}</p>
-        </li>
-      </ol>
+        <div class="inc__lever inc__lever--easier inc__easier">
+          <span class="inc__cards" aria-hidden="true">
+            <picture
+              v-for="card in designFaces"
+              :key="card.src"
+              class="inc__card inc__card--fanned"
+              :style="{ '--offset': card.offset }"
+            >
+              <source v-for="source in card.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="scaledSizes(LEVER_CARD_SIZES.design)" />
+              <img :src="card.src" alt="" width="480" height="671" loading="lazy" decoding="async" />
+            </picture>
+          </span>
+          <MonoLabel as="span" size="xs" class="inc__lever-label">{{ t('incursions.mutations.designs.label') }}</MonoLabel>
+          <p class="inc__lever-count">{{ architechDesigns.length }}</p>
+          <h3 class="inc__lever-title">{{ t('incursions.mutations.designs.title') }}</h3>
+          <p class="inc__lever-body">{{ t('incursions.mutations.designs.body') }}</p>
+          <p class="inc__lever-more">
+            <BaseLink :to="architechDesignsInDatabase">{{ t('incursions.mutations.designs.exit') }}</BaseLink>
+          </p>
+        </div>
 
-      <div class="inc__designs">
-        <MonoLabel tone="faint">
-          {{ architechDesigns.length }} {{ t('incursions.mutations.designs.designs') }} ·
-          {{ t('incursions.mutations.designs.setNote') }}
-        </MonoLabel>
-        <h3 class="inc__step-title">{{ t('incursions.mutations.designs.title') }}</h3>
-        <p class="l-lede inc__body">{{ t('incursions.mutations.designs.body') }}</p>
+        <div class="inc__lever inc__lever--harder inc__harder">
+          <span class="inc__cards" aria-hidden="true">
+            <picture
+              v-for="offset in mutationPile"
+              :key="offset"
+              class="inc__card inc__card--piled"
+              :style="{ '--offset': offset }"
+            >
+              <source v-for="source in mutationBack.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="scaledSizes(LEVER_CARD_SIZES.mutation)" />
+              <img :src="mutationBack.src" alt="" width="480" height="671" loading="lazy" decoding="async" />
+            </picture>
+          </span>
+          <MonoLabel as="span" size="xs" class="inc__lever-label">{{ t('incursions.mutations.twists.label') }}</MonoLabel>
+          <p class="inc__lever-count">{{ t('incursions.mutations.twists.count') }}</p>
+          <h3 class="inc__lever-title">{{ t('incursions.mutations.twists.title') }}</h3>
+          <p class="inc__lever-body">{{ t('incursions.mutations.twists.body') }}</p>
+        </div>
       </div>
-
-      <BandFoot :to="to('cards')" :label="t('incursions.mutations.designs.exit')" />
     </SectionBand>
 
     <SectionBand
@@ -189,12 +225,6 @@ const exits = computed(() =>
 </template>
 
 <style>
-.inc__designs {
-  margin-top: var(--space-8);
-  padding-top: var(--space-6);
-  border-top: 1px solid var(--color-line);
-}
-
 .inc__exit {
   display: flex;
   flex-direction: column;
@@ -213,19 +243,6 @@ const exits = computed(() =>
 
 .inc__gap {
   margin-top: var(--space-6);
-}
-
-.inc__steps {
-  margin-top: var(--space-6);
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13.75rem, 1fr));
-  gap: var(--space-4);
-  list-style: none;
-  counter-reset: none;
-}
-
-.inc__steps li {
-  padding: var(--space-5);
 }
 
 .inc__step-title {
@@ -288,6 +305,195 @@ const exits = computed(() =>
 @media (min-width: 47.5em) {
   .inc__bosses {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.inc__tune {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-7);
+}
+
+.inc__easier {
+  --lever: var(--color-accent);
+  --rgb-lever: var(--rgb-accent);
+}
+
+.inc__harder {
+  --lever: var(--color-threat-text);
+  --rgb-lever: var(--rgb-threat-text);
+}
+
+.inc__start {
+  margin-bottom: var(--space-5);
+  padding: var(--space-6) var(--space-4) var(--space-7);
+}
+
+.inc__start-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.inc__start-value {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-s);
+  background: var(--color-surface);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--lever);
+}
+
+.inc__start-ways {
+  display: none;
+}
+
+.c-mono.inc__easier,
+.c-mono.inc__harder {
+  color: var(--lever);
+}
+
+/* --fan-reach is the fanned cards' full width over the block's: change it with .inc__card--fanned. */
+.inc__cards {
+  --mock-px: calc(100cqi / 300);
+  --fan-reach: 1.41;
+
+  position: relative;
+  display: block;
+  container-type: inline-size;
+  width: min(15.5rem, 100% / var(--fan-reach));
+  aspect-ratio: 300 / 230;
+  margin: 0 auto var(--space-6);
+}
+
+.inc__card {
+  position: absolute;
+  left: 50%;
+}
+
+.inc__card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-s);
+  box-shadow: var(--elevation-2);
+}
+
+.inc__card--fanned {
+  top: 50%;
+  width: calc(150 * var(--mock-px));
+  transform: translate(calc(-50% + var(--offset) * 86 * var(--mock-px)), -50%) rotate(calc(var(--offset) * 11deg));
+  transform-origin: 50% 130%;
+}
+
+.inc__card--piled {
+  bottom: 0;
+  width: calc(138 * var(--mock-px));
+  transform: translateX(calc(-50% + var(--offset) * 26 * var(--mock-px))) rotate(calc(var(--offset) * 5deg))
+    translateY(calc(max(var(--offset), -1 * var(--offset)) * 4 * var(--mock-px)));
+}
+
+.c-mono.inc__lever-label {
+  display: inline-block;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid rgba(var(--rgb-lever), 0.5);
+  border-radius: var(--radius-pill);
+  letter-spacing: var(--track-label-tight);
+  color: var(--lever);
+}
+
+.inc__lever-count {
+  margin-top: var(--space-4);
+  font-family: var(--font-display);
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 0.82;
+  color: var(--lever);
+}
+
+.inc__lever-title {
+  margin-top: var(--space-3);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.inc__lever-body {
+  margin-top: var(--space-3);
+  font-size: var(--size-body);
+  line-height: 1.55;
+  color: var(--color-ink-soft);
+}
+
+.inc__lever-more {
+  margin-top: var(--space-6);
+}
+
+@media (min-width: 47.5em) {
+  .inc__tune {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1.2fr);
+    grid-template-areas: 'easier start harder';
+    gap: var(--space-9);
+    margin-top: var(--space-12);
+  }
+
+  .inc__start {
+    grid-area: start;
+    align-self: center;
+    margin-bottom: 0;
+    text-align: center;
+  }
+
+  .inc__start-pair {
+    justify-content: center;
+  }
+
+  .inc__start-ways {
+    display: flex;
+    justify-content: space-between;
+    margin-top: var(--space-4);
+  }
+
+  .inc__lever--easier {
+    grid-area: easier;
+  }
+
+  .inc__lever--harder {
+    grid-area: harder;
+    text-align: right;
+  }
+
+  .inc__cards {
+    --cards-width: min(18.75rem, 100% / var(--fan-reach));
+
+    width: var(--cards-width);
+    margin-left: calc(var(--cards-width) * (var(--fan-reach) - 1) / 2);
+  }
+
+  .inc__lever--harder .inc__cards {
+    margin-inline: auto 0;
+  }
+
+  .inc__lever-count {
+    font-size: 5.25rem;
+  }
+
+  .inc__lever-title {
+    font-size: 1.625rem;
+  }
+}
+
+/* From here the page margin is wide enough for the fan to overhang its column. */
+@media (min-width: 77.5em) {
+  .inc__cards {
+    --cards-width: 18.75rem;
+
+    margin-left: 0;
   }
 }
 
