@@ -136,7 +136,7 @@ const exits = computed(() =>
       </div>
     </IncursionsHero>
 
-    <ScrollSpyRail :sections="sections" hide-over-id="incursions-hero-scene" />
+    <ScrollSpyRail :sections="sections" :hide-over-ids="['incursions-hero-scene']" />
 
     <SectionBand
       id="mutations"

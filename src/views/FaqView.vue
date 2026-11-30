@@ -223,7 +223,7 @@ const routing = [
     </div>
   </PageHero>
 
-  <ScrollSpyRail :sections="sections" hide-over-id="faq-hero" />
+  <ScrollSpyRail :sections="sections" :hide-over-ids="['faq-hero']" />
 
   <section v-if="noResults" class="l-band">
     <div class="l-wrap">

@@ -99,7 +99,7 @@ useDocumentTitle(() => ai.value?.name ?? t('incursion.missingTitle'));
       <SectionIndex :sections="sections" />
     </PageHero>
 
-    <ScrollSpyRail :key="aiId" :sections="sections" :hide-over-id="ownHero ? 'encounter-hero' : undefined" />
+    <ScrollSpyRail :key="aiId" :sections="sections" :hide-over-ids="ownHero ? ['encounter-hero'] : undefined" />
 
     <SectionBand id="lore" class="l-band--line-top" :heading="t('incursion.sections.lore')">
       <MonoLabel tone="faint">{{ t('incursion.loreNote') }}</MonoLabel>

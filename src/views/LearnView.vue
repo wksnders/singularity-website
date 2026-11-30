@@ -64,7 +64,7 @@ const rulesHub = [
     <SectionIndex :sections="sections" />
   </PageHero>
 
-  <ScrollSpyRail :sections="sections" hide-over-id="learn-hero" />
+  <ScrollSpyRail :sections="sections" :hide-over-ids="['learn-hero']" />
 
   <SectionBand id="paths" :heading="t('learn.paths.heading')">
     <div class="l-grid l-grid--wide">

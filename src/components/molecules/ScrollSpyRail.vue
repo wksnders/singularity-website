@@ -9,7 +9,7 @@ import type { SectionEntry } from '@/site/sections';
 // 94.5em (1512px at the default font) is where (--width-content + 2 * (--rail-width + --rail-gap)) from tokens.css, times the page scale at that width (pageScale.ts), first fits; below it the rail overlaps the content column.
 const FITS_QUERY = '(min-width: 94.5em)';
 
-const props = defineProps<{ sections: SectionEntry[]; hideOverId?: string }>();
+const props = defineProps<{ sections: SectionEntry[]; hideOverIds?: string[] }>();
 
 const active = ref<string>(props.sections[0]?.id ?? '');
 const shown = useMediaQuery(FITS_QUERY);
@@ -32,14 +32,22 @@ onMounted(() => {
 
   observe();
 
-  const cover = props.hideOverId ? document.getElementById(props.hideOverId) : null;
-  if (cover) {
+  const covers = (props.hideOverIds ?? []).flatMap((id) => document.getElementById(id) ?? []);
+  if (covers.length) {
     over.value = true;
+    const under = new Set<Element>(covers);
     /* The middle fifth of the window is where the rail sits (`top: 50%` below); change with it. */
-    overObserver = new IntersectionObserver(([entry]) => (over.value = entry.isIntersecting), {
-      rootMargin: '-40% 0px -40% 0px',
-    });
-    overObserver.observe(cover);
+    overObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) under.add(entry.target);
+          else under.delete(entry.target);
+        }
+        over.value = under.size > 0;
+      },
+      { rootMargin: '-40% 0px -40% 0px' },
+    );
+    for (const cover of covers) overObserver.observe(cover);
   }
 });
 

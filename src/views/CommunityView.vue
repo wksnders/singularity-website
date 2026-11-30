@@ -143,7 +143,7 @@ const factSheet = computed(() => [
     <SectionIndex :sections="sections" />
   </PageHero>
 
-  <ScrollSpyRail :sections="sections" hide-over-id="discord" />
+  <ScrollSpyRail :sections="sections" :hide-over-ids="['community-hero', 'discord']" />
 
   <SectionBand
     id="wallpapers"

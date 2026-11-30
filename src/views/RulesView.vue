@@ -304,7 +304,7 @@ watch(() => route.hash, applyHash);
     </div>
   </section>
 
-  <ScrollSpyRail :sections="sections" hide-over-id="rules-hero" />
+  <ScrollSpyRail :sections="sections" :hide-over-ids="['rules-hero']" />
 
   <section v-if="noResults" class="l-band">
     <div class="l-wrap"> 
