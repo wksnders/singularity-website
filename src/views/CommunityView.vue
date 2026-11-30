@@ -316,14 +316,6 @@ const factSheet = computed(() => [
           </UiButton>
         </div>
         <p class="l-lede l-lede--wide comm__body">{{ boilerplate }}</p>
-        <p class="comm__meta">
-          {{ t('footer.publishedBy') }} {{ game.publisher }}.
-          {{ t('community.press.crossover') }} {{ game.crossoverGame }}.
-        </p>
-        <p class="comm__meta comm__gap">
-          {{ t('community.press.contact') }}
-          <a :href="`mailto:${game.enquiriesEmail}`">{{ game.enquiriesEmail }}</a>
-        </p>
       </div>
 
       <div class="l-surface l-surface--pad">
@@ -338,6 +330,11 @@ const factSheet = computed(() => [
             </dd>
           </div>
         </dl>
+        <p class="comm__meta">{{ t('community.press.crossover') }} {{ game.crossoverGame }}.</p>
+        <p class="comm__meta comm__gap">
+          {{ t('community.press.contact') }}
+          <a :href="`mailto:${game.enquiriesEmail}`">{{ game.enquiriesEmail }}</a>
+        </p>
       </div>
     </div>
   </SectionBand>
