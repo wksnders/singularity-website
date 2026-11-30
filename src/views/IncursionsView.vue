@@ -12,7 +12,6 @@ import SectionBand from '@/components/molecules/SectionBand.vue';
 import IncursionsHero from '@/components/organisms/IncursionsHero.vue';
 import { getDoc, metaString, t } from '@/content';
 import { firstParagraph } from '@/content/excerpt';
-import { architechDesigns } from '@/data/programs';
 import { bossGroups, bosses, dominationPack, incursionsHeroCards, rogueAIs } from '@/data/universe';
 import { asset, isHidden, pictureSources, to } from '@/site/links';
 import { patternUrl } from '@/site/patterns';
@@ -194,7 +193,6 @@ const exits = computed(() =>
             </picture>
           </span>
           <MonoLabel as="span" size="xs" class="inc__lever-label">{{ t('incursions.mutations.designs.label') }}</MonoLabel>
-          <p class="inc__lever-count">{{ architechDesigns.length }}</p>
           <h3 class="inc__lever-title">{{ t('incursions.mutations.designs.title') }}</h3>
           <p class="inc__lever-body">{{ t('incursions.mutations.designs.body') }}</p>
           <p class="inc__lever-more">
@@ -215,7 +213,6 @@ const exits = computed(() =>
             </picture>
           </span>
           <MonoLabel as="span" size="xs" class="inc__lever-label">{{ t('incursions.mutations.twists.label') }}</MonoLabel>
-          <p class="inc__lever-count">{{ t('incursions.mutations.twists.count') }}</p>
           <h3 class="inc__lever-title">{{ t('incursions.mutations.twists.title') }}</h3>
           <p class="inc__lever-body">{{ t('incursions.mutations.twists.body') }}</p>
         </div>
@@ -540,17 +537,8 @@ const exits = computed(() =>
   color: var(--lever);
 }
 
-.inc__lever-count {
-  margin-top: var(--space-4);
-  font-family: var(--font-display);
-  font-size: 4rem;
-  font-weight: 700;
-  line-height: 0.82;
-  color: var(--lever);
-}
-
 .inc__lever-title {
-  margin-top: var(--space-3);
+  margin-top: var(--space-4);
   font-family: var(--font-display);
   font-size: 1.375rem;
   font-weight: 700;
@@ -613,10 +601,6 @@ const exits = computed(() =>
 
   .inc__lever--harder .inc__cards {
     margin-inline: auto 0;
-  }
-
-  .inc__lever-count {
-    font-size: 5.25rem;
   }
 
   .inc__lever-title {

@@ -811,7 +811,6 @@
       },
       "twists": {
         "label": "Makes it harder",
-        "count": "10+",
         "title": "Mutations for each Incursion",
         "body": "Each adds a terrifying twist. Every one you add makes the fight measurably harder for you."
       }
