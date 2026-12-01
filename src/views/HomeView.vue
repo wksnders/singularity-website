@@ -100,7 +100,7 @@ onBeforeUnmount(() => window.removeEventListener('resize', aimLater));
 </script>
 
 <template>
-  <HomeHero @watch="watchTrailer">
+  <HomeHero class="home" @watch="watchTrailer">
     <section id="trailer" tabindex="-1" class="l-band l-band--line-bottom home__claim">
       <div class="l-wrap l-wrap--reading home__center home__claim-head">
         <MonoLabel>{{ t('home.zero.kicker') }}</MonoLabel>
@@ -205,6 +205,11 @@ onBeforeUnmount(() => window.removeEventListener('resize', aimLater));
 </template>
 
 <style>
+/* The home page runs band after band, so it spaces them tighter than the site's other pages; phones keep the site's floor. */
+.home {
+  --band-y: clamp(3.5rem, 6.5vw, 4.5rem);
+}
+
 /* Height is set by the 44px tap target inside, so this bar never takes --band-y padding. */
 .home__offer {
   border-top: 1px solid rgba(var(--rgb-accent), 0.2);

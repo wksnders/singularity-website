@@ -290,7 +290,7 @@ const sizes = '(min-width: 960px) 1950px, 100vw';
   }
 
   .c-factions__head {
-    padding: calc(3.5rem + var(--tilt-d)) 0 0;
+    padding: calc(var(--space-4) + var(--tilt-d)) 0 0;
   }
 
   .c-factions__tab {
