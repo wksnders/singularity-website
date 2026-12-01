@@ -49,6 +49,28 @@
   --color-threat-text: #e58ba6;
   --rgb-threat-text: 229, 139, 166;
   --color-threat-deep: #1b0f1b;
+  /* Encounter art colours, for Invader's and Calebrena's cards only. */
+  --rgb-invader-edge: 200, 140, 255;
+  --color-invader-type: #f6cfff;
+  --rgb-invader-type-glow: 236, 130, 255;
+  --color-invader-glass: #090812;
+  --color-invader-screen: #0e0c19;
+  --rgb-invader-screen-glow: 120, 52, 200;
+  --color-invader-figure-ground: #120a1c;
+  --rgb-invader-casing: 40, 26, 48;
+  --rgb-invader-casing-side: 30, 18, 38;
+  --rgb-invader-glass-ring: 34, 22, 42;
+  --rgb-invader-name: 52, 40, 62;
+  --rgb-invader-name-shade: 20, 10, 28;
+  --color-invader-power-ring: #2b2235;
+  --color-invader-light: #e0457b;
+  --rgb-invader-light: 224, 69, 123;
+  --color-invader-lamp: #ff4d9d;
+  --rgb-invader-lamp-glow: 255, 47, 138;
+  --color-invader-marker: #ff5aa6;
+  --rgb-invader-face-glow: 255, 40, 140;
+  --rgb-calebrena-glow: 214, 92, 220;
+  --rgb-calebrena-rim: 255, 170, 240;
 
   --color-line: rgba(242, 241, 250, 0.1);
   --color-line-strong: rgba(242, 241, 250, 0.18);
@@ -79,8 +101,12 @@
   --size-field: 1rem;
   --size-body: 1rem;
   --size-body-l: 1.0625rem;
+  --size-body-xl: 1.125rem;
+  --size-body-2xl: 1.1875rem;
   --size-h3: 1.25rem;
   --size-h2: clamp(1.706rem, 4.62vw, 2.625rem);
+  /* An h2 that stays this size on a narrow card, where --size-h2 would shrink it. */
+  --size-h2-stacked: 2.25rem;
   --size-h1: clamp(1.575rem, 7.98vw, 6.038rem);
   /* The `h1` of every page below the home hero. */
   --size-h1-page: clamp(1.969rem, 5.88vw, 3.675rem);

@@ -9,17 +9,16 @@ import UiButton from '@/components/atoms/UiButton.vue';
 import BandFoot from '@/components/molecules/BandFoot.vue';
 import ScrollSpyRail from '@/components/molecules/ScrollSpyRail.vue';
 import SectionBand from '@/components/molecules/SectionBand.vue';
+import EncounterCards from '@/components/organisms/EncounterCards.vue';
 import IncursionsHero from '@/components/organisms/IncursionsHero.vue';
 import { getDoc, metaString, t } from '@/content';
 import { firstParagraph } from '@/content/excerpt';
-import { bossGroups, bosses, dominationPack, incursionsHeroCards, rogueAIs } from '@/data/universe';
+import { dominationPack, incursionsHeroCards, rogueAIs } from '@/data/universe';
 import { asset, isHidden, pictureSources, to } from '@/site/links';
 import { patternUrl } from '@/site/patterns';
 import { scaledSizes } from '@/site/pageScale';
 import type { SectionEntry } from '@/site/sections';
 
-/* Matches .inc__bosses: two columns, four from 47.5em, inside the 70rem content column. */
-const BOSS_SIZES = '(min-width: 70em) 266px, (min-width: 47.5em) 23vw, 45vw';
 const PACK_SIZES = '(min-width: 387px) 240px, 62vw';
 const LEVER_CARD_SIZES = { design: '(min-width: 47.5em) 150px, 124px', mutation: '(min-width: 47.5em) 138px, 112px' };
 const MUTATION_PILE = 5;
@@ -63,14 +62,12 @@ const architechDesignsInDatabase = to('cards', {}, { query: { game: 'incursions'
 const encounters = computed(() =>
   rogueAIs.map((ai) => {
     const doc = getDoc(`universe/incursions/${ai.id}`);
-    const ids = bossGroups.find((group) => group.encounterId === ai.id)?.bossIds ?? [];
     return {
       id: ai.id,
       name: ai.name,
       brand: ai.brand,
       challenge: metaString(doc, 'challenge'),
       lore: firstParagraph(doc?.body ?? ''),
-      bosses: ids.flatMap((id) => bosses.filter((boss) => boss.id === id)),
     };
   }),
 );
@@ -103,36 +100,7 @@ const exits = computed(() =>
     <IncursionsHero>
       <!-- #roster is a public anchor: the hero and outside links land on the first encounter through it. -->
       <div id="roster" tabindex="-1">
-        <SectionBand
-          v-for="(encounter, index) in encounters"
-          :id="encounter.id"
-          :key="encounter.id"
-          class="l-band--line-top"
-          :class="{ 'l-band--alt': index % 2 }"
-          :heading="encounter.name"
-        >
-          <p v-if="encounter.challenge" class="l-lede inc__body">{{ encounter.challenge }}</p>
-          <p v-if="encounter.lore" class="inc__lore">{{ encounter.lore }}</p>
-
-          <ul class="inc__bosses">
-            <li v-for="boss in encounter.bosses" :key="boss.id" class="inc__boss">
-              <ArtFrame
-                :art="boss.art"
-                ratio="5 / 7"
-                radius="m"
-                :placeholder="t('incursions.roster.artPlaceholder')"
-                :sources="pictureSources(boss.art.src)"
-                :sizes="scaledSizes(BOSS_SIZES)"
-              />
-              <h3 class="inc__boss-name">
-                {{ boss.name }}
-                <span class="inc__boss-epithet">{{ boss.epithet }}</span>
-              </h3>
-            </li>
-          </ul>
-
-          <BandFoot :to="to('incursion', { aiId: encounter.id })" :label="t('incursions.encounterMore')" />
-        </SectionBand>
+        <EncounterCards :encounters="encounters" />
       </div>
     </IncursionsHero>
 
@@ -285,10 +253,6 @@ const exits = computed(() =>
   --faction-text: var(--color-threat-text);
 }
 
-.inc__body {
-  margin-top: var(--space-5);
-}
-
 .inc__gap {
   margin-top: var(--space-6);
 }
@@ -315,45 +279,6 @@ const exits = computed(() =>
   font-size: var(--size-m);
   line-height: 1.6;
   color: var(--color-ink-muted);
-}
-
-.inc__lore {
-  margin-top: var(--space-4);
-  max-width: var(--width-reading);
-  font-size: var(--size-body);
-  line-height: 1.65;
-  color: var(--color-ink-soft);
-}
-
-.inc__bosses {
-  margin-top: var(--space-8);
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-6) var(--space-4);
-  padding: 0;
-  list-style: none;
-}
-
-.inc__boss-name {
-  margin-top: var(--space-3);
-  font-family: var(--font-display);
-  font-size: var(--size-h3);
-  font-weight: 700;
-}
-
-.inc__boss-epithet {
-  display: block;
-  margin-top: var(--space-1);
-  font-family: var(--font-body);
-  font-size: var(--size-m);
-  font-weight: 400;
-  color: var(--faction-text);
-}
-
-@media (min-width: 47.5em) {
-  .inc__bosses {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 
 .inc__tune {

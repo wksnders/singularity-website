@@ -778,10 +778,12 @@
       "unlocks": "Take their power",
       "next": "Where next"
     },
-    "roster": {
-      "artPlaceholder": "[ boss painting — 5:7 ]"
+    "encounterMore": "See the full encounter",
+    "encounterPrompt": {
+      "pointer": "Click to see the full encounter",
+      "touch": "Tap to see the full encounter",
+      "keys": "Press Enter to see the full encounter"
     },
-    "encounterMore": "See the full encounter →",
     "unlocks": {
       "note": "Sealed in the box · Wait to open",
       "packTitle": "The Domination Pack",
