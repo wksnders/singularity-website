@@ -256,4 +256,4 @@ export const footerColumns: IaGroup[] = footerAll
   .filter((group) => group.items.length > 0);
 
 /** Socials render from data URLs, not from the IA (they are outbound). */
-export const socialKeys = ['discord', 'youtube', 'instagram', 'twitter', 'boardgamegeek'] as const;
+export const socialKeys = ['discord', 'youtube', 'instagram', 'boardgamegeek'] as const;

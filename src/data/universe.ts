@@ -64,7 +64,7 @@ export const game = {
 
   trailerPoster: '/trailer/poster-1280.webp',
   rulesUpdated: '2026-08-16' as string | null,
-  copyrightFrom: 2025,
+  copyrightFrom: 2023,
 };
 
 /** Null keeps these forms rendered disabled and saying why; opening one means putting the endpoint here AND making the component POST it and report the real result, which `SupportForm` already does provided its `url` answers with CORS headers. */
@@ -91,7 +91,6 @@ export const urls: OutboundUrls = {
   /* A channel, not a video: the trailer and how-to-plays embed by id from game.trailerYouTubeId and videos[]. */
   youtube: 'https://www.youtube.com/@octothorpegames',
   instagram: 'https://www.instagram.com/octothorpegames/',
-  twitter: 'https://twitter.com/PlaySingularity',
   boardgamegeek: 'https://boardgamegeek.com/boardgame/379846/singularityexe',
   architech: 'https://gamefound.com/en/projects/octothorpe/singularityexe#/section/architechs-edition-37452',
 };

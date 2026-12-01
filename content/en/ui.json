@@ -32,7 +32,6 @@
       "discord": "Discord",
       "youtube": "YouTube",
       "instagram": "Instagram",
-      "twitter": "X",
       "boardgamegeek": "BGG"
     },
     "buy": "Buy the Box",
@@ -46,7 +45,7 @@
   },
   "footer": {
     "publishedBy": "Published by",
-    "rights": "™ and © {years} {owner}. {game} and all related logos, characters, names and distinctive likenesses thereof are exclusive property of {owner}. All Rights Reserved."
+    "rights": "© {years} {owner}. {game} and all related logos, characters, names and distinctive likenesses thereof are exclusive property of {owner}. All Rights Reserved."
   },
   "wayfinding": {
     "onThisPage": "On this page",
@@ -311,7 +310,7 @@
     "incursions": {
       "badge": "Co-op & solo",
       "title": "Incursions: face the threat together, {players} players",
-      "body": "The boss plays itself — entirely from its own cards and rules, with no human decisions. Everyone at the table is on the same side, solo included. It's in the Incursions box.",
+      "body": "The Incursion plays itself with no human decisions. Everyone at the table is on your side. Includes solo play. Comes in the Incursions box.",
       "players": "players",
       "cta": "Explore the Incursions",
       "prev": "Previous boss",
