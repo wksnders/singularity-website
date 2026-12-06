@@ -1,0 +1,621 @@
+[
+  {
+    "id": "what-is-singularity",
+    "key": "what",
+    "chapter": "what",
+    "title": "Welcome",
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "Welcome to Singularity.exe! Rumors abound in the Autumn Network, speaking of an artifact, known as the Singularity."
+      },
+      {
+        "kind": "p",
+        "text": "You must gather a squad of iconic characters, arm them with mighty programs, and fend off your enemies before they claim the Singularity for themselves."
+      },
+      {
+        "kind": "goal",
+        "text": "Crash three of your opponent’s characters before they do the same to you."
+      }
+    ]
+  },
+  {
+    "id": "cards-types",
+    "key": "types",
+    "chapter": "cards",
+    "title": "Types of cards",
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "In Singularity.exe, there are two kinds of cards:"
+      },
+      {
+        "kind": "list",
+        "items": [
+          "Characters",
+          "Programs"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cards-character-brands",
+    "key": "brands",
+    "chapter": "cards",
+    "title": "Character cards",
+    "listTitle": "Character cards: brands",
+    "blocks": [
+      {
+        "kind": "lead",
+        "text": "Characters cards have a couple of key characteristics that affect how they work within your squad."
+      },
+      {
+        "kind": "item",
+        "n": 1,
+        "text": "**Brands**: These determine what programs a character can bring to the fight and who they can fight alongside."
+      }
+    ]
+  },
+  {
+    "id": "cards-character-health",
+    "key": "health",
+    "chapter": "cards",
+    "title": "Character cards",
+    "listTitle": "Character cards: health",
+    "blocks": [
+      {
+        "kind": "item",
+        "n": 2,
+        "text": "**Health**: This determines how much damage a character can take. When a character has damage equal to or greater than their health, they {crash|crash}."
+      }
+    ]
+  },
+  {
+    "id": "cards-character-ability",
+    "key": "ability",
+    "chapter": "cards",
+    "title": "Character cards",
+    "listTitle": "Character cards: ability",
+    "blocks": [
+      {
+        "kind": "item",
+        "n": 3,
+        "text": "**Ability**: This determines a character’s unique cabilities, changing how it interacts with program and other characters"
+      }
+    ]
+  },
+  {
+    "id": "cards-program-cost",
+    "key": "cost",
+    "chapter": "cards",
+    "title": "Program cards",
+    "listTitle": "Program cards: cost",
+    "blocks": [
+      {
+        "kind": "lead",
+        "text": "Likewise, program cards have a couple of key characteristics that affect how they are played."
+      },
+      {
+        "kind": "item",
+        "n": 1,
+        "text": "**Cost**: This is how much RAM [RAM] you must spend for your character to activate this program."
+      }
+    ]
+  },
+  {
+    "id": "cards-program-effect",
+    "key": "effect",
+    "chapter": "cards",
+    "title": "Program cards",
+    "listTitle": "Program cards: effect",
+    "blocks": [
+      {
+        "kind": "item",
+        "n": 2,
+        "text": "**Effect**: This is what the program does when played. Some programs may modify the damage or cost of other programs, so watch out!"
+      }
+    ]
+  },
+  {
+    "id": "cards-program-brand",
+    "key": "brand",
+    "chapter": "cards",
+    "title": "Program cards",
+    "listTitle": "Program cards: brand",
+    "blocks": [
+      {
+        "kind": "item",
+        "n": 3,
+        "text": "**Brand**: This determines what character can bring this program to a fight. Programs with the Common Brand [CMN] can be brought by any character."
+      }
+    ]
+  },
+  {
+    "id": "cards-command",
+    "key": "command",
+    "chapter": "cards",
+    "title": "Commands & patches",
+    "listTitle": "Commands",
+    "blocks": [
+      {
+        "kind": "lead",
+        "text": "Programs fall under one of two different types that determine what they do when activated."
+      },
+      {
+        "kind": "item",
+        "n": 1,
+        "text": "**Command**: These provide you with an instantaneous effect, such as damaging a character or unattaching a patch. After a command resolves its effect, it goes to the bottom of its {origin-stack|origin stack}"
+      }
+    ]
+  },
+  {
+    "id": "cards-patch",
+    "key": "patch",
+    "chapter": "cards",
+    "title": "Commands & patches",
+    "listTitle": "Patches",
+    "blocks": [
+      {
+        "kind": "item",
+        "n": 2,
+        "text": "**Patch**: These provide the character they are attached to with a variety of lasting effects. Watch out though! Patches can only target characters that match their attach type. When a patch unattaches, it goes to the bottom of its {origin-stack|origin stack}"
+      }
+    ]
+  },
+  {
+    "id": "setup",
+    "key": "setup",
+    "chapter": "setup",
+    "title": "Setup",
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "Both players place their squad of five characters face down on the battlefield with their respective stacks face down near each."
+      }
+    ]
+  },
+  {
+    "id": "setup-first-player",
+    "key": "first",
+    "chapter": "setup",
+    "title": "Determine first player",
+    "listTitle": "First player: reveal one",
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "Each player secretly selects one of their face down characters and reveals it simultaneously. This character becomes one of their active starting characters."
+      }
+    ]
+  },
+  {
+    "id": "setup-lowest-health",
+    "key": "lowest",
+    "chapter": "setup",
+    "title": "Determine first player",
+    "listTitle": "First player: lowest health",
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "The player who revealed the character with the lowest health takes the first turn, and the other player gains a {battery-token|battery token}."
+      }
+    ]
+  },
+  {
+    "id": "setup-ties",
+    "key": "ties",
+    "chapter": "setup",
+    "title": "Determine first player",
+    "listTitle": "First player: ties",
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "If both revealed characters have the same health, repeat this process with two different, unrevealed characters. If three ties occur in a row, the **younger player** takes the first turn, and the **older player** gains a battery token."
+      }
+    ]
+  },
+  {
+    "id": "setup-reveal",
+    "key": "reveal",
+    "chapter": "setup",
+    "title": "Revealing characters",
+    "listTitle": "Reveal characters",
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "Once the first player is chosen, if any player has fewer than three active characters, the first player reveals additional characters until they have three total, followed by the second player."
+      }
+    ]
+  },
+  {
+    "id": "setup-reveal-stacks",
+    "key": "stacks",
+    "chapter": "setup",
+    "title": "Revealing characters",
+    "listTitle": "Reveal stacks",
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "Then, each player reveals the program stacks for their active characters by turning those stacks face up."
+      }
+    ]
+  },
+  {
+    "id": "turn",
+    "key": "phases",
+    "chapter": "startup",
+    "title": "Taking a turn",
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "Players take alternating turns, broken up into three phases. These are, in order:"
+      },
+      {
+        "kind": "list",
+        "items": [
+          "**Start-Up**",
+          "**Activation**",
+          "**Refresh**"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "start-up-gain-max-ram",
+    "key": "gain",
+    "chapter": "startup",
+    "title": "Gain max RAM",
+    "blocks": [
+      {
+        "kind": "lead",
+        "text": "At the start of your turn, you:"
+      },
+      {
+        "kind": "item",
+        "n": 1,
+        "text": "Take one max RAM token and place it with the rest of your max RAM."
+      }
+    ]
+  },
+  {
+    "id": "start-up-ready-max-ram",
+    "key": "ready",
+    "chapter": "startup",
+    "title": "Ready max RAM",
+    "blocks": [
+      {
+        "kind": "item",
+        "n": 2,
+        "text": "Flip all of your max RAM to their unspent side."
+      }
+    ]
+  },
+  {
+    "id": "start-up-overload",
+    "key": "overload",
+    "chapter": "startup",
+    "title": "Apply overload damage",
+    "blocks": [
+      {
+        "kind": "item",
+        "n": 3,
+        "text": "[PLACEHOLDER]"
+      }
+    ]
+  },
+  {
+    "id": "start-up-initialize",
+    "key": "init",
+    "chapter": "startup",
+    "title": "Initialize characters",
+    "blocks": [
+      {
+        "kind": "item",
+        "n": 4,
+        "text": "For each of your characters, resolve all {initialize|initialize effects} on that character and their attached patches in an order you choose until no more can be resolved."
+      }
+    ]
+  },
+  {
+    "id": "activation",
+    "key": "actions",
+    "chapter": "activation",
+    "title": "Activation",
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "During your Activation phase, you may do any of the following:"
+      },
+      {
+        "kind": "jump",
+        "steps": [
+          "activate",
+          "patchfx",
+          "swap1",
+          "reset1",
+          "battery"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "activation-activate-program",
+    "key": "activate",
+    "chapter": "activation",
+    "title": "Activate a program",
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "Your characters may only activate programs on top of their stacks."
+      },
+      {
+        "kind": "p",
+        "text": "All targets for that program must be chosen before paying its cost."
+      },
+      {
+        "kind": "p",
+        "text": "After a program is activated, each player in turn order gets a chance to respond with any relevant effects before it resolves."
+      }
+    ]
+  },
+  {
+    "id": "activation-patch-effect",
+    "key": "patchfx",
+    "chapter": "activation",
+    "title": "Use a patch effect",
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "Some patches have use effects, such as {exe|EXEs} [EXE] or {reaction|reactions} [RCT]."
+      },
+      {
+        "kind": "p",
+        "text": "Only the controller of a character may use patch effects of patches attached to that character."
+      },
+      {
+        "kind": "p",
+        "text": "EXEs and reactions unattach when used, and resolve the same way as commands do."
+      }
+    ]
+  },
+  {
+    "id": "activation-swap",
+    "key": "swap1",
+    "chapter": "activation",
+    "title": "Swap characters",
+    "listTitle": "Swap: deactivate",
+    "blocks": [
+      {
+        "kind": "lead",
+        "text": "You may swap a character once per turn by choosing an active and an inactive character you control:"
+      },
+      {
+        "kind": "item",
+        "n": 1,
+        "text": "Deactive the active character."
+      }
+    ]
+  },
+  {
+    "id": "activation-swap-activate",
+    "key": "swap2",
+    "chapter": "activation",
+    "title": "Swap characters",
+    "listTitle": "Swap: activate",
+    "blocks": [
+      {
+        "kind": "item",
+        "n": 2,
+        "text": "Activate the inactive character."
+      }
+    ]
+  },
+  {
+    "id": "activation-swap-ambush",
+    "key": "swap3",
+    "chapter": "activation",
+    "title": "Swap characters",
+    "listTitle": "Swap: ambush",
+    "blocks": [
+      {
+        "kind": "item",
+        "n": 3,
+        "text": "If this is the first time it has activated this game, you may perform its {ambush|Ambush} effect."
+      }
+    ]
+  },
+  {
+    "id": "activation-swap-suspend",
+    "key": "swap4",
+    "chapter": "activation",
+    "title": "Swap characters",
+    "listTitle": "Swap: suspend",
+    "blocks": [
+      {
+        "kind": "item",
+        "n": 4,
+        "text": "{suspend|Suspend} the newly activated character."
+      }
+    ]
+  },
+  {
+    "id": "activation-reset",
+    "key": "reset1",
+    "chapter": "activation",
+    "title": "Reset a character",
+    "listTitle": "Reset: pay the cost",
+    "blocks": [
+      {
+        "kind": "lead",
+        "text": "To reset a character:"
+      },
+      {
+        "kind": "item",
+        "n": 1,
+        "text": "**Pay RAM Cost** - Pay the cost of that character’s top program."
+      }
+    ]
+  },
+  {
+    "id": "activation-reset-cycle",
+    "key": "reset2",
+    "chapter": "activation",
+    "title": "Reset a character",
+    "listTitle": "Reset: cycle the stack",
+    "blocks": [
+      {
+        "kind": "item",
+        "n": 2,
+        "text": "**Cycle Program** - Move that character’s top program to the bottom of their stack without activating it."
+      }
+    ]
+  },
+  {
+    "id": "activation-reset-ready",
+    "key": "reset3",
+    "chapter": "activation",
+    "title": "Reset a character",
+    "listTitle": "Reset: ready",
+    "blocks": [
+      {
+        "kind": "item",
+        "n": 3,
+        "text": "**Ready Character** - If that character is suspended, {ready|ready} them."
+      }
+    ]
+  },
+  {
+    "id": "activation-battery",
+    "key": "battery",
+    "chapter": "activation",
+    "title": "Use a battery token",
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "If you have a battery, you may discard it to gain one virtual RAM."
+      },
+      {
+        "kind": "p",
+        "text": "Virtual RAM can be spent like normal RAM, but it expires at the end of the turn and doesn’t increase your max RAM."
+      },
+      {
+        "kind": "p",
+        "text": "There is no maximum amount of battery tokens a player may have."
+      }
+    ]
+  },
+  {
+    "id": "refresh-ready",
+    "key": "rready",
+    "chapter": "refresh",
+    "title": "Ready characters",
+    "blocks": [
+      {
+        "kind": "lead",
+        "text": "At the end of your turn, you:"
+      },
+      {
+        "kind": "item",
+        "n": 1,
+        "text": "{ready|Ready} all {suspend|suspended} characters you control."
+      }
+    ]
+  },
+  {
+    "id": "refresh-update",
+    "key": "rupdate",
+    "chapter": "refresh",
+    "title": "Update characters",
+    "blocks": [
+      {
+        "kind": "item",
+        "n": 2,
+        "text": "For each of your characters, resolve all {update|update effects} on that character and their attached patches in an order you choose until no more can be resolved."
+      }
+    ]
+  },
+  {
+    "id": "refresh-deactivate-ram",
+    "key": "rram",
+    "chapter": "refresh",
+    "title": "Deactivate RAM",
+    "blocks": [
+      {
+        "kind": "item",
+        "n": 3,
+        "text": "Flip all unspent max RAM to their spent side and discard all remaining virtual RAM. You may keep any unused battery tokens."
+      }
+    ]
+  },
+  {
+    "id": "crashing",
+    "key": "crash1",
+    "chapter": "end",
+    "title": "Crashing",
+    "listTitle": "Crashing",
+    "blocks": [
+      {
+        "kind": "lead",
+        "text": "Over the course of the game, you and your opponents’ characters will accumulate damage and eventually crash. When a character crashes:"
+      },
+      {
+        "kind": "item",
+        "n": 1,
+        "text": "Unattach all patches attached to it."
+      }
+    ]
+  },
+  {
+    "id": "crashing-move",
+    "key": "crash2",
+    "chapter": "end",
+    "title": "Crashing",
+    "listTitle": "Crash zone",
+    "blocks": [
+      {
+        "kind": "item",
+        "n": 2,
+        "text": "Move that character to its controller’s crash zone."
+      }
+    ]
+  },
+  {
+    "id": "crashing-stack",
+    "key": "crash3",
+    "chapter": "end",
+    "title": "Crashing",
+    "listTitle": "Crashing stacks",
+    "blocks": [
+      {
+        "kind": "item",
+        "n": 3,
+        "text": "Crash all programs in that character’s {origin-stack|origin stack}."
+      }
+    ]
+  },
+  {
+    "id": "crashing-fall-in",
+    "key": "crash4",
+    "chapter": "end",
+    "title": "Crashing",
+    "listTitle": "Crashing: falling in",
+    "blocks": [
+      {
+        "kind": "item",
+        "n": 4,
+        "text": "That character’s controller {falling-in|falls in} with one of their inactive characters."
+      }
+    ]
+  },
+  {
+    "id": "winning",
+    "key": "win",
+    "chapter": "end",
+    "title": "Winning",
+    "blocks": [
+      {
+        "kind": "p",
+        "text": "When you crash your opponent’s third character, congratulations! You win!"
+      }
+    ]
+  }
+]

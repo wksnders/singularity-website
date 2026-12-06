@@ -76,7 +76,7 @@ const rulesHub = [
         class="learn__track"
       >
         <ContentCard
-          :to="soon('#learn-track')"
+          :to="to('learnPlay')"
           :current="currentTrack === track"
           :kicker="t(`learn.tracks.${track}.kicker`)"
           :title="t(`learn.tracks.${track}.title`)"

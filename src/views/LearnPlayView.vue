@@ -1,0 +1,367 @@
+<script setup lang="ts">
+/* Step ids in content/en/learn-play.json are public anchors (#setup-first-player): renaming one breaks every link already shared. */
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { RouterLink, useRoute } from 'vue-router';
+import BaseLink from '@/components/atoms/BaseLink.vue';
+import CardGlyph from '@/components/atoms/CardGlyph.vue';
+import SiteMark from '@/components/atoms/SiteMark.vue';
+import StencilNumber from '@/components/atoms/StencilNumber.vue';
+import Breadcrumbs from '@/components/molecules/Breadcrumbs.vue';
+import LearnStep from '@/components/molecules/LearnStep.vue';
+import SectionMarker from '@/components/molecules/SectionMarker.vue';
+import LearnBoard from '@/components/organisms/LearnBoard.vue';
+import LearnQuickRef from '@/components/organisms/LearnQuickRef.vue';
+import LearnStepBar from '@/components/organisms/LearnStepBar.vue';
+import PageHero from '@/components/organisms/PageHero.vue';
+import { t } from '@/content';
+import { useChrome } from '@/composables/useChrome';
+import { useMediaQuery, viewHeight } from '@/composables/useMediaQuery';
+import { provideSections } from '@/composables/useSections';
+import { provideWarmArt } from '@/composables/useWarmArt';
+import { learnHeroArt } from '@/data/universe';
+import { gliding } from '@/site/glide';
+import { LEARN_CHAPTERS, learnSteps } from '@/site/learnPlay';
+import { pictureSources, to } from '@/site/links';
+import { patternUrl } from '@/site/patterns';
+
+const route = useRoute();
+const { navHidden } = useChrome();
+const wide = useMediaQuery('(min-width: 50em)');
+/* Preload art on desktop only: there the pinned board swaps its art at every step, but a phone mounts all 40 boards and would start hundreds of image loads. */
+provideWarmArt(wide);
+
+const heroSources = pictureSources(learnHeroArt.src);
+const common = patternUrl('common-texture');
+
+const steps = computed(() => learnSteps());
+const chapters = computed(() =>
+  LEARN_CHAPTERS.map((id) => ({ id, label: t(`learnPlay.chapters.${id}`), steps: steps.value.filter((s) => s.chapter === id) })),
+);
+provideSections(() => LEARN_CHAPTERS.map((id) => ({ id: `ch-${id}` })));
+
+const ids = computed(() => Object.fromEntries(steps.value.map((s) => [s.key, s.id])));
+const titles = computed(() => Object.fromEntries(steps.value.map((s) => [s.key, { id: s.id, title: s.title }])));
+
+const currentId = ref(steps.value[0]?.id ?? '');
+const current = computed(() => steps.value.find((s) => s.id === currentId.value) ?? steps.value[0]);
+
+const walk = ref<HTMLElement | null>(null);
+const inWalk = ref(false);
+
+/*
+ * The lit step is the last one whose top has passed 45% of the window. The observers only say when to look: a jump (End, a dragged
+ * scrollbar) can carry a step across the line without a report, so each report re-measures the steps instead of trusting its entries.
+ * Lighting waits while a glide animates, or each step the glide passes would light up in turn, and runs once when it ends.
+ */
+function light(): void {
+  if (gliding.value) return;
+  const line = viewHeight() * 0.45;
+  let lit = steps.value[0]?.id ?? '';
+  for (const step of steps.value) {
+    const el = document.getElementById(step.id);
+    if (el && el.getBoundingClientRect().top <= line) lit = step.id;
+  }
+  currentId.value = lit;
+}
+watch(gliding, (now) => {
+  if (!now) light();
+});
+
+/* The phone bar names the step being read, so it shows only while the walkthrough covers the top half of the window: not over the hero or the quick reference. */
+const inTopHalf = new Set<string>();
+
+let stepObserver: IntersectionObserver | null = null;
+let halfObserver: IntersectionObserver | null = null;
+
+function fromHash(): void {
+  const id = route.hash.replace(/^#/, '');
+  if (steps.value.some((s) => s.id === id)) currentId.value = id;
+}
+watch(() => route.hash, fromHash);
+
+onMounted(() => {
+  stepObserver = new IntersectionObserver(light, { rootMargin: '0px 0px -55% 0px' });
+  for (const step of steps.value) {
+    const el = document.getElementById(step.id);
+    if (el) stepObserver.observe(el);
+  }
+
+  const parts = new Map<Element, string>();
+  for (const [key, el] of [
+    ['walk', walk.value],
+    ['hero', document.getElementById('learn-play-hero')],
+    ['quick', document.getElementById('quick-reference')],
+  ] as const) {
+    if (el) parts.set(el, key);
+  }
+  halfObserver = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        const key = parts.get(entry.target);
+        if (!key) continue;
+        if (entry.isIntersecting) inTopHalf.add(key);
+        else inTopHalf.delete(key);
+      }
+      inWalk.value = inTopHalf.has('walk') && !inTopHalf.has('hero') && !inTopHalf.has('quick');
+      light();
+    },
+    { rootMargin: '0px 0px -50% 0px' },
+  );
+  for (const el of parts.keys()) halfObserver.observe(el);
+
+  fromHash();
+});
+onBeforeUnmount(() => {
+  stepObserver?.disconnect();
+  halfObserver?.disconnect();
+});
+
+/* Chapter 1 reads "What is [logo]?": the string carries {mark} where the logo goes, so a translation can move it. */
+const marked = computed(() => t('learnPlay.chapters.whatMarked').split('{mark}'));
+
+const firstOf = (chapter: string) => steps.value.find((s) => s.chapter === chapter)?.id ?? '';
+</script>
+
+<template>
+  <PageHero
+    id="learn-play-hero"
+    class="lplay__hero"
+    :art="learnHeroArt"
+    :sources="heroSources"
+    min-height="auto"
+    tone="washed"
+  >
+    <Breadcrumbs :crumbs="[{ label: t('ia.learn.label'), to: to('learn') }, { label: t('learnPlay.hero.crumb') }]" />
+    <div class="lplay__title-row">
+      <h1 class="l-page-title">{{ t('learnPlay.hero.title') }}</h1>
+      <BaseLink :to="{ hash: '#quick-reference' }" class="lplay__quick">
+        {{ t('learnPlay.quick.title') }} <CardGlyph name="arrow-right" />
+      </BaseLink>
+    </div>
+  </PageHero>
+
+  <LearnStepBar v-if="!wide && current" :steps="steps" :current="current" :shown="navHidden && inWalk" />
+
+  <!-- --learn-common is the neutral texture every plate on this page masks in: the board, the steps and the quick reference. -->
+  <div class="lplay" :style="{ '--learn-common': common ? `url(${common})` : 'none' }">
+    <span class="lplay__texture" aria-hidden="true" />
+    <div class="l-wrap lplay__wrap">
+      <section ref="walk" class="lplay__walk" :aria-label="t('learnPlay.walkthrough')">
+        <div v-if="wide && current" class="lplay__stage">
+          <LearnBoard :step-key="current.key" fit-height />
+        </div>
+
+        <nav v-if="wide && current" class="lplay__rail" :aria-label="t('learnPlay.chaptersLabel')">
+          <RouterLink
+            v-for="(chapter, i) in chapters"
+            :key="chapter.id"
+            :to="{ hash: `#${firstOf(chapter.id)}` }"
+            class="lplay__chapter"
+            :class="{ 'is-current': chapter.id === current.chapter }"
+            :aria-label="t('learnPlay.chapterLabel', { n: i + 1, name: chapter.label })"
+            :aria-current="chapter.id === current.chapter ? 'step' : undefined"
+            :title="chapter.label"
+          >
+            <StencilNumber :value="i + 1" />
+          </RouterLink>
+        </nav>
+
+        <div class="lplay__steps">
+          <section v-for="chapter in chapters" :id="`ch-${chapter.id}`" :key="chapter.id" class="lplay__chapter-band">
+            <SectionMarker :section-id="`ch-${chapter.id}`" :heading="chapter.label">
+              <template v-if="chapter.id === 'what'" #heading>{{ marked[0] }}<SiteMark class="lplay__mark" />{{ marked[1] }}</template>
+            </SectionMarker>
+            <LearnStep
+              v-for="step in chapter.steps"
+              :key="step.id"
+              class="lplay__step"
+              :step="step"
+              :lit="!wide || step.id === current?.id"
+              :titles="titles"
+            >
+              <template v-if="!wide" #board>
+                <div class="lplay__phone-board">
+                  <LearnBoard :step-key="step.key" crop />
+                </div>
+              </template>
+            </LearnStep>
+          </section>
+        </div>
+      </section>
+
+      <LearnQuickRef :ids="ids" />
+    </div>
+  </div>
+</template>
+
+<style>
+.lplay__title-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+@media (min-width: 50em) {
+  .lplay__title-row {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-6);
+  }
+}
+
+.lplay__quick {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  color: var(--color-accent-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.lplay__quick:hover {
+  color: var(--color-ink-bright);
+}
+
+.lplay__mark.c-sitemark {
+  display: inline-block;
+  height: 0.8em;
+  vertical-align: -0.05em;
+  margin-inline: 0.12em 0.04em;
+}
+
+.lplay {
+  position: relative;
+  padding: var(--space-3) 0 var(--space-12);
+}
+
+.lplay__texture {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 56rem;
+  pointer-events: none;
+  background: var(--color-ink);
+  opacity: 0.07;
+  mask-image: var(--learn-common), linear-gradient(to bottom, #000 0, rgba(0, 0, 0, 0.55) 40%, transparent 100%);
+  mask-size: 24.375rem, 100% 100%;
+  mask-composite: intersect;
+}
+
+.lplay__wrap {
+  position: relative;
+}
+
+.lplay__walk {
+  display: flex;
+  flex-direction: column;
+}
+
+.lplay__step {
+  margin-bottom: var(--space-8);
+}
+
+.lplay__phone-board {
+  margin: var(--space-3) calc(-1 * var(--space-3)) var(--space-2);
+}
+
+.lplay__chapter-band {
+  padding-top: var(--space-1);
+  padding-bottom: var(--space-6);
+}
+
+@media (min-width: 50em) {
+  .lplay__walk {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 2.125rem clamp(17.5rem, 27vw, 23.125rem);
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .lplay__stage,
+  .lplay__rail {
+    position: sticky;
+    top: calc(var(--nav-height) + var(--space-3));
+  }
+
+  /* The pinned board's height: the window below the nav. LearnBoard's fit-height fills it. */
+  .lplay__stage {
+    min-width: 0;
+    height: calc(100dvh - var(--nav-height) - 2 * var(--space-3));
+  }
+
+  .lplay__step {
+    margin-bottom: 9.375rem;
+  }
+
+  /* Room below the last step, so the pinned board stays whole while that step is read at the 30% line. */
+  .lplay__chapter-band:last-child .lplay__step:last-child {
+    margin-bottom: 60dvh;
+  }
+}
+
+.lplay__rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-7);
+}
+
+.lplay__rail::before {
+  content: '';
+  position: absolute;
+  top: var(--space-7);
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--color-line);
+}
+
+/* The link stays a 44px square and its rotated ::before draws the diamond, so the numeral stays upright. */
+.lplay__chapter {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-ink-muted);
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+
+.lplay__chapter::before {
+  content: '';
+  position: absolute;
+  inset: 0.6875rem;
+  rotate: 45deg;
+  border: 1.5px solid rgba(var(--rgb-ink), 0.28);
+  border-radius: 3px;
+  background: var(--color-bg);
+}
+
+.lplay__chapter > * {
+  position: relative;
+}
+
+.lplay__chapter:hover {
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.lplay__chapter:hover::before {
+  border-color: rgba(var(--rgb-ink), 0.6);
+}
+
+.lplay__chapter.is-current {
+  color: var(--color-on-accent);
+}
+
+.lplay__chapter.is-current::before {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  box-shadow: var(--glow-accent);
+}
+</style>

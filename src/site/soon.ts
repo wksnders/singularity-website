@@ -42,16 +42,6 @@ const DESTINATIONS: SoonDestination[] = [
     ],
   },
   {
-    id: 'learn-track',
-    kind: 'page',
-    also: [
-
-      { key: 'ia.learn.modes.label', to: to('learn', {}, { hash: '#modes' }) },
-      { key: 'ia.learn.videos.label', to: to('learn', {}, { hash: '#videos' }) },
-      { key: 'ia.universe.cards.label', to: to('cards') },
-    ],
-  },
-  {
 
     id: 'video',
     kind: 'link',

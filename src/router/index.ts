@@ -102,6 +102,12 @@ const routes: RouteRecordRaw[] = [
     meta: { titleKey: 'meta.learn' },
   },
   {
+    path: path('learn/play'),
+    name: 'learnPlay',
+    component: () => import('@/views/LearnPlayView.vue'),
+    meta: { titleKey: 'meta.learnPlay' },
+  },
+  {
     path: path('learn/rules'),
     name: 'rules',
     component: () => import('@/views/RulesView.vue'),
@@ -186,7 +192,10 @@ export const router = createRouter({
       jumpTo(savedPosition.top);
       return false;
     }
-    if (target.path === from.path && target.hash === from.hash) return false;
+    /* A query-only change (a filter) leaves the page where it is. A repeat of the same address with a hash is a second click on an in-page link (vue-router passes the current route as both `to` and `from`) and glides again, so a query write that changes nothing must skip navigating (useQuery.ts, useStack.ts). */
+    const samePlace = target.path === from.path && target.hash === from.hash;
+    const repeat = target.fullPath === from.fullPath;
+    if (samePlace && !(repeat && target.hash)) return false;
     if (target.hash) {
       /* Not `{ el }`: the router would measure a target inside the home hero's sticky dock where it waits, not where it lands. */
       const el = document.getElementById(hashId(target.hash));

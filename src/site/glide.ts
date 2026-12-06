@@ -1,4 +1,5 @@
 /* Scrolls to a location; any wheel, touch, key or press during a glide interrupts it and hands control back. */
+import { readonly, ref } from 'vue';
 import { prefersReducedMotion } from '@/composables/useMediaQuery';
 import { easeCamera } from '@/site/easing';
 
@@ -15,6 +16,7 @@ const LANDED_MS = 1000;
 export const SCROLL_INPUTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
 
 let raf = 0;
+const animating = ref(false);
 let finish: ((arrived: boolean) => void) | null = null;
 let current: Promise<boolean> = Promise.resolve(true);
 let jumpedAt = -Infinity;
@@ -24,6 +26,7 @@ let heldFor: (el: Element) => number = () => 0;
 function stop(arrived = false): void {
   cancelAnimationFrame(raf);
   raf = 0;
+  animating.value = false;
   for (const name of SCROLL_INPUTS) window.removeEventListener(name, interrupt);
   finish?.(arrived);
   finish = null;
@@ -56,6 +59,9 @@ function settle(target: Target): void {
 
 export const siteScrolling = (): boolean => raf !== 0 || performance.now() - jumpedAt < ECHO_MS;
 
+/** True while a glide animates. It turns false when the glide arrives or is interrupted, so a page that follows the scroll position can read it once at the end: a glide's last frames can move the page by less than a pixel and fire no scroll event. */
+export const gliding = readonly(animating);
+
 /** For a scroll that arrives late: whether it stopped where the site last sent the page. */
 export const siteLandedAt = (y: number): boolean =>
   performance.now() - jumpedAt < LANDED_MS && Math.abs(Math.round(y) - jumpedTo) <= 1;
@@ -82,6 +88,7 @@ function glideTo(target: Target, instant: boolean, alive: () => boolean): Promis
   const t0 = performance.now();
   current = new Promise<boolean>((resolve) => {
     finish = resolve;
+    animating.value = true;
     for (const name of SCROLL_INPUTS) window.addEventListener(name, interrupt, { passive: true });
     const step = (now: number) => {
       if (!alive()) {

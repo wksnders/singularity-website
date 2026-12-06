@@ -9,6 +9,7 @@
     "universal": "Universal — Singularity.exe",
     "story": "Story — Singularity.exe",
     "learn": "Learn to play — Singularity.exe",
+    "learnPlay": "Learn to play — Singularity.exe",
     "news": "News — Singularity.exe",
     "community": "Community — Singularity.exe",
     "soon": "Not yet — Singularity.exe",
@@ -412,10 +413,6 @@
       "competition": {
         "title": "The competition ruleset is being written",
         "body": "The ruleset exists and ships at launch. It will be published here, versioned, with the date it takes effect."
-      },
-      "learn-track": {
-        "title": "That learning path is still being written",
-        "body": "Each path is one ordered route through the game for one kind of player, so nobody reads the parts that are not for them. Until they are up, the modes and the how-to-play videos cover the same ground."
       },
       "video": {
         "title": "That video is not published yet",
@@ -998,6 +995,104 @@
       "heading": "Ways to try it",
       "exit": "See what is in each box →",
       "cardsExit": "Browse every card →"
+    }
+  },
+  "learnPlay": {
+    "hero": {
+      "crumb": "Learn to play",
+      "title": "Learn to play"
+    },
+    "walkthrough": "Walkthrough",
+    "chaptersLabel": "Chapters",
+    "chapterLabel": "Chapter {n}: {name}",
+    "chapters": {
+      "what": "What is Singularity.exe?",
+      "whatMarked": "What is {mark}?",
+      "cards": "Cards",
+      "setup": "Setup",
+      "startup": "Start-Up",
+      "activation": "Activation",
+      "refresh": "Refresh",
+      "end": "Crashing & winning"
+    },
+    "step": "Step",
+    "steps": "Steps",
+    "close": "Close",
+    "board": {
+      "player2": "Player 2",
+      "player1": "Player 1 · you",
+      "maxRam": "Max RAM",
+      "firstTurn": "First turn",
+      "playArea": "Play area",
+      "crashZone": "Crash zone",
+      "winner": "Player 1 wins"
+    },
+    "tags": {
+      "goesFirst": "Goes first",
+      "tie": "Tie",
+      "nextReveal": "Next reveal",
+      "target": "Target",
+      "reaction": "Reaction",
+      "faceDown": "Face down",
+      "faceUp": "Face up",
+      "ambush": "Ambush",
+      "suspended": "Suspended",
+      "pay": "Pay {n}",
+      "cycled": "Cycled",
+      "readied": "Readied",
+      "unattach": "Unattach",
+      "fallsIn": "Falls in"
+    },
+    "cards": {
+      "character": "Character",
+      "program": "Program",
+      "characterNamed": "Character · {name}",
+      "commandNamed": "Command · {name}",
+      "patchNamed": "Patch · {name}"
+    },
+    "alt": {
+      "faceDownCharacter": "Face-down character",
+      "faceDownStack": "Face-down program stack",
+      "battery": "Battery token",
+      "health": "{n} health",
+      "cost": "Cost {n}",
+      "damage": "{n} damage"
+    },
+    "term": {
+      "placeholder": "[PLACEHOLDER]"
+    },
+    "quick": {
+      "title": "Quick reference",
+      "kicker": "Mid-game lookup",
+      "setup": "Setup",
+      "turn": "Your turn",
+      "startup": "1 · Start-Up, in order",
+      "activation": "2 · Activation, any order",
+      "refresh": "3 · Refresh, in order",
+      "cards": "Cards",
+      "end": "Crashing & winning",
+      "lines": {
+        "setup": "Place squads face down",
+        "first": "Determine first player",
+        "reveal": "Reveal characters and stacks",
+        "gain": "Gain max RAM",
+        "ready": "Ready max RAM",
+        "overload": "Apply overload damage",
+        "init": "Initialize characters",
+        "activate": "Activate a program",
+        "patchfx": "Use a patch effect",
+        "swap1": "Swap characters",
+        "reset1": "Reset a character",
+        "battery": "Use a battery token",
+        "rready": "Ready characters",
+        "rupdate": "Update characters",
+        "rram": "Deactivate RAM",
+        "brands": "Understanding characters",
+        "cost": "Understanding programs",
+        "command": "Commands and patches",
+        "crash1": "When a character crashes",
+        "win": "How to win"
+      }
     }
   },
   "rules": {

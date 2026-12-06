@@ -1,11 +1,18 @@
 <script setup lang="ts">
 // Unsettled commercial facts (price, release date, ratings) must render as a visible [ TBD ] placeholder, never hidden or guessed.
-defineProps<{ value?: string | null }>();
+withDefaults(
+  defineProps<{
+    value?: string | null;
+    /** Replaces `[ TBD ]` when the placeholder should name what is owed. */
+    placeholder?: string;
+  }>(),
+  { value: null, placeholder: '[ TBD ]' },
+);
 </script>
 
 <template>
   <span v-if="value" class="c-tbd c-tbd--filled">{{ value }}</span>
-  <span v-else class="c-tbd">[ TBD ]</span>
+  <span v-else class="c-tbd">{{ placeholder }}</span>
 </template>
 
 <style>

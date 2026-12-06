@@ -68,8 +68,10 @@ export function useStack(source: {
     } else {
       delete query[STACK_PARAM];
     }
-    /* The hash is carried explicitly — `replace({ query })` drops it. */
-    void router.replace({ query, hash: route.hash });
+    /* The hash is carried explicitly — `replace({ query })` drops it. A write that changes nothing doesn't navigate, or the router would glide back to the hash (router/index.ts). */
+    const target = { query, hash: route.hash };
+    if (router.resolve(target).fullPath === route.fullPath) return;
+    void router.replace(target);
   }
 
   function reset(): void {

@@ -24,7 +24,10 @@ export function useQueryWriter() {
         if (value === null) delete next[key];
         else next[key] = value;
       }
-      void router[how]({ query: next, hash: route.hash });
+      const target = { query: next, hash: route.hash };
+      /* A write that changes nothing doesn't navigate: the router would take it for a repeat click and glide back to the hash (router/index.ts). */
+      if (router.resolve(target).fullPath === route.fullPath) return;
+      void router[how](target);
     });
   };
 }
