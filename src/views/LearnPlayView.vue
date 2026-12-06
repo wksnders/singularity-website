@@ -16,11 +16,10 @@ import PageHero from '@/components/organisms/PageHero.vue';
 import { t } from '@/content';
 import { useChrome } from '@/composables/useChrome';
 import { useMediaQuery, viewHeight } from '@/composables/useMediaQuery';
-import { provideSections } from '@/composables/useSections';
 import { provideWarmArt } from '@/composables/useWarmArt';
 import { learnHeroArt } from '@/data/universe';
 import { gliding } from '@/site/glide';
-import { LEARN_CHAPTERS, learnSteps } from '@/site/learnPlay';
+import { LEARN_CHAPTERS, LEARN_PREAMBLE, learnSteps } from '@/site/learnPlay';
 import { pictureSources, to } from '@/site/links';
 import { patternUrl } from '@/site/patterns';
 
@@ -34,10 +33,10 @@ const heroSources = pictureSources(learnHeroArt.src);
 const common = patternUrl('common-texture');
 
 const steps = computed(() => learnSteps());
-const chapters = computed(() =>
-  LEARN_CHAPTERS.map((id) => ({ id, label: t(`learnPlay.chapters.${id}`), steps: steps.value.filter((s) => s.chapter === id) })),
-);
-provideSections(() => LEARN_CHAPTERS.map((id) => ({ id: `ch-${id}` })));
+const band = (id: string, n: number) => ({ id, n, label: t(`learnPlay.chapters.${id}`), steps: steps.value.filter((s) => s.chapter === id) });
+const chapters = computed(() => LEARN_CHAPTERS.map((id, i) => band(id, i + 1)));
+/* The preamble (n 0) leads the bands but stays off the rail. */
+const bands = computed(() => [band(LEARN_PREAMBLE, 0), ...chapters.value]);
 
 const ids = computed(() => Object.fromEntries(steps.value.map((s) => [s.key, s.id])));
 const titles = computed(() => Object.fromEntries(steps.value.map((s) => [s.key, { id: s.id, title: s.title }])));
@@ -116,7 +115,7 @@ onBeforeUnmount(() => {
   halfObserver?.disconnect();
 });
 
-/* Chapter 1 reads "What is [logo]?": the string carries {mark} where the logo goes, so a translation can move it. */
+/* The preamble reads "What is [logo]?": the string carries {mark} where the logo goes, so a translation can move it. */
 const marked = computed(() => t('learnPlay.chapters.whatMarked').split('{mark}'));
 
 const firstOf = (chapter: string) => steps.value.find((s) => s.chapter === chapter)?.id ?? '';
@@ -153,23 +152,29 @@ const firstOf = (chapter: string) => steps.value.find((s) => s.chapter === chapt
 
         <nav v-if="wide && current" class="lplay__rail" :aria-label="t('learnPlay.chaptersLabel')">
           <RouterLink
-            v-for="(chapter, i) in chapters"
+            v-for="chapter in chapters"
             :key="chapter.id"
             :to="{ hash: `#${firstOf(chapter.id)}` }"
             class="lplay__chapter"
             :class="{ 'is-current': chapter.id === current.chapter }"
-            :aria-label="t('learnPlay.chapterLabel', { n: i + 1, name: chapter.label })"
+            :aria-label="t('learnPlay.chapterLabel', { n: chapter.n, name: chapter.label })"
             :aria-current="chapter.id === current.chapter ? 'step' : undefined"
             :title="chapter.label"
           >
-            <StencilNumber :value="i + 1" />
+            <StencilNumber :value="chapter.n" />
           </RouterLink>
         </nav>
 
         <div class="lplay__steps">
-          <section v-for="chapter in chapters" :id="`ch-${chapter.id}`" :key="chapter.id" class="lplay__chapter-band">
-            <SectionMarker :section-id="`ch-${chapter.id}`" :heading="chapter.label">
-              <template v-if="chapter.id === 'what'" #heading>{{ marked[0] }}<SiteMark class="lplay__mark" />{{ marked[1] }}</template>
+          <section v-for="chapter in bands" :id="`ch-${chapter.id}`" :key="chapter.id" class="lplay__chapter-band">
+            <SectionMarker :heading="chapter.label">
+              <template #heading>
+                <span v-if="chapter.n" class="lplay__chapter-title">
+                  <span class="lplay__badge"><StencilNumber :value="chapter.n" /></span>
+                  <span>{{ chapter.label }}</span>
+                </span>
+                <template v-else>{{ marked[0] }}<SiteMark class="lplay__mark" />{{ marked[1] }}</template>
+              </template>
             </SectionMarker>
             <LearnStep
               v-for="step in chapter.steps"
@@ -271,6 +276,41 @@ const firstOf = (chapter: string) => steps.value.find((s) => s.chapter === chapt
   padding-bottom: var(--space-6);
 }
 
+.lplay__chapter-band + .lplay__chapter-band {
+  margin-top: var(--space-12);
+}
+
+.lplay__chapter-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.lplay__badge {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  color: var(--color-accent-text);
+  font-size: 1rem;
+}
+
+.lplay__badge::before {
+  content: '';
+  position: absolute;
+  inset: 0.5rem;
+  rotate: 45deg;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 3px;
+}
+
+.lplay__badge > * {
+  position: relative;
+}
+
 @media (min-width: 50em) {
   .lplay__walk {
     display: grid;
@@ -292,7 +332,11 @@ const firstOf = (chapter: string) => steps.value.find((s) => s.chapter === chapt
   }
 
   .lplay__step {
-    margin-bottom: 9.375rem;
+    margin-bottom: var(--space-16);
+  }
+
+  .lplay__chapter-band + .lplay__chapter-band {
+    margin-top: 6rem;
   }
 
   /* Room below the last step, so the pinned board stays whole while that step is read at the 30% line. */

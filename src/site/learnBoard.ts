@@ -33,6 +33,8 @@ export interface Slot {
   gone?: boolean;
   stackGone?: boolean;
   patch?: Program;
+  /** A program just cycled to the bottom of the stack. */
+  under?: Program;
   damage?: number;
 }
 
@@ -276,6 +278,7 @@ const BOARDS: Record<string, () => Board> = {
   reset2: () => {
     const b = focus(swapped());
     b.p1[4].suspended = b.p1[4].stackLit = true;
+    b.p1[4].under = b.p1[4].program;
     b.p1[4].program = SENSU;
     b.p1[4].stackTag = 'cycled';
     b.ram1 = ram(4, 2);

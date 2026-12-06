@@ -30,7 +30,7 @@
         "text": "In Singularity.exe, there are two kinds of cards:"
       },
       {
-        "kind": "list",
+        "kind": "bullets",
         "items": [
           "Characters",
           "Programs"

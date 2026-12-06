@@ -8,8 +8,8 @@ import UiButton from '@/components/atoms/UiButton.vue';
 import { t } from '@/content';
 import { useModal } from '@/composables/useModal';
 import { pad } from '@/site/format';
-import { LEARN_CHAPTERS, listLabel } from '@/site/learnPlay';
-import type { LearnStep } from '@/site/learnPlay';
+import { LEARN_CHAPTERS, LEARN_PREAMBLE, chapterNumber, listLabel } from '@/site/learnPlay';
+import type { LearnChapter, LearnStep } from '@/site/learnPlay';
 
 const props = defineProps<{ steps: LearnStep[]; current: LearnStep; shown: boolean }>();
 
@@ -28,6 +28,7 @@ watch(
 const chapterName = (id: string) => t(`learnPlay.chapters.${id}`);
 const chapterSteps = computed(() => props.steps.filter((s) => s.chapter === props.current.chapter));
 const firstOf = (id: string) => props.steps.find((s) => s.chapter === id)?.id ?? '';
+const order: LearnChapter[] = [LEARN_PREAMBLE, ...LEARN_CHAPTERS];
 
 </script>
 
@@ -35,8 +36,10 @@ const firstOf = (id: string) => props.steps.find((s) => s.chapter === id)?.id ??
   <div v-if="shown" class="c-lbar">
     <div class="l-wrap c-lbar__row">
       <div class="c-lbar__where">
-        <MonoLabel size="xs">{{ current.chapterIndex }} · {{ chapterName(current.chapter) }}</MonoLabel>
-        <p class="c-lbar__step">{{ listLabel(current) }} · {{ pad(current.index) }} / {{ pad(current.count) }}</p>
+        <MonoLabel size="xs"><template v-if="current.chapterIndex">{{ current.chapterIndex }} · </template>{{ chapterName(current.chapter) }}</MonoLabel>
+        <p class="c-lbar__step">
+          {{ listLabel(current) }}<template v-if="current.chapterIndex"> · {{ pad(current.index) }} / {{ pad(current.count) }}</template>
+        </p>
       </div>
       <UiButton class="c-lbar__open" :aria-expanded="open" aria-haspopup="dialog" @click="open = !open">
         {{ t('learnPlay.steps') }}
@@ -52,9 +55,9 @@ const firstOf = (id: string) => props.steps.find((s) => s.chapter === id)?.id ??
         <UiButton ref="closeButton" class="c-lbar__open" @click="close">{{ t('learnPlay.close') }}</UiButton>
       </div>
       <ol class="c-lsheet__chapters">
-        <li v-for="(id, i) in LEARN_CHAPTERS" :key="id">
+        <li v-for="id in order" :key="id">
           <RouterLink :to="{ hash: `#${firstOf(id)}` }" class="c-lsheet__chapter" @click="close">
-            <MonoLabel as="span" tone="faint" size="xs">{{ pad(i + 1) }}</MonoLabel>{{ chapterName(id) }}
+            <MonoLabel v-if="chapterNumber(id)" as="span" tone="faint" size="xs">{{ pad(chapterNumber(id)) }}</MonoLabel>{{ chapterName(id) }}
           </RouterLink>
           <ol v-if="id === current.chapter" class="c-lsheet__steps">
             <li v-for="step in chapterSteps" :key="step.id">

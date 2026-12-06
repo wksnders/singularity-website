@@ -61,7 +61,9 @@ interface Half {
   slots: Slot[];
   /** Characters face the play area with their stacks behind them, so Player 2's stack row is on top and Player 1's at the bottom. */
   rows: ('char' | 'stack')[];
+  /** Where a tucked card's strip shows: a patch toward the play area, a program cycled under its stack away from it. */
   patchSide: 'above' | 'below';
+  underSide: 'above' | 'below';
   ram: RamToken[];
   ramLit?: boolean;
   priority?: boolean;
@@ -84,6 +86,7 @@ const halves = computed<Half[]>(() => {
       slots: b.p2,
       rows: ['stack', 'char'],
       patchSide: 'below',
+      underSide: 'above',
       ram: b.ram2,
       ramLit: b.lit.ram2,
       battery: b.battery,
@@ -100,6 +103,7 @@ const halves = computed<Half[]>(() => {
       slots: b.p1,
       rows: ['char', 'stack'],
       patchSide: 'above',
+      underSide: 'below',
       ram: b.ram1,
       ramLit: b.lit.ram1,
       priority: b.priority,
@@ -203,6 +207,9 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
               <template v-for="row in half.rows" :key="row">
                 <div v-for="(slot, i) in half.slots" :key="`${row}${i}`" class="c-lboard__slot">
                   <template v-if="row === 'stack'">
+                    <div v-if="slot.under" class="c-ltile c-ltile--strip" :class="[`c-ltile--strip-${half.underSide}`, tileClass(slot.stackLit)]">
+                      <ArtFrame :art="{ ...slot.under.art, alt: slot.under.name }" ratio="5 / 7" fit="contain" :sources="pictureSources(slot.under.art.src)" :sizes="TILE_SIZES" />
+                    </div>
                     <div v-if="!slot.stackGone" class="c-ltile c-ltile--stack" :class="tileClass(slot.stackLit)">
                       <ArtFrame :art="stackArt(slot)" ratio="5 / 7" :fit="slot.stackUp ? 'contain' : 'cover'" :sources="pictureSources(stackArt(slot).src)" :sizes="TILE_SIZES" />
                       <span v-if="showCost(slot)" class="c-ltile__cost"><b><StencilNumber :value="Number(slot.program.cost)" /></b><span class="l-sr-only">{{ t('learnPlay.alt.cost', { n: slot.program.cost }) }}</span></span>
@@ -211,7 +218,7 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
                     <span v-if="slot.stackTag" class="c-ltile__tag">{{ tag(slot, slot.stackTag) }}</span>
                   </template>
                   <template v-else>
-                    <div v-if="slot.patch" class="c-ltile c-ltile--patch" :class="[`c-ltile--patch-${half.patchSide}`, tileClass(slot.lit)]">
+                    <div v-if="slot.patch" class="c-ltile c-ltile--strip c-ltile--patch" :class="[`c-ltile--strip-${half.patchSide}`, tileClass(slot.lit)]">
                       <ArtFrame :art="{ ...slot.patch.art, alt: slot.patch.name }" ratio="5 / 7" fit="contain" :sources="pictureSources(slot.patch.art.src)" :sizes="TILE_SIZES" />
                     </div>
                     <div v-if="!slot.gone" class="c-ltile c-ltile--char" :class="[tileClass(slot.lit), { 'is-up': slot.up, 'is-suspended': slot.suspended }]">
@@ -282,7 +289,7 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
   --chamfer: 1rem;
 
   /*
-   * One tile size drives the board's geometry: gaps, crash zones and patch strips are the --ratio-* fractions of it, so the board keeps its proportions at any width.
+   * One tile size drives the board's geometry: gaps, crash zones and strips are the --ratio-* fractions of it, so the board keeps its proportions at any width.
    * The tile is the largest that fits across the board's wrapper (100cqi) and, with --fit-height, down it too (100cqh). Text, padding and the play area stay in rem.
    * --across and --down count the tiles' share of the width and height from the same ratios, so a ratio changes in one place.
    */
@@ -293,7 +300,7 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
   --ratio-strip: 0.5;
   --ratio-strip-lit: 0.73;
   --zones-across: 0;
-  --patch-down: 0;
+  --strip-down: 0;
   --pad-x: var(--space-5);
   --pad-y: var(--space-4);
   --half-pad: var(--space-2);
@@ -303,7 +310,7 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
   --mid-pad: var(--space-2);
   --tile-max: 5.5rem;
   --across: calc(5 + 4 * var(--ratio-gap) + var(--zones-across));
-  --down: calc(4 * var(--ratio-tile) + 2 * var(--ratio-gap) + var(--patch-down));
+  --down: calc(4 * var(--ratio-tile) + 2 * var(--ratio-gap) + var(--strip-down));
   --tile-by-width: calc((100cqi - 2 * var(--pad-x)) / var(--across));
   --tile-by-height: calc(
     (100cqh - 2 * var(--pad-y) - 2 * (2 * var(--half-pad) + var(--head-h) + var(--head-gap)) - var(--mid-h) - 2 * var(--mid-pad)) / var(--down)
@@ -334,8 +341,8 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
   --zones-across: calc(var(--ratio-zone) + var(--ratio-zone-gap));
 }
 
-.c-lboard:has(.c-ltile--patch.is-lit) {
-  --patch-down: var(--ratio-strip-lit);
+.c-lboard:has(.c-ltile--strip.is-lit) {
+  --strip-down: var(--ratio-strip-lit);
 }
 
 .c-lboard--fit-height {
@@ -547,41 +554,48 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
   z-index: 1;
 }
 
-.c-ltile--patch {
+.c-ltile--stack {
+  z-index: 1;
+}
+
+/* A card tucked behind a tile (an attached patch, or a program cycled under its stack) shows only a strip past the tile's edge, so its art is padded into that strip. */
+.c-ltile--strip {
   position: absolute;
   z-index: 0;
   left: 0;
   height: 100%;
-  border-top: 3px solid var(--tone);
 }
 
-.c-ltile--patch.is-lit {
+.c-ltile--strip.is-lit {
   --strip: var(--strip-lit);
 }
 
-.c-ltile--patch-above {
+.c-ltile--strip-above {
   top: calc(-1 * var(--strip));
 }
 
-.c-ltile--patch-below {
+.c-ltile--strip-below {
   top: var(--strip);
 }
 
-/* Only a strip of an attached patch shows past its character, so the patch's art is padded into that strip. */
-.c-ltile--patch-above .c-art__img {
+.c-ltile--strip-above .c-art__img {
   padding: 0.25rem 0.5rem calc(var(--tile) * var(--ratio-tile) - var(--strip) + 0.25rem);
 }
 
-.c-ltile--patch-below .c-art__img {
+.c-ltile--strip-below .c-art__img {
   padding: calc(var(--tile) * var(--ratio-tile) - var(--strip) + 0.25rem) 0.5rem 0.25rem;
 }
 
-.c-lboard__half--p1:has(.c-ltile--patch-above.is-lit) {
+.c-lboard__row:has(.c-ltile--strip-above.is-lit) {
   padding-top: var(--strip-lit);
 }
 
-.c-lboard__half--p2:has(.c-ltile--patch-below.is-lit) {
+.c-lboard__row:has(.c-ltile--strip-below.is-lit) {
   padding-bottom: var(--strip-lit);
+}
+
+.c-ltile--patch {
+  border-top: 3px solid var(--tone);
 }
 
 .c-ltile__hp,

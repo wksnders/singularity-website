@@ -20,10 +20,10 @@ const hash = computed(() => `#${props.step.id}`);
 </script>
 
 <template>
-  <article :id="step.id" class="c-lstep" :class="{ 'is-lit': lit }">
+  <article :id="step.id" class="c-lstep" :class="{ 'is-lit': lit, 'c-lstep--untabbed': !step.chapterIndex }">
     <span class="c-lstep__texture" aria-hidden="true" />
     <span class="c-lstep__lit" aria-hidden="true" />
-    <p class="c-lstep__tab">
+    <p v-if="step.chapterIndex" class="c-lstep__tab">
       <MonoLabel as="span" tone="accent" size="xs">{{ t('learnPlay.step') }} {{ pad(step.index) }} / {{ pad(step.count) }}</MonoLabel>
     </p>
     <h3 class="c-lstep__title">
@@ -41,6 +41,9 @@ const hash = computed(() => `#${props.step.id}`);
         <ol v-else-if="block.kind === 'list'" class="c-lstep__items">
           <li v-for="(item, j) in block.items" :key="j"><LearnRichText :text="item" /></li>
         </ol>
+        <ul v-else-if="block.kind === 'bullets'" class="c-lstep__items">
+          <li v-for="(item, j) in block.items" :key="j"><LearnRichText :text="item" /></li>
+        </ul>
         <ul v-else-if="block.kind === 'jump'" class="c-lstep__jumps">
           <li v-for="key in block.steps" :key="key">
             <RouterLink
@@ -81,6 +84,10 @@ const hash = computed(() => `#${props.step.id}`);
   isolation: isolate;
   padding: var(--space-8) var(--space-5) var(--space-4);
   scroll-margin-top: 30vh;
+}
+
+.c-lstep--untabbed {
+  --tab-depth: 0rem;
 }
 
 .c-lstep::before,

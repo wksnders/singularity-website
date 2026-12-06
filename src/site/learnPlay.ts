@@ -1,11 +1,15 @@
 import { getCollection, t } from '@/content';
 
-export const LEARN_CHAPTERS = ['what', 'cards', 'setup', 'startup', 'activation', 'refresh', 'end'] as const;
+/** The welcome before chapter 1; it has no number. */
+export const LEARN_PREAMBLE = 'what';
 
-export type LearnChapter = (typeof LEARN_CHAPTERS)[number];
+export const LEARN_CHAPTERS = ['cards', 'setup', 'startup', 'activation', 'refresh', 'end'] as const;
+
+export type LearnChapter = typeof LEARN_PREAMBLE | (typeof LEARN_CHAPTERS)[number];
 
 export interface StepBlock {
-  kind: 'p' | 'lead' | 'item' | 'list' | 'jump' | 'goal';
+  /** `list` is numbered, for items that happen in order; `bullets` is for items in no particular order. */
+  kind: 'p' | 'lead' | 'item' | 'list' | 'bullets' | 'jump' | 'goal';
   text?: string;
   n?: number;
   items?: string[];
@@ -27,8 +31,11 @@ export interface LearnStep extends StepSource {
   /** 1-based within its chapter. */
   index: number;
   count: number;
+  /** 1-based; 0 in the preamble. */
   chapterIndex: number;
 }
+
+export const chapterNumber = (chapter: LearnChapter): number => (LEARN_CHAPTERS as readonly string[]).indexOf(chapter) + 1;
 
 export function learnSteps(): LearnStep[] {
   const sources = getCollection<StepSource>('learn-play');
@@ -38,7 +45,7 @@ export function learnSteps(): LearnStep[] {
       ...source,
       index: siblings.indexOf(source) + 1,
       count: siblings.length,
-      chapterIndex: LEARN_CHAPTERS.indexOf(source.chapter) + 1,
+      chapterIndex: chapterNumber(source.chapter),
     };
   });
 }
