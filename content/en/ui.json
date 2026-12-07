@@ -1010,10 +1010,14 @@
       "whatMarked": "What is {mark}?",
       "cards": "Cards",
       "setup": "Setup",
+      "turn": "Turn structure",
+      "end": "Crashing & winning"
+    },
+    "phases": {
+      "label": "Turn phases",
       "startup": "Start-Up",
       "activation": "Activation",
-      "refresh": "Refresh",
-      "end": "Crashing & winning"
+      "refresh": "Refresh"
     },
     "step": "Step",
     "steps": "Steps",

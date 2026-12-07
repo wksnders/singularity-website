@@ -8,6 +8,7 @@ import SiteMark from '@/components/atoms/SiteMark.vue';
 import StencilNumber from '@/components/atoms/StencilNumber.vue';
 import Breadcrumbs from '@/components/molecules/Breadcrumbs.vue';
 import LearnStep from '@/components/molecules/LearnStep.vue';
+import LearnTurnTrack from '@/components/molecules/LearnTurnTrack.vue';
 import SectionMarker from '@/components/molecules/SectionMarker.vue';
 import LearnBoard from '@/components/organisms/LearnBoard.vue';
 import LearnQuickRef from '@/components/organisms/LearnQuickRef.vue';
@@ -19,7 +20,8 @@ import { useMediaQuery, viewHeight } from '@/composables/useMediaQuery';
 import { provideWarmArt } from '@/composables/useWarmArt';
 import { learnHeroArt } from '@/data/universe';
 import { gliding } from '@/site/glide';
-import { LEARN_CHAPTERS, LEARN_PREAMBLE, learnSteps } from '@/site/learnPlay';
+import { LEARN_CHAPTERS, LEARN_PREAMBLE, TURN_PHASES, learnSteps } from '@/site/learnPlay';
+import type { TurnPhase } from '@/site/learnPlay';
 import { pictureSources, to } from '@/site/links';
 import { patternUrl } from '@/site/patterns';
 
@@ -47,11 +49,13 @@ const current = computed(() => steps.value.find((s) => s.id === currentId.value)
 const walk = ref<HTMLElement | null>(null);
 const inWalk = ref(false);
 
-/*
- * The lit step is the last one whose top has passed 45% of the window. The observers only say when to look: a jump (End, a dragged
- * scrollbar) can carry a step across the line without a report, so each report re-measures the steps instead of trusting its entries.
- * Lighting waits while a glide animates, or each step the glide passes would light up in turn, and runs once when it ends.
- */
+const phase = computed(() => current.value?.phase ?? null);
+const inTurn = computed(() => current.value?.chapter === 'turn');
+const phaseLinks = computed(
+  () => Object.fromEntries(TURN_PHASES.map((p) => [p, steps.value.find((s) => s.phase === p)?.id ?? ''])) as Record<TurnPhase, string>,
+);
+
+/* Each observer report re-measures every step, since a jump (End, a dragged scrollbar) can carry one past the line unreported; a glide is measured once at its end, or every step it passes would light. */
 function light(): void {
   if (gliding.value) return;
   const line = viewHeight() * 0.45;
@@ -140,6 +144,9 @@ const firstOf = (chapter: string) => steps.value.find((s) => s.chapter === chapt
   </PageHero>
 
   <LearnStepBar v-if="!wide && current" :steps="steps" :current="current" :shown="navHidden && inWalk" />
+  <Transition name="lplay-track">
+    <LearnTurnTrack v-if="!wide && inWalk && inTurn" class="lplay__phone-track" :current="phase" :links="phaseLinks" />
+  </Transition>
 
   <!-- --learn-common is the neutral texture every plate on this page masks in: the board, the steps and the quick reference. -->
   <div class="lplay" :style="{ '--learn-common': common ? `url(${common})` : 'none' }">
@@ -147,7 +154,11 @@ const firstOf = (chapter: string) => steps.value.find((s) => s.chapter === chapt
     <div class="l-wrap lplay__wrap">
       <section ref="walk" class="lplay__walk" :aria-label="t('learnPlay.walkthrough')">
         <div v-if="wide && current" class="lplay__stage">
-          <LearnBoard :step-key="current.key" fit-height />
+          <!-- Hidden, not removed, outside the turn chapter: the board keeps one size when the chapter starts. -->
+          <LearnTurnTrack class="lplay__track" :class="{ 'is-away': !inTurn }" :current="phase" />
+          <div class="lplay__board">
+            <LearnBoard :step-key="current.key" fit-height />
+          </div>
         </div>
 
         <nav v-if="wide && current" class="lplay__rail" :aria-label="t('learnPlay.chaptersLabel')">
@@ -267,6 +278,40 @@ const firstOf = (chapter: string) => steps.value.find((s) => s.chapter === chapt
   margin-bottom: var(--space-8);
 }
 
+.c-ltrack.lplay__phone-track {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--z-sticky);
+  justify-content: space-between;
+  gap: var(--space-1);
+  padding: 0 var(--space-2) env(safe-area-inset-bottom);
+  border-width: 1px 0 0;
+  background: rgba(var(--rgb-bg-alt), 0.96);
+  backdrop-filter: blur(0.75rem);
+  clip-path: none;
+}
+
+.lplay__phone-track .c-ltrack__phase {
+  padding-inline: 0.375rem;
+}
+
+.lplay-track-enter-active,
+.lplay-track-leave-active {
+  transition: translate var(--dur-3) var(--ease-out);
+}
+
+.lplay-track-enter-from,
+.lplay-track-leave-to {
+  translate: 0 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lplay-track-enter-active,
+  .lplay-track-leave-active {
+    transition: none;
+  }
+}
+
 .lplay__phone-board {
   margin: var(--space-3) calc(-1 * var(--space-3)) var(--space-2);
 }
@@ -329,6 +374,26 @@ const firstOf = (chapter: string) => steps.value.find((s) => s.chapter === chapt
   .lplay__stage {
     min-width: 0;
     height: calc(100dvh - var(--nav-height) - 2 * var(--space-3));
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .lplay__track {
+    align-self: center;
+    transition:
+      opacity var(--dur-3),
+      visibility var(--dur-3);
+  }
+
+  .lplay__track.is-away {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .lplay__board {
+    flex: 1;
+    min-height: 0;
   }
 
   .lplay__step {

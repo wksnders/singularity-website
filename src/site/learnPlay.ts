@@ -3,9 +3,13 @@ import { getCollection, t } from '@/content';
 /** The welcome before chapter 1; it has no number. */
 export const LEARN_PREAMBLE = 'what';
 
-export const LEARN_CHAPTERS = ['cards', 'setup', 'startup', 'activation', 'refresh', 'end'] as const;
+export const LEARN_CHAPTERS = ['cards', 'setup', 'turn', 'end'] as const;
 
 export type LearnChapter = typeof LEARN_PREAMBLE | (typeof LEARN_CHAPTERS)[number];
+
+export const TURN_PHASES = ['startup', 'activation', 'refresh'] as const;
+
+export type TurnPhase = (typeof TURN_PHASES)[number];
 
 export interface StepBlock {
   /** `list` is numbered, for items that happen in order; `bullets` is for items in no particular order. */
@@ -21,6 +25,8 @@ export interface StepSource {
   id: string;
   key: string;
   chapter: LearnChapter;
+  /** Set on every turn-chapter step except its intro. */
+  phase?: TurnPhase;
   title: string;
   /** The step's name in the phone step list, where the title alone would repeat ("Reset a character" three times). */
   listTitle?: string;

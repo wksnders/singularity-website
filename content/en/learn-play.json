@@ -242,7 +242,7 @@
   {
     "id": "turn",
     "key": "phases",
-    "chapter": "startup",
+    "chapter": "turn",
     "title": "Taking a turn",
     "blocks": [
       {
@@ -262,7 +262,8 @@
   {
     "id": "start-up-gain-max-ram",
     "key": "gain",
-    "chapter": "startup",
+    "chapter": "turn",
+    "phase": "startup",
     "title": "Gain max RAM",
     "blocks": [
       {
@@ -279,7 +280,8 @@
   {
     "id": "start-up-ready-max-ram",
     "key": "ready",
-    "chapter": "startup",
+    "chapter": "turn",
+    "phase": "startup",
     "title": "Ready max RAM",
     "blocks": [
       {
@@ -292,7 +294,8 @@
   {
     "id": "start-up-overload",
     "key": "overload",
-    "chapter": "startup",
+    "chapter": "turn",
+    "phase": "startup",
     "title": "Apply overload damage",
     "blocks": [
       {
@@ -305,7 +308,8 @@
   {
     "id": "start-up-initialize",
     "key": "init",
-    "chapter": "startup",
+    "chapter": "turn",
+    "phase": "startup",
     "title": "Initialize characters",
     "blocks": [
       {
@@ -318,7 +322,8 @@
   {
     "id": "activation",
     "key": "actions",
-    "chapter": "activation",
+    "chapter": "turn",
+    "phase": "activation",
     "title": "Activation",
     "blocks": [
       {
@@ -340,7 +345,8 @@
   {
     "id": "activation-activate-program",
     "key": "activate",
-    "chapter": "activation",
+    "chapter": "turn",
+    "phase": "activation",
     "title": "Activate a program",
     "blocks": [
       {
@@ -360,7 +366,8 @@
   {
     "id": "activation-patch-effect",
     "key": "patchfx",
-    "chapter": "activation",
+    "chapter": "turn",
+    "phase": "activation",
     "title": "Use a patch effect",
     "blocks": [
       {
@@ -380,7 +387,8 @@
   {
     "id": "activation-swap",
     "key": "swap1",
-    "chapter": "activation",
+    "chapter": "turn",
+    "phase": "activation",
     "title": "Swap characters",
     "listTitle": "Swap: deactivate",
     "blocks": [
@@ -398,7 +406,8 @@
   {
     "id": "activation-swap-activate",
     "key": "swap2",
-    "chapter": "activation",
+    "chapter": "turn",
+    "phase": "activation",
     "title": "Swap characters",
     "listTitle": "Swap: activate",
     "blocks": [
@@ -412,7 +421,8 @@
   {
     "id": "activation-swap-ambush",
     "key": "swap3",
-    "chapter": "activation",
+    "chapter": "turn",
+    "phase": "activation",
     "title": "Swap characters",
     "listTitle": "Swap: ambush",
     "blocks": [
@@ -426,7 +436,8 @@
   {
     "id": "activation-swap-suspend",
     "key": "swap4",
-    "chapter": "activation",
+    "chapter": "turn",
+    "phase": "activation",
     "title": "Swap characters",
     "listTitle": "Swap: suspend",
     "blocks": [
@@ -440,7 +451,8 @@
   {
     "id": "activation-reset",
     "key": "reset1",
-    "chapter": "activation",
+    "chapter": "turn",
+    "phase": "activation",
     "title": "Reset a character",
     "listTitle": "Reset: pay the cost",
     "blocks": [
@@ -458,7 +470,8 @@
   {
     "id": "activation-reset-cycle",
     "key": "reset2",
-    "chapter": "activation",
+    "chapter": "turn",
+    "phase": "activation",
     "title": "Reset a character",
     "listTitle": "Reset: cycle the stack",
     "blocks": [
@@ -472,7 +485,8 @@
   {
     "id": "activation-reset-ready",
     "key": "reset3",
-    "chapter": "activation",
+    "chapter": "turn",
+    "phase": "activation",
     "title": "Reset a character",
     "listTitle": "Reset: ready",
     "blocks": [
@@ -486,7 +500,8 @@
   {
     "id": "activation-battery",
     "key": "battery",
-    "chapter": "activation",
+    "chapter": "turn",
+    "phase": "activation",
     "title": "Use a battery token",
     "blocks": [
       {
@@ -506,7 +521,8 @@
   {
     "id": "refresh-ready",
     "key": "rready",
-    "chapter": "refresh",
+    "chapter": "turn",
+    "phase": "refresh",
     "title": "Ready characters",
     "blocks": [
       {
@@ -523,7 +539,8 @@
   {
     "id": "refresh-update",
     "key": "rupdate",
-    "chapter": "refresh",
+    "chapter": "turn",
+    "phase": "refresh",
     "title": "Update characters",
     "blocks": [
       {
@@ -536,7 +553,8 @@
   {
     "id": "refresh-deactivate-ram",
     "key": "rram",
-    "chapter": "refresh",
+    "chapter": "turn",
+    "phase": "refresh",
     "title": "Deactivate RAM",
     "blocks": [
       {
