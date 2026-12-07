@@ -77,6 +77,11 @@ const FRAMED_AVATAR_WIDTHS = { avif: [184], webp: [184] };
 const WALLPAPER_WIDTHS = { avif: [480, 960, 1600], webp: [960] };
 const PHONE_WALLPAPER_WIDTHS = { avif: [320, 640], webp: [640] };
 const INCURSION_WIDTHS = { avif: [240, 480, 960, 1920], webp: [480, 960] };
+/** The Paths setup diagram's layers at a board 1000px and 2000px wide. */
+const PATHS_BOARD_BASE_WIDTHS = { avif: [300, 600], webp: [300, 600] };
+const PATHS_BOARD_COLUMN_WIDTHS = { avif: [158, 316], webp: [158, 316] };
+const PATHS_CARD_WIDTHS = { avif: [256, 416], webp: [256, 416] };
+const PATHS_PROGRAM_WIDTHS = { avif: [200, 400], webp: [200, 400] };
 const TRY_WIDTHS = { avif: [480, 960, 1200], webp: [480, 1200] };
 const HERO_ART_WIDTHS = { avif: [640, 1280, 1920, 2560, 3200], webp: [1280, 2560] };
 
@@ -95,6 +100,10 @@ const WIDTHS_BY_PREFIX: [string, { avif: number[]; webp: number[] }][] = [
   ['/community/obelisk-', HERO_ART_WIDTHS],
   ['/community/101-city-', HERO_ART_WIDTHS],
   ['/community/', COMMUNITY_WIDTHS],
+  ['/incursions/paths-board/base-', PATHS_BOARD_BASE_WIDTHS],
+  ['/incursions/paths-board/', PATHS_BOARD_COLUMN_WIDTHS],
+  ['/incursions/paths-cards/', PATHS_CARD_WIDTHS],
+  ['/incursions/paths-programs/', PATHS_PROGRAM_WIDTHS],
   ['/incursions/', INCURSION_WIDTHS],
   ['/try-it/', TRY_WIDTHS],
   ['/learn/', HERO_ART_WIDTHS],

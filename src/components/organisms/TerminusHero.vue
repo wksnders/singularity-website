@@ -3,11 +3,13 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import CardDetail from '@/components/organisms/CardDetail.vue';
 import { useCardParam } from '@/composables/useCardParam';
 import { t } from '@/content';
-import { bosses } from '@/data/universe';
+import { bosses, pathsOfTerminus } from '@/data/universe';
 import { cardBySlug } from '@/site/cards';
+import { shrinkToFit } from '@/site/fitText';
 import { asset, pictureSources } from '@/site/links';
 
-defineProps<{ title: string; mark: string | null }>();
+/** With `coming`, the visible `from` closes and `to` and `tail` open around `keep` once the page has scrolled; the h1 keeps `title` for screen readers. */
+const props = defineProps<{ title: string; mark: string | null; coming?: { from: string; keep: string; to: string; tail: string } }>();
 
 const SIZES = {
   painting: '(max-aspect-ratio: 1/1) min(44vw, 23vh), min(23vw, 40vh)',
@@ -27,10 +29,10 @@ const CARD_SCAN_WIDTH = 600;
 const START_WITHOUT_PAINTINGS_MS = 1500;
 
 const PLACES = [
-  { id: 'moo-mua', from: { x: -1, y: 0 }, wide: { x: 223, y: 265, tilt: -2.5 }, tall: { x: 113, y: 215, tilt: -2 }, face: { x: 0.42, y: 0.2 }, onCardScan: { left: 8, top: -36, width: 665 } },
-  { id: 'xr-81', from: { x: 0, y: -1 }, wide: { x: 501, y: 245, tilt: -1 }, tall: { x: 277, y: 215, tilt: 1.5 }, face: { x: 0.58, y: 0.14 }, onCardScan: { left: -33, top: -44, width: 633 } },
-  { id: 'devolver', from: { x: 0, y: 1 }, wide: { x: 779, y: 245, tilt: 1 }, tall: { x: 113, y: 441, tilt: -1 }, face: { x: 0.5, y: 0.3 }, onCardScan: { left: -16, top: -32, width: 633 } },
-  { id: 'ender-blossom', from: { x: 1, y: 0 }, wide: { x: 1057, y: 265, tilt: 2.5 }, tall: { x: 277, y: 441, tilt: 2 }, face: { x: 0.48, y: 0.2 }, onCardScan: { left: -28, top: -21, width: 659 } },
+  { id: 'moo-mua', from: { x: -1, y: 0 }, wide: { x: 223, y: 265, tilt: -2.5 }, tall: { x: 113, y: 215, tilt: -2 }, onCardScan: { left: 8, top: -36, width: 665 } },
+  { id: 'xr-81', from: { x: 0, y: -1 }, wide: { x: 501, y: 245, tilt: -1 }, tall: { x: 277, y: 215, tilt: 1.5 }, onCardScan: { left: -33, top: -44, width: 633 } },
+  { id: 'devolver', from: { x: 0, y: 1 }, wide: { x: 779, y: 245, tilt: 1 }, tall: { x: 113, y: 441, tilt: -1 }, onCardScan: { left: -16, top: -32, width: 633 } },
+  { id: 'ender-blossom', from: { x: 1, y: 0 }, wide: { x: 1057, y: 265, tilt: 2.5 }, tall: { x: 277, y: 441, tilt: 2 }, onCardScan: { left: -28, top: -21, width: 659 } },
 ];
 
 const kebab = (key: string) => key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
@@ -50,7 +52,8 @@ const heralds = PLACES.flatMap((place) => {
   const boss = bosses.find((b) => b.id === place.id);
   const src = boss?.art.src;
   const cardSrc = boss?.cardArt.src;
-  if (!boss || !src || !cardSrc) return [];
+  const face = pathsOfTerminus.paths.find((p) => p.bossId === place.id)?.face;
+  if (!boss || !src || !cardSrc || !face) return [];
   return [{
     id: boss.id,
     painting: picture(src),
@@ -66,8 +69,8 @@ const heralds = PLACES.flatMap((place) => {
       '--tall-rest-x': place.tall.x,
       '--tall-rest-y': place.tall.y,
       '--tall-rest-tilt': place.tall.tilt,
-      '--face-x': place.face.x,
-      '--face-y': place.face.y,
+      '--face-x': face.x,
+      '--face-y': face.y,
       '--on-card-left': place.onCardScan.left / CARD_SCAN_WIDTH,
       '--on-card-top': place.onCardScan.top / CARD_SCAN_WIDTH,
       '--on-card-width': place.onCardScan.width / CARD_SCAN_WIDTH,
@@ -124,9 +127,45 @@ const onPainting = (event: Event) => {
   if (loaded.size >= heralds.length) ready.value = true;
 };
 
-onMounted(() => (fallback = setTimeout(() => (ready.value = true), START_WITHOUT_PAINTINGS_MS)));
+const COMING_AFTER_PX = 40;
+const isComing = ref(false);
+const morph = ref<HTMLElement | null>(null);
+let frame = 0;
 
-onBeforeUnmount(() => clearTimeout(fallback));
+/* Each word that opens or closes is sized to its own text (+2px so the last glyph is never clipped), so it can shrink to nothing and grow back. Both states are one line, so where the longer of the two would not fit the title's width, the whole title shrinks to fit it. */
+function measureWords() {
+  const el = morph.value;
+  const room = el?.parentElement?.clientWidth;
+  if (!el || !room) return;
+  const width = (selector: string) => [...el.querySelectorAll<HTMLElement>(selector)].reduce((sum, child) => sum + child.scrollWidth, 0);
+  shrinkToFit(el, () => ({ needed: Math.max(width('.c-pot-hero__word--out, .c-pot-hero__keep'), width('.c-pot-hero__word--in, .c-pot-hero__keep')), room }));
+  el.querySelectorAll<HTMLElement>('.c-pot-hero__word').forEach((word) => word.style.setProperty('--word-width', `${word.scrollWidth + 2}px`));
+}
+
+const follow = () => {
+  frame = 0;
+  isComing.value = scrollY > COMING_AFTER_PX;
+};
+const onScroll = () => {
+  if (!frame) frame = requestAnimationFrame(follow);
+};
+
+onMounted(() => {
+  fallback = setTimeout(() => (ready.value = true), START_WITHOUT_PAINTINGS_MS);
+  if (!props.coming) return;
+  measureWords();
+  document.fonts?.ready.then(measureWords);
+  addEventListener('resize', measureWords);
+  addEventListener('scroll', onScroll, { passive: true });
+  follow();
+});
+
+onBeforeUnmount(() => {
+  clearTimeout(fallback);
+  removeEventListener('resize', measureWords);
+  removeEventListener('scroll', onScroll);
+  cancelAnimationFrame(frame);
+});
 </script>
 
 <template>
@@ -155,7 +194,18 @@ onBeforeUnmount(() => clearTimeout(fallback));
       <slot />
     </div>
 
-    <h1 class="c-pot-hero__title">{{ title }}</h1>
+    <h1 class="c-pot-hero__title" :class="{ 'is-coming': isComing }">
+      <template v-if="coming">
+        <span class="l-sr-only">{{ title }}</span>
+        <span ref="morph" class="c-pot-hero__morph" aria-hidden="true">
+          <span class="c-pot-hero__word c-pot-hero__word--out">{{ `${coming.from} ` }}</span>
+          <span class="c-pot-hero__word c-pot-hero__word--in">{{ `${coming.to} ` }}</span>
+          <span class="c-pot-hero__keep">{{ coming.keep }}</span>
+          <span class="c-pot-hero__word c-pot-hero__word--in c-pot-hero__word--tail">{{ ` ${coming.tail}` }}</span>
+        </span>
+      </template>
+      <template v-else>{{ title }}</template>
+    </h1>
 
     <ul class="c-pot-hero__heralds">
       <li v-for="herald in heralds" :key="herald.id" class="c-pot-hero__herald" :style="herald.style">
@@ -437,6 +487,53 @@ onBeforeUnmount(() => clearTimeout(fallback));
   text-shadow: var(--shadow-on-art);
 }
 
+/* The morph runs on one line only: the words open and close by width, which would reflow wrapped text. */
+.c-pot-hero__morph {
+  white-space: nowrap;
+}
+
+.c-pot-hero__keep {
+  display: inline-block;
+  vertical-align: bottom;
+}
+
+/* The padding gives descenders room inside the clip; the negative margin keeps the line box where it was. */
+.c-pot-hero__word {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.15em;
+  margin-bottom: -0.15em;
+  vertical-align: bottom;
+  white-space: pre;
+  transition:
+    max-width calc(var(--dur-4) + var(--dur-2)) var(--ease-out),
+    opacity var(--dur-4);
+}
+
+.c-pot-hero__word--out {
+  max-width: var(--word-width);
+}
+
+.c-pot-hero__word--in {
+  max-width: 0;
+  opacity: 0;
+}
+
+.is-coming .c-pot-hero__word--out {
+  max-width: 0;
+  opacity: 0;
+}
+
+.is-coming .c-pot-hero__word--in {
+  max-width: var(--word-width);
+  opacity: 1;
+  transition-delay: var(--dur-2), var(--dur-3);
+}
+
+.is-coming .c-pot-hero__word--tail {
+  transition-delay: var(--dur-4), calc(var(--dur-4) + var(--dur-1));
+}
+
 @media (max-aspect-ratio: 1/1) {
   .c-pot-hero {
     --frame-width: var(--tall-width);
@@ -511,6 +608,10 @@ onBeforeUnmount(() => clearTimeout(fallback));
   .c-pot-hero,
   .c-pot-hero__card img {
     animation: none;
+  }
+
+  .c-pot-hero__word {
+    transition: none;
   }
 }
 </style>

@@ -724,6 +724,97 @@
     "printings": "Printings"
   },
   "incursion": {
+    "paths": {
+      "titleFrom": "Paths of",
+      "titleKeep": "Terminus",
+      "titleTo": "The",
+      "titleTail": "is coming.",
+      "cure": "It is the cure.",
+      "roster": {
+        "label": "The Paths",
+        "position": "Paths {n} / {total}",
+        "prev": "Previous Path",
+        "next": "Next Path",
+        "healthLabel": "Health",
+        "health": "{label} grows with your table: {base} + {perPlayer} per player.",
+        "healthNow": "Health with {players} players: {hp}.",
+        "players": "Players",
+        "playerCount": "{n}P",
+        "lore": "Read the prophecy ↓",
+        "quote": "“{text}”"
+      },
+      "setup": {
+        "heading": "Take your positions and ready your squad.",
+        "line": "Their altar of battle has long awaited your arrival.",
+        "boardAlt": "The Paths of Terminus battlefield",
+        "shuffle": "Shuffle new squads",
+        "prev": "Previous step",
+        "next": "Next step",
+        "areas": {
+          "commonCards": "Common cards",
+          "sealingTalismans": "Sealing Talismans",
+          "ravenousDead": "Ravenous Dead",
+          "assaultDeck": "Assault deck",
+          "mutations": "Mutations",
+          "architech": "Architech Designs"
+        },
+        "harder": "Makes it harder",
+        "easier": "Makes it easier",
+        "firstGame": "First game: {advice}",
+        "leaveOut": "leave them out",
+        "drawOne": "draw one each",
+        "recSpoken": "{area}: {effect}; first game: {advice}.",
+        "harderSpoken": "makes it harder",
+        "easierSpoken": "makes it easier",
+        "dealt": "New squads. {omega}: {a} and {b}. {theta}: {c} and {d}."
+      },
+      "squads": {
+        "omega": "Squad Omega",
+        "theta": "Squad Theta"
+      },
+      "fight": {
+        "headingA": "You count RAM.",
+        "headingB": "They count down.",
+        "lineStory": "Each move a deterministic step toward the inevitable end.",
+        "linePhase": "The Incursion phase brings their legendary power to bear every turn.",
+        "assaultDeck": "Assault deck",
+        "topOfStack": "{program}, top of {path}’s stack",
+        "play": "Play an Incursion phase",
+        "pause": "Pause",
+        "resume": "Resume the phase",
+        "again": "Play another phase",
+        "toRules": "Or read the Paths rules and every step of their phase below",
+        "captions": {
+          "assault": "The Assault deck draws {path}. {squad} has priority.",
+          "assaultAside": "The other squad waits.",
+          "initialize": "{squad} Initializes.",
+          "first": "{path} activates first: {program}.",
+          "second": "Then {path}: {program}.",
+          "update": "{squad} Updates.",
+          "crash": "Every active Crash Protocol fires now.",
+          "crashAside": "None yet: no Path has crashed.",
+          "ready": "All Paths ready. On to the next player’s turn."
+        }
+      },
+      "rules": {
+        "heading": "Paths rules.",
+        "tabsLabel": "Paths rules",
+        "placeholder": "[PLACEHOLDER — link to the rules common to all Incursions]",
+        "tabs": {
+          "phase": "The Incursion phase",
+          "term": "Keywords",
+          "case": "Special cases"
+        }
+      },
+      "story": {
+        "heading": "The prophecy."
+      },
+      "sendoff": {
+        "heading": "Prove the prophecy wrong.",
+        "complexity": "Low complexity",
+        "face": "Face {name}"
+      }
+    },
     "hero": {
       "position": "Encounter",
       "playTime": "{minutes} min per player",

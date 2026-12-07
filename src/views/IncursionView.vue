@@ -13,6 +13,7 @@ import SectionIndex from '@/components/molecules/SectionIndex.vue';
 import SectionBand from '@/components/molecules/SectionBand.vue';
 import CalebrenaHero from '@/components/organisms/CalebrenaHero.vue';
 import PageHero from '@/components/organisms/PageHero.vue';
+import PathsPage from '@/components/organisms/PathsPage.vue';
 import TerminusHero from '@/components/organisms/TerminusHero.vue';
 import { useDocumentTitle } from '@/composables/useDocumentTitle';
 import { useEntityDoc } from '@/composables/useEntityDoc';
@@ -36,6 +37,14 @@ const challenge = computed(() => meta('challenge', t('incursion.challengePlaceho
 
 const OWN_HEROES: Partial<Record<string, 'terminus' | 'calebrena'>> = { 'paths-of-terminus': 'terminus', calebrena: 'calebrena' };
 const ownHero = computed(() => OWN_HEROES[props.aiId]);
+const isPaths = computed(() => props.aiId === 'paths-of-terminus');
+
+const coming = computed(() => ({
+  from: t('incursion.paths.titleFrom'),
+  keep: t('incursion.paths.titleKeep'),
+  to: t('incursion.paths.titleTo'),
+  tail: t('incursion.paths.titleTail'),
+}));
 
 const heroCrumbs = computed(() => [
   { label: t('ia.universe.incursions.label'), to: to('incursions') },
@@ -56,7 +65,7 @@ useDocumentTitle(() => ai.value?.name ?? t('incursion.missingTitle'));
 
 <template>
   <div v-if="ai" class="inc1">
-    <TerminusHero v-if="ownHero === 'terminus'" id="encounter-hero" :title="ai.name" :mark="ai.brand">
+    <TerminusHero v-if="ownHero === 'terminus'" id="encounter-hero" :title="ai.name" :mark="ai.brand" :coming="isPaths ? coming : undefined">
       <Breadcrumbs :crumbs="heroCrumbs" />
     </TerminusHero>
 
@@ -99,78 +108,83 @@ useDocumentTitle(() => ai.value?.name ?? t('incursion.missingTitle'));
       <SectionIndex :sections="sections" />
     </PageHero>
 
-    <ScrollSpyRail :key="aiId" :sections="sections" :hide-over-ids="ownHero ? ['encounter-hero'] : undefined" />
+    <!-- The Paths page has its own sections (#paths, #setup, #fight, #rules, #story) in place of the four below; those ids are its public anchors. -->
+    <PathsPage v-if="isPaths" :ai-id="aiId" :mark="ai.brand" />
 
-    <SectionBand id="lore" class="l-band--line-top" :heading="t('incursion.sections.lore')">
-      <MonoLabel tone="faint">{{ t('incursion.loreNote') }}</MonoLabel>
-      <MarkdownBlock v-if="hasLore" :slug="slug" measure class="inc1__lore" />
-      <p v-else class="inc1__body">{{ t('incursion.lorePlaceholder') }}</p>
+    <template v-else>
+      <ScrollSpyRail :key="aiId" :sections="sections" :hide-over-ids="ownHero ? ['encounter-hero'] : undefined" />
 
-      <BandFoot :to="to('learn', {}, { hash: '#paths' })" :label="t('incursions.exitHow')" />
-    </SectionBand>
+      <SectionBand id="lore" class="l-band--line-top" :heading="t('incursion.sections.lore')">
+        <MonoLabel tone="faint">{{ t('incursion.loreNote') }}</MonoLabel>
+        <MarkdownBlock v-if="hasLore" :slug="slug" measure class="inc1__lore" />
+        <p v-else class="inc1__body">{{ t('incursion.lorePlaceholder') }}</p>
 
-    <SectionBand
-      id="challenge"
-      class="l-band--alt l-band--line-top"
-      :heading="t('incursion.sections.challenge')"
-    >
-      <MonoLabel tone="faint">{{ t('incursion.challengeNote') }}</MonoLabel>
-      <p class="inc1__body inc1__challenge">{{ challenge }}</p>
-    </SectionBand>
+        <BandFoot :to="to('learn', {}, { hash: '#paths' })" :label="t('incursions.exitHow')" />
+      </SectionBand>
 
-    <SectionBand id="fights" class="l-band--line-top" :heading="t('incursion.sections.fights')">
-      <MonoLabel tone="faint">{{ t('incursion.fightsNote') }}</MonoLabel>
-      <p class="inc1__body">{{ t('incursion.fightsPlaceholder') }}</p>
+      <SectionBand
+        id="challenge"
+        class="l-band--alt l-band--line-top"
+        :heading="t('incursion.sections.challenge')"
+      >
+        <MonoLabel tone="faint">{{ t('incursion.challengeNote') }}</MonoLabel>
+        <p class="inc1__body inc1__challenge">{{ challenge }}</p>
+      </SectionBand>
 
-      <div class="l-split">
-        <div class="l-split__main">
-          <MonoLabel tone="faint">{{ t('incursion.decidesNote') }}</MonoLabel>
-          <p class="inc1__body">{{ t('incursion.decidesPlaceholder') }}</p>
+      <SectionBand id="fights" class="l-band--line-top" :heading="t('incursion.sections.fights')">
+        <MonoLabel tone="faint">{{ t('incursion.fightsNote') }}</MonoLabel>
+        <p class="inc1__body">{{ t('incursion.fightsPlaceholder') }}</p>
+
+        <div class="l-split">
+          <div class="l-split__main">
+            <MonoLabel tone="faint">{{ t('incursion.decidesNote') }}</MonoLabel>
+            <p class="inc1__body">{{ t('incursion.decidesPlaceholder') }}</p>
+          </div>
+
+          <div class="l-split__aside inc1__mutations">
+            <MonoLabel tone="faint">{{ t('incursion.mutationsLabel') }}</MonoLabel>
+            <TbdValue />
+            <p class="inc1__aside">{{ t('incursion.mutationsNote') }}</p>
+          </div>
         </div>
 
-        <div class="l-split__aside inc1__mutations">
-          <MonoLabel tone="faint">{{ t('incursion.mutationsLabel') }}</MonoLabel>
-          <TbdValue />
-          <p class="inc1__aside">{{ t('incursion.mutationsNote') }}</p>
-        </div>
-      </div>
+        <BandFoot
+          :to="to('incursions', {}, { hash: '#mutations' })"
+          :label="t('incursions.sections.mutations')"
+        />
+      </SectionBand>
 
-      <BandFoot
-        :to="to('incursions', {}, { hash: '#mutations' })"
-        :label="t('incursions.sections.mutations')"
-      />
-    </SectionBand>
+      <SectionBand
+        id="exits"
+        class="l-band--alt l-band--line-top"
+        :heading="t('incursion.sections.exits')"
+      >
+        <MonoLabel tone="faint">{{ t('incursion.exitsOthers') }}</MonoLabel>
 
-    <SectionBand
-      id="exits"
-      class="l-band--alt l-band--line-top"
-      :heading="t('incursion.sections.exits')"
-    >
-      <MonoLabel tone="faint">{{ t('incursion.exitsOthers') }}</MonoLabel>
+        <ul class="l-grid">
+          <li v-for="other in others" :key="other.id" class="inc1__exit">
+            <MonoLabel tone="faint">{{ t('incursion.hero.kind') }}</MonoLabel>
+            <h3 class="inc1__exit-name">
+              <RouterLink :to="to('incursion', { aiId: other.id })">{{ other.name }}</RouterLink>
+            </h3>
+            <p class="inc1__body">{{ t('incursion.hero.taglinePlaceholder') }}</p>
+          </li>
 
-      <ul class="l-grid">
-        <li v-for="other in others" :key="other.id" class="inc1__exit">
-          <MonoLabel tone="faint">{{ t('incursion.hero.kind') }}</MonoLabel>
-          <h3 class="inc1__exit-name">
-            <RouterLink :to="to('incursion', { aiId: other.id })">{{ other.name }}</RouterLink>
-          </h3>
-          <p class="inc1__body">{{ t('incursion.hero.taglinePlaceholder') }}</p>
-        </li>
+          <li class="inc1__exit">
+            <MonoLabel tone="faint">{{ t('incursion.exitsMode') }}</MonoLabel>
+            <h3 class="inc1__exit-name">
+              <RouterLink :to="to('incursions')">{{ t('incursion.modeTitle') }}</RouterLink>
+            </h3>
+            <p class="inc1__body">{{ t('incursion.modeBody') }}</p>
+          </li>
+        </ul>
 
-        <li class="inc1__exit">
-          <MonoLabel tone="faint">{{ t('incursion.exitsMode') }}</MonoLabel>
-          <h3 class="inc1__exit-name">
-            <RouterLink :to="to('incursions')">{{ t('incursion.modeTitle') }}</RouterLink>
-          </h3>
-          <p class="inc1__body">{{ t('incursion.modeBody') }}</p>
-        </li>
-      </ul>
-
-      <BandFoot
-        :to="to('learn', {}, { hash: '#paths' })"
-        :label="t('incursion.exitLearn')"
-      />
-    </SectionBand>
+        <BandFoot
+          :to="to('learn', {}, { hash: '#paths' })"
+          :label="t('incursion.exitLearn')"
+        />
+      </SectionBand>
+    </template>
   </div>
 
   <section v-else class="l-band">

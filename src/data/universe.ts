@@ -1555,6 +1555,37 @@ export const calebrenaHeroArt = {
 /** Its alt text is `incursions.unlocks.packAlt` in ui.json. */
 export const dominationPack: Art = { ...noArt, src: '/incursions/domination-pack-960.webp' };
 
+/** Paths of Terminus page facts and art, in the setup diagram's left-to-right order (the first two are its Squad Omega). `tierOne` is the Tier I program on top of each Path's stack as the printed setup diagram shows it, by its printed card ID; `face` is where the face sits in its painting, as fractions of width and height. */
+export const pathsOfTerminus = {
+  paths: [
+    { bossId: 'moo-mua', tierOne: { cardId: 'TI-036X-EN', name: 'Sealed in Stone' }, face: { x: 0.42, y: 0.2 } },
+    { bossId: 'ender-blossom', tierOne: { cardId: 'TI-030X-EN', name: 'Evolution Path' }, face: { x: 0.48, y: 0.2 } },
+    { bossId: 'devolver', tierOne: { cardId: 'TI-044X-EN', name: 'Corroding Spores' }, face: { x: 0.5, y: 0.3 } },
+    { bossId: 'xr-81', tierOne: { cardId: 'TI-050X-EN', name: 'Cryatik Knife' }, face: { x: 0.58, y: 0.14 } },
+  ],
+  /** The printed "4 + 3 [x] [#P]": every Path's health is base + perPlayer × players. */
+  health: { base: 4, perPlayer: 3 },
+  /** This Incursion's own playing time; each Incursion has its own, and none is the core game's `minutesPerPlayer`. */
+  minutesPerPlayer: '30\u201345',
+  /** Program cut-outs for the frieze, left to right, by printed card ID, with each file's height at 200px wide. */
+  frieze: [
+    ['TI-040X-EN', 191], ['TI-030X-EN', 193], ['TI-048X-EN', 204], ['TI-036X-EN', 229],
+    ['TI-044X-EN', 205], ['TI-051X-EN', 258], ['TI-039X-EN', 221], ['TI-038X-EN', 155],
+    ['TI-050X-EN', 306], ['TI-032X-EN', 164], ['TI-042X-EN', 246], ['TI-046X-EN', 245],
+    ['TI-035X-EN', 192], ['TI-033X-EN', 206], ['TI-053X-EN', 248], ['TI-041X-EN', 189],
+  ] as [cardId: string, height: number][],
+};
+
+const unlocalised = (cardId: string) => cardId.replace(/-[A-Z]{2}$/, '');
+
+/** Crops of printed card faces from the setup diagram, kept apart from the real faces (`card-…` beside the bosses' own), which would replace them. */
+export const pathsCardFace = (cardId: string, width: number) => `/incursions/paths-cards/card-${cardId}-${width}.webp`;
+export const pathsInitiativeBack = (width: number) => `/incursions/paths-cards/back-paths-of-terminus-initiative-EN-${width}.webp`;
+/** Program art cut out of its background; art carries no locale, like `/programs/`. */
+export const pathsProgram = (cardId: string, width: number) => `/incursions/paths-programs/${unlocalised(cardId)}-${width}.webp`;
+/** Layers of the Paths setup diagram, cut to BASE_WIDTH and LAYER_WIDTH in `site/pathsBattlefield.ts`: recut both together. `layer` is 'base' or a Path's printed card ID. */
+export const pathsBoard = (layer: string, width: number) => `/incursions/paths-board/${layer === 'base' ? layer : unlocalised(layer)}-${width}.webp`;
+
 /** Display order; the first boss is shown on load. */
 export const bossGroups: BossGroup[] = [
   { encounterId: 'paths-of-terminus', bossIds: ['xr-81', 'ender-blossom', 'devolver', 'moo-mua'] },

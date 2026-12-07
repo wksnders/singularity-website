@@ -1,0 +1,146 @@
+[
+  {
+    "id": "setup-split-squads",
+    "kind": "setup",
+    "title": "Split the Paths into two squads",
+    "body": "Shuffle the four Paths of Terminus characters and randomly divide them into two groups. The first is Squad Omega and the second is Squad Theta."
+  },
+  {
+    "id": "setup-deal-programs",
+    "kind": "setup",
+    "title": "Deal each Path three programs",
+    "body": "For each Paths character, randomly choose one Tier I, one Tier II, and one Tier III program from their set without revealing them. Shuffle these and place them face-down beside the character."
+  },
+  {
+    "id": "setup-turn-stacks",
+    "kind": "setup",
+    "title": "Turn the stacks face up",
+    "body": "Place each Path’s remaining Tier I program on the bottom of each face-down stack, then turn the stacks face-up. Each Path should have a four-program stack with the extra Tier I program as the top card of the stack."
+  },
+  {
+    "id": "setup-hide-protocol",
+    "kind": "setup",
+    "title": "Hide a Crash Protocol",
+    "body": "Randomly choose one of each Path’s two Crash Protocols and place it face-down under the character card without revealing it."
+  },
+  {
+    "id": "setup-assault-deck",
+    "kind": "setup",
+    "title": "Build the Assault deck",
+    "body": "Shuffle all Initiative cards into a single deck. This is the Assault deck."
+  },
+  {
+    "id": "setup-shared-cards",
+    "kind": "setup",
+    "title": "The shared cards",
+    "body": "Place Decode, Jab, End Process, and Daze Memory in a shared, easily accessible location. Then do this for the Sealing Talismans and Ravenous Dead as well."
+  },
+  {
+    "id": "setup-difficulty",
+    "kind": "setup",
+    "title": "Set the difficulty",
+    "body": "Each player may draw up to three Architech Designs to make it easier. Together, add any number of Mutations to make it harder."
+  },
+  {
+    "id": "phase-assault",
+    "kind": "phase",
+    "title": "Assault",
+    "body": "Shuffle the Assault deck and draw. If the drawn character’s squad has an active Path left, it gains priority. If not, draw again."
+  },
+  {
+    "id": "phase-initialize",
+    "kind": "phase",
+    "title": "Initialize",
+    "body": "Each Path with priority Initializes."
+  },
+  {
+    "id": "phase-activate",
+    "kind": "phase",
+    "title": "Activate",
+    "body": "The priority squad gets two activations. Each of its Paths activates once, the drawn Path first. A lone Path activates twice. A Path activates the top program of its stack."
+  },
+  {
+    "id": "phase-update",
+    "kind": "phase",
+    "title": "Update",
+    "body": "Each Path with priority Updates."
+  },
+  {
+    "id": "phase-crash-protocols",
+    "kind": "phase",
+    "title": "Crash Protocols",
+    "body": "Activate every face-up Crash Protocol, in the order the current player chooses."
+  },
+  {
+    "id": "phase-ready",
+    "kind": "phase",
+    "title": "Ready",
+    "body": "Ready all Paths in both squads."
+  },
+  {
+    "id": "term-priority",
+    "kind": "term",
+    "title": "Priority",
+    "body": "The Paths squad that acts during this Incursion phase."
+  },
+  {
+    "id": "term-arsenal",
+    "kind": "term",
+    "title": "Arsenal",
+    "body": "When XR-81 activates a program with Arsenal, add a sword token to her if she has fewer than the current player’s Max RAM. On Arsenal programs, X is the number of swords on XR-81. Status tokens work as swords."
+  },
+  {
+    "id": "term-revive",
+    "kind": "term",
+    "title": "Revive",
+    "body": "Deactivate a friendly character that didn’t activate this turn and activate this one. It is no longer crashed, can’t activate programs this turn, and you may put any of its crashed programs back in its stack in any order."
+  },
+  {
+    "id": "case-crashing-a-path",
+    "kind": "case",
+    "title": "Crashing a Path",
+    "body": "Flip its Crash Protocol face up on the battlefield as active, and the current player draws an Architech Design. Active protocols fire in every Crash Protocol step."
+  },
+  {
+    "id": "case-targeting-crash-protocols",
+    "kind": "case",
+    "title": "Targeting Crash Protocols",
+    "body": "Crash Protocols can’t be targeted or interacted with in any way. When active, they always resolve completely in the Crash Protocol step."
+  },
+  {
+    "id": "case-targeting-the-squads",
+    "kind": "case",
+    "title": "Targeting the squads",
+    "body": "For programs that target a squad, Squad Omega and Squad Theta are two separate squads."
+  },
+  {
+    "id": "case-suspend",
+    "kind": "case",
+    "title": "Suspend",
+    "body": "A suspended Path resets on its next activation instead of activating a program. All Paths ready in the Ready step. A suspended Path with two activations in one turn resets, then activates a program."
+  },
+  {
+    "id": "case-cycling",
+    "kind": "case",
+    "title": "Cycling",
+    "body": "Paths interact with cycling the same way regular characters do."
+  },
+  {
+    "id": "case-sealing-talisman",
+    "kind": "case",
+    "title": "Sealing Talisman",
+    "body": "A patch the Paths put on themselves. When a character activates a non-Incursion program targeting the Path it’s attached to, unattach the Talisman, deal 2 to the activating character and cancel that program."
+  },
+  {
+    "id": "case-ravenous-dead",
+    "kind": "case",
+    "title": "Ravenous Dead",
+    "body": "A patch the Paths put on your characters. On attach, that character takes 2. Programs it activates get cost +1."
+  },
+  {
+    "id": "case-running-out-of-patches",
+    "kind": "case",
+    "title": "Running out of patches",
+    "body": "If every Ravenous Dead or Sealing Talisman is already attached when a program attaches another, ignore that attach effect."
+  }
+]
