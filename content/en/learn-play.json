@@ -7,7 +7,7 @@
     "blocks": [
       {
         "kind": "p",
-        "text": "Welcome to Singularity.exe! Rumors abound in the Autumn Network, speaking of an artifact, known as the Singularity."
+        "text": "Welcome to Singularity.exe! Rumors abound in the Autumn Network, speaking of an artifact known as the Singularity."
       },
       {
         "kind": "p",
@@ -80,7 +80,7 @@
       {
         "kind": "item",
         "n": 3,
-        "text": "**Ability**: This determines a character’s unique cabilities, changing how it interacts with program and other characters"
+        "text": "**Ability**: This determines a character’s unique cabilities, changing how it interacts with program and other characters."
       }
     ]
   },
