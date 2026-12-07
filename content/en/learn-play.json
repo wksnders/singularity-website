@@ -4,6 +4,7 @@
     "key": "what",
     "chapter": "what",
     "title": "Welcome",
+    "hideTitle": true,
     "blocks": [
       {
         "kind": "p",
@@ -244,6 +245,7 @@
     "key": "phases",
     "chapter": "turn",
     "title": "Taking a turn",
+    "hideTitle": true,
     "blocks": [
       {
         "kind": "p",

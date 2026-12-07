@@ -26,7 +26,7 @@ const hash = computed(() => `#${props.step.id}`);
     <p v-if="step.chapterIndex" class="c-lstep__tab">
       <MonoLabel as="span" tone="accent" size="xs">{{ t('learnPlay.step') }} {{ pad(step.index) }} / {{ pad(step.count) }}</MonoLabel>
     </p>
-    <h3 class="c-lstep__title">
+    <h3 v-if="!step.hideTitle" class="c-lstep__title">
       <RouterLink :to="{ hash }" class="c-lstep__link">{{ step.title }}</RouterLink>
     </h3>
     <slot name="board" />

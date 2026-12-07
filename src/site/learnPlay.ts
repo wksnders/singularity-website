@@ -28,6 +28,8 @@ export interface StepSource {
   /** Set on every turn-chapter step except its intro. */
   phase?: TurnPhase;
   title: string;
+  /** Leaves the title off the step's plate when the chapter heading above already says it; the phone step list and bar still use it. */
+  hideTitle?: boolean;
   /** The step's name in the phone step list, where the title alone would repeat ("Reset a character" three times). */
   listTitle?: string;
   blocks: StepBlock[];
