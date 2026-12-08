@@ -17,8 +17,14 @@ export const LAYER_MARGIN = 0.6;
 export const LAYER_WIDTH = 15.8;
 export const BASE_WIDTH = 30;
 
-export const stackOf = (id: string): Box => [COLUMNS[id][0] + 1.8, 61.2, COLUMNS[id][1] - 1.9, 84.6];
+const STACK_FOOT = 84.6;
+
+export const stackOf = (id: string): Box => [COLUMNS[id][0] + 1.8, 61.2, COLUMNS[id][1] - 1.9, STACK_FOOT];
 export const protocolOf = (id: string): Box => [COLUMNS[id][0] + 2.8, 18.4, COLUMNS[id][1] - 1.2, 25.6];
+
+const spans = Object.values(COLUMNS);
+/** The bare slate under the Path columns' stacks: from the leftmost column to the rightmost, down to the diagram's foot. */
+export const TRAY: Box = [Math.min(...spans.map(([x1]) => x1)), STACK_FOOT, Math.max(...spans.map(([, x2]) => x2)), 100];
 
 export const AREAS = {
   squadOmega: [31.4, 24.2, 62.8, 58.7],

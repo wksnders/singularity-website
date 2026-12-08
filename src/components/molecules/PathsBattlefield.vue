@@ -6,7 +6,7 @@ import { pathsBoard } from '@/data/universe';
 import { pictureSources } from '@/site/links';
 import { paths } from '@/site/paths';
 import type { SquadDeal } from '@/site/paths';
-import { BASE_WIDTH, BOARD_ASPECT, COLUMNS, ETCH_X, LAYER_MARGIN, LAYER_WIDTH, SHUFFLE_AT } from '@/site/pathsBattlefield';
+import { BASE_WIDTH, BOARD_ASPECT, COLUMNS, ETCH_X, LAYER_MARGIN, LAYER_WIDTH, SHUFFLE_AT, TRAY } from '@/site/pathsBattlefield';
 import type { Callout, Region } from '@/site/pathsBattlefield';
 
 const props = defineProps<{
@@ -20,6 +20,8 @@ const props = defineProps<{
 }>();
 
 defineEmits<{ shuffle: [] }>();
+
+const TRAY_STYLE = { left: `${TRAY[0]}%`, top: `${TRAY[1]}%`, width: `${TRAY[2] - TRAY[0]}%`, height: `${TRAY[3] - TRAY[1]}%` };
 
 /* The board's widest rendered width, for `sizes`: keep in step with .c-paths-setup__altar's max-width less the slab's and the board's padding. */
 const BOARD_WIDTH = 'min(92vw, 56rem)';
@@ -96,6 +98,11 @@ const rings = computed(() =>
         <span aria-hidden="true">⇄</span>
         {{ shuffleLabel }}
       </button>
+
+      <!-- The tray slot: controls laid on the bare slate under the Path columns, above the shade so they never dim. -->
+      <div v-if="$slots.tray" class="c-paths-battlefield__tray" :style="TRAY_STYLE">
+        <slot name="tray" />
+      </div>
 
       <span v-for="ring in rings" :key="ring.key" class="c-paths-battlefield__ring" :class="{ 'c-paths-battlefield__ring--edge': ring.edge }" :style="ring.style" aria-hidden="true">
         <span v-if="ring.label">{{ ring.label }}</span>
@@ -199,6 +206,13 @@ const rings = computed(() =>
 
 .has-focus .c-paths-battlefield__shade {
   opacity: 1;
+}
+
+.c-paths-battlefield__tray {
+  position: absolute;
+  z-index: var(--z-top);
+  display: grid;
+  place-items: center;
 }
 
 .c-paths-battlefield__ring {

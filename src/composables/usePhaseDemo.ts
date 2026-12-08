@@ -38,7 +38,7 @@ export interface Caption {
 
 export const squadName = (i: number) => t(`incursion.paths.squads.${SQUAD_KEYS[i]}`);
 
-/** The Incursion phase demo: one step every STEP_MS from the Assault deck's draw to Ready. Pause holds the step; Play resumes it. */
+/** The Incursion phase demo: one step every STEP_MS from the Assault deck's draw to Ready. Pause holds the step; Play resumes it; Restart replays the same draw from its first step. */
 export function usePhaseDemo(deal: Readonly<Ref<SquadDeal>>) {
   const step = ref(0);
   const drawn = ref<string | null>(null);
@@ -148,6 +148,12 @@ export function usePhaseDemo(deal: Readonly<Ref<SquadDeal>>) {
     run();
   }
 
+  function restart() {
+    stopTimer();
+    step.value = 1;
+    run();
+  }
+
   function reset() {
     clearTimeout(settle);
     stopTimer();
@@ -164,5 +170,5 @@ export function usePhaseDemo(deal: Readonly<Ref<SquadDeal>>) {
     clearTimeout(settle);
   });
 
-  return { step, drawn, playing, paused, finished, fading, opened, live, priority, order, readout, caption, sizers, spoken, label, toggle };
+  return { step, drawn, playing, paused, finished, fading, opened, live, priority, order, readout, caption, sizers, spoken, label, toggle, restart };
 }

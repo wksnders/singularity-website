@@ -21,7 +21,7 @@ const ENTER_AT = 1.02;
 const PULL = 0.45;
 const BOB_PX = 10;
 const GAP_PX = 12;
-/* The line rolls only after it has stayed on screen, grown to full size, this long, so the story line is always read first: arriving by a hash link, reloading part way down, or gliding past on the way to the prophecy. */
+/* The line rolls only after it has stayed on screen at full size this long, so the story line is always read first: arriving by a hash link, reloading part way down, or gliding past on the way to the prophecy. */
 const ROLL_LATE_MS = 1200;
 const LINE_SEEN = 0.6;
 

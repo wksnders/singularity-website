@@ -746,6 +746,8 @@
       "setup": {
         "heading": "Take your positions and ready your squad.",
         "line": "Their altar of battle has long awaited your arrival.",
+        "guide": "Setup guide",
+        "guideFor": "Paths of Terminus",
         "boardAlt": "The Paths of Terminus battlefield",
         "shuffle": "Shuffle new squads",
         "prev": "Previous step",
@@ -781,7 +783,8 @@
         "topOfStack": "{program}, top of {path}’s stack",
         "play": "Play an Incursion phase",
         "pause": "Pause",
-        "resume": "Resume the phase",
+        "resume": "Resume",
+        "restart": "Restart",
         "again": "Play another phase",
         "toRules": "Or read the Paths rules and every step of their phase below",
         "captions": {
@@ -799,6 +802,8 @@
       "rules": {
         "heading": "Paths rules.",
         "tabsLabel": "Paths rules",
+        "expandAll": "Expand all",
+        "collapseAll": "Collapse all",
         "placeholder": "[PLACEHOLDER — link to the rules common to all Incursions]",
         "tabs": {
           "phase": "The Incursion phase",

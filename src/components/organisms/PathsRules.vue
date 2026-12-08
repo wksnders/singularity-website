@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue';
+import UiButton from '@/components/atoms/UiButton.vue';
 import PathsHead from '@/components/molecules/PathsHead.vue';
 import PathsRite from '@/components/molecules/PathsRite.vue';
 import { t } from '@/content';
@@ -15,6 +16,21 @@ const open = ref<Tab>('phase');
 const rows = computed(() => Object.fromEntries(TABS.map((tab) => [tab, pathsRules(tab)])) as Record<Tab, PathsRule[]>);
 
 const tabEls: HTMLButtonElement[] = [];
+
+/* Which special cases are open, kept in step with each <details> so one control can open or close them all. */
+const openCases = ref(new Set<string>());
+const allOpen = computed(() => rows.value.case.every((row) => openCases.value.has(row.id)));
+
+function onCase(id: string, event: Event) {
+  const next = new Set(openCases.value);
+  if ((event.target as HTMLDetailsElement).open) next.add(id);
+  else next.delete(id);
+  openCases.value = next;
+}
+
+function toggleCases() {
+  openCases.value = allOpen.value ? new Set() : new Set(rows.value.case.map((row) => row.id));
+}
 
 async function onKey(event: KeyboardEvent, i: number) {
   const moves: Record<string, number> = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 };
@@ -66,7 +82,10 @@ async function onKey(event: KeyboardEvent, i: number) {
           class="c-paths-rules__panel"
         >
           <div v-if="tab === 'case'" class="c-paths-rules__cases">
-            <details v-for="row in rows[tab]" :key="row.id" class="c-paths-rules__case">
+            <UiButton variant="text" class="c-paths-rules__expand" aria-controls="paths-rules-case" @click="toggleCases">
+              {{ t(allOpen ? 'incursion.paths.rules.collapseAll' : 'incursion.paths.rules.expandAll') }}
+            </UiButton>
+            <details v-for="row in rows[tab]" :key="row.id" class="c-paths-rules__case" :open="openCases.has(row.id)" @toggle="onCase(row.id, $event)">
               <summary>{{ row.title }}</summary>
               <p>{{ row.body }}</p>
             </details>
@@ -230,6 +249,15 @@ async function onKey(event: KeyboardEvent, i: number) {
   font: 700 1.05rem/1.3 var(--font-display);
   letter-spacing: 0.04em;
   color: var(--color-ink-faint);
+}
+
+.c-paths-rules__cases {
+  display: grid;
+}
+
+.c-paths-rules__expand {
+  justify-self: end;
+  margin-top: -0.75rem;
 }
 
 .c-paths-rules__case {

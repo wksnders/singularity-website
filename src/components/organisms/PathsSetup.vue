@@ -3,11 +3,13 @@ import { computed, ref, watch } from 'vue';
 import PathsBattlefield from '@/components/molecules/PathsBattlefield.vue';
 import PathsAltar from '@/components/molecules/PathsAltar.vue';
 import PathsHead from '@/components/molecules/PathsHead.vue';
+import PathsStepTabs from '@/components/molecules/PathsStepTabs.vue';
+import { useMediaQuery } from '@/composables/useMediaQuery';
 import { useReached } from '@/composables/useReached';
 import { t } from '@/content';
-import { AREAS, DIFFICULTY_CALLOUTS, protocolOf, stackOf } from '@/site/pathsBattlefield';
+import { AREAS, BOARD_ASPECT, DIFFICULTY_CALLOUTS, protocolOf, stackOf } from '@/site/pathsBattlefield';
 import type { Area, Callout, Region } from '@/site/pathsBattlefield';
-import { ROMAN, pathById, paths, pathsRules, tickPath } from '@/site/paths';
+import { pathById, paths, pathsRules, tickPath } from '@/site/paths';
 import type { SquadDeal } from '@/site/paths';
 
 const props = defineProps<{ mark: string; deal: SquadDeal }>();
@@ -43,6 +45,9 @@ const LIGHTS: Record<string, () => { regions: Region[]; callouts?: Callout[]; sh
     })),
   }),
 };
+
+/* From tablet width up the step tabs sit on the board's slate; on phones that strip is too small for them, so they sit under the board. */
+const onSlate = useMediaQuery('(min-width: 48em)');
 
 const steps = computed(() => pathsRules('setup'));
 const index = ref(0);
@@ -110,16 +115,21 @@ const RING = Array.from({ length: RING_TICKS }, (_, k) => tickPath(k, RING_TICKS
     <div class="l-wrap">
       <PathsHead heading-id="setup-title" :heading="t('incursion.paths.setup.heading')" :line="t('incursion.paths.setup.line')" />
 
-      <div class="c-paths-setup__altar">
+      <div class="c-paths-setup__altar" :style="{ '--board-aspect': BOARD_ASPECT }">
         <div class="c-paths-setup__ring" aria-hidden="true">
           <svg viewBox="-50 -50 100 100" focusable="false"><path :d="RING" /></svg>
         </div>
         <span class="c-paths-setup__keystone" aria-hidden="true">
           <img :src="mark" alt="" width="384" height="384" loading="lazy" decoding="async" />
         </span>
+        <p class="c-paths-setup__carving">
+          <span>{{ t('incursion.paths.setup.guide') }}<i aria-hidden="true">◆</i></span>
+          <span><i aria-hidden="true">◆</i>{{ t('incursion.paths.setup.guideFor') }}</span>
+        </p>
 
         <PathsAltar class="c-paths-setup__slab">
           <PathsBattlefield
+            class="c-paths-setup__board"
             :deal="deal"
             :regions="lights.regions"
             :callouts="lights.callouts ?? []"
@@ -128,23 +138,13 @@ const RING = Array.from({ length: RING_TICKS }, (_, k) => tickPath(k, RING_TICKS
             :shuffle-label="t('incursion.paths.setup.shuffle')"
             :alt="t('incursion.paths.setup.boardAlt')"
             @shuffle="$emit('shuffle')"
-          />
+          >
+            <template v-if="onSlate" #tray>
+              <PathsStepTabs tray :steps="steps" :index="index" @go="go" @focus="force" />
+            </template>
+          </PathsBattlefield>
 
-          <ol class="c-paths-setup__tabs">
-            <li v-for="(s, i) in steps" :key="s.id">
-              <button
-                type="button"
-                class="c-paths-altar__tab c-paths-setup__tab"
-                :class="{ 'is-lit': i === index }"
-                :aria-current="i === index ? 'step' : undefined"
-                :aria-label="`${ROMAN[i]}. ${s.title}`"
-                @click="go(i)"
-                @focus="force"
-              >
-                <span>{{ ROMAN[i] }}</span>
-              </button>
-            </li>
-          </ol>
+          <PathsStepTabs v-if="!onSlate" :steps="steps" :index="index" @go="go" @focus="force" />
 
           <div class="c-paths-setup__panel">
             <!-- aria-disabled, not disabled: a disabled button drops the keyboard focus it holds. -->
@@ -179,10 +179,52 @@ const RING = Array.from({ length: RING_TICKS }, (_, k) => tickPath(k, RING_TICKS
   overflow-x: clip;
 }
 
+/* On short views the board narrows so the whole altar (keystone, board and step text) fits under the nav bar at once. The altar narrows with it, by the slab's side padding (4.5rem), but never below 47rem, where the step text would start to wrap onto more lines. --altar-chrome is the altar's height less the board, plus a little air: keep it in step with the slab's padding and the panel. */
 .c-paths-setup__altar {
+  --keystone-width: 7rem;
+  --altar-chrome: 16.75rem;
+  --board-max: calc((100svh - var(--nav-height) - var(--altar-chrome)) * (var(--board-aspect)));
+
   position: relative;
-  max-width: 62rem;
+  max-width: clamp(47rem, calc(var(--board-max) + 4.5rem), 62rem);
   margin: 0 auto;
+}
+
+/* The floor keeps a very short view from shrinking the board to nothing. */
+.c-paths-setup__board {
+  justify-self: center;
+  width: 100%;
+  max-width: max(18rem, var(--board-max));
+}
+
+/* Cut into the stone's top band, one half either side of the keystone; each half hugs the keystone and wraps away from it when the altar is narrow. */
+.c-paths-setup__carving {
+  position: absolute;
+  z-index: var(--z-top);
+  inset: 1.15rem 0 auto;
+  display: flex;
+  gap: calc(var(--keystone-width) + 2.5rem);
+  padding-inline: var(--space-5);
+  font: 600 var(--size-label-xs) / 1.3 var(--font-label);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(var(--rgb-ink), 0.55);
+  text-shadow:
+    0 -1px 0 rgba(var(--rgb-shade), 0.85),
+    0 1px 0 rgba(var(--rgb-threat), 0.25);
+}
+
+.c-paths-setup__carving span {
+  flex: 1 1 0;
+}
+
+.c-paths-setup__carving span:first-child {
+  text-align: right;
+}
+
+.c-paths-setup__carving i {
+  margin-inline: 0.6em;
+  font-style: normal;
 }
 
 /* Faded out at the top so it never runs behind the heading. */
@@ -225,7 +267,7 @@ const RING = Array.from({ length: RING_TICKS }, (_, k) => tickPath(k, RING_TICKS
   top: -1.1rem;
   display: grid;
   place-items: center;
-  width: 7rem;
+  width: var(--keystone-width);
   height: 4.6rem;
   translate: -50% 0;
   background: linear-gradient(180deg, var(--color-altar-raised-top), var(--color-altar-raised-foot));
@@ -257,42 +299,6 @@ const RING = Array.from({ length: RING_TICKS }, (_, k) => tickPath(k, RING_TICKS
   height: auto;
   margin-top: -0.5rem;
   filter: drop-shadow(0 0 0.5rem rgba(var(--rgb-threat), 0.6));
-}
-
-.c-paths-setup__tabs {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  margin: 0;
-  padding: 0 var(--space-4);
-  list-style: none;
-}
-
-.c-paths-setup__tab {
-  min-height: 2.75rem;
-  margin: 0 -5px;
-  padding: 0.85rem 1.9rem 0.8rem;
-  border: 0;
-  font: 700 1.2rem/1 var(--font-display);
-  letter-spacing: 0.14em;
-  color: var(--color-ink-muted);
-  cursor: pointer;
-}
-
-.c-paths-setup__tab:hover,
-.c-paths-setup__tab.is-lit {
-  color: var(--color-ink);
-}
-
-.c-paths-setup__tab:focus-visible {
-  outline: none;
-}
-
-/* The ring goes on the numeral: the tab's clip-path would cut an outline on its slanted sides. */
-.c-paths-setup__tab:focus-visible span {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 0.3rem;
-  border-radius: 0.2rem;
 }
 
 .c-paths-setup__panel {
@@ -350,25 +356,22 @@ const RING = Array.from({ length: RING_TICKS }, (_, k) => tickPath(k, RING_TICKS
   cursor: default;
 }
 
-@media (max-width: 63.99em) {
-  .c-paths-setup__tab {
-    padding: 0.7rem 1rem 0.65rem;
-  }
-}
-
-/* Phones: four tabs a row, the last row centred. */
+/* Phones: tighter gaps so the altar still fits a phone's view, and a smaller carving, without its diamonds, that keeps to two lines a side above the board. */
 @media (max-width: 47.99em) {
-  .c-paths-setup__tabs {
-    padding: 0;
+  .c-paths-setup__slab {
+    gap: var(--space-4);
   }
 
-  .c-paths-setup__tabs li {
-    flex: 0 0 25%;
+  .c-paths-setup__carving {
+    top: 1rem;
+    gap: calc(var(--keystone-width) + 1.5rem);
+    padding-inline: var(--space-3);
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
   }
 
-  .c-paths-setup__tab {
-    width: 100%;
-    padding: 0.7rem 0 0.65rem;
+  .c-paths-setup__carving i {
+    display: none;
   }
 }
 </style>

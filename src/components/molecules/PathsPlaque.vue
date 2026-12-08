@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { nextTick, ref } from 'vue';
 import TextLink from '@/components/atoms/TextLink.vue';
 import UiButton from '@/components/atoms/UiButton.vue';
 import PathsAltar from '@/components/molecules/PathsAltar.vue';
@@ -20,7 +21,15 @@ defineProps<{
   fading: boolean;
 }>();
 
-defineEmits<{ toggle: [] }>();
+const emit = defineEmits<{ toggle: []; restart: [] }>();
+
+/* Restart is offered only while paused (under way, not playing), so pressing it removes it; its focus moves to the control that now pauses. */
+const toggleBtn = ref<InstanceType<typeof UiButton> | null>(null);
+async function restart() {
+  emit('restart');
+  await nextTick();
+  (toggleBtn.value?.$el as HTMLElement | undefined)?.focus();
+}
 </script>
 
 <template>
@@ -40,10 +49,16 @@ defineEmits<{ toggle: [] }>();
       <span v-for="row in readout" :key="row.id" class="c-paths-altar__tab" :class="{ 'is-lit': row.now, 'is-done': row.done }">{{ row.title }}</span>
     </div>
     <div class="c-paths-plaque__controls">
-      <UiButton @click="$emit('toggle')">
-        <span class="c-paths-plaque__glyph" aria-hidden="true">{{ playing ? '❚❚' : '▶' }}</span>
-        {{ label }}
-      </UiButton>
+      <div class="c-paths-plaque__buttons">
+        <UiButton ref="toggleBtn" @click="emit('toggle')">
+          <span class="c-paths-plaque__glyph" aria-hidden="true">{{ playing ? '❚❚' : '▶' }}</span>
+          {{ label }}
+        </UiButton>
+        <UiButton v-if="active && !playing" variant="text" @click="restart">
+          <span class="c-paths-plaque__glyph" aria-hidden="true">↺</span>
+          {{ t('incursion.paths.fight.restart') }}
+        </UiButton>
+      </div>
       <TextLink class="c-paths-plaque__to-rules" :to="{ hash: '#rules' }">{{ t('incursion.paths.fight.toRules') }}</TextLink>
     </div>
   </PathsAltar>
@@ -138,6 +153,14 @@ defineEmits<{ toggle: [] }>();
   flex-direction: column;
   align-items: center;
   gap: var(--space-2);
+}
+
+.c-paths-plaque__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2) var(--space-5);
 }
 
 .c-paths-plaque__glyph {
