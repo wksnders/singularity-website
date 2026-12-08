@@ -21,7 +21,7 @@ const ENTER_AT = 1.02;
 const PULL = 0.45;
 const BOB_PX = 10;
 const GAP_PX = 12;
-/* The line rolls only after it has stayed on screen this long, so the story line is always read first: arriving by a hash link, reloading part way down, or gliding past on the way to the prophecy. */
+/* The line rolls only after it has stayed on screen, grown to full size, this long, so the story line is always read first: arriving by a hash link, reloading part way down, or gliding past on the way to the prophecy. */
 const ROLL_LATE_MS = 1200;
 const LINE_SEEN = 0.6;
 
@@ -38,6 +38,8 @@ export function usePhaseWalk({ section, parts, stage, line, still, onFlow }: Wal
   let frame = 0;
   let onScreen = false;
   let rollLate: ReturnType<typeof setTimeout> | undefined;
+  let lineSeen = false;
+  let lineInPlace = false;
 
   const progress = (top: number, vh: number) => Math.min(1, Math.max(0, (vh * ENTER_AT - top) / (vh * (ENTER_AT - ARRIVE_AT))));
 
@@ -50,6 +52,9 @@ export function usePhaseWalk({ section, parts, stage, line, still, onFlow }: Wal
     const vh = viewHeight();
     onFlow(still.value ? 0 : Math.max(0, -r.top + vh) * BRICK_FLOW);
     arrived.value = progress(r.top + topIn(stageEl, sec), vh) >= 1;
+    const lineEl = line.value;
+    lineInPlace = still.value || (lineEl !== null && progress(r.top + topIn(lineEl, sec), vh) >= 1);
+    armRoll();
 
     const els = parts().filter((p): p is HTMLElement => Boolean(p));
     if (still.value) {
@@ -78,9 +83,9 @@ export function usePhaseWalk({ section, parts, stage, line, still, onFlow }: Wal
     if (onScreen && !frame) frame = requestAnimationFrame(tick);
   };
 
-  function onLine(visible: boolean) {
+  function armRoll() {
     if (rollReady.value) return;
-    if (visible) {
+    if (lineSeen && lineInPlace) {
       rollLate ??= setTimeout(() => (rollReady.value = true), ROLL_LATE_MS);
       return;
     }
@@ -92,7 +97,14 @@ export function usePhaseWalk({ section, parts, stage, line, still, onFlow }: Wal
     onScreen = entry.isIntersecting;
     schedule();
   });
-  useIntersection(line, (entry) => onLine(entry.intersectionRatio >= LINE_SEEN), { threshold: [0, LINE_SEEN] });
+  useIntersection(
+    line,
+    (entry) => {
+      lineSeen = entry.intersectionRatio >= LINE_SEEN;
+      armRoll();
+    },
+    { threshold: [0, LINE_SEEN] },
+  );
 
   onMounted(() => {
     addEventListener('scroll', schedule, { passive: true });
