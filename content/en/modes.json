@@ -165,6 +165,12 @@
                 "text": "Choose a first player and give them the runtime priority token."
               }
             ]
+          },
+          {
+            "kind": "figure",
+            "id": "draft-setup",
+            "alt": "Draft setup diagram: six face-down decks along the top, and below them a four-player draft pool of 6 characters, 5 programs from each of four factions and 2 common programs.",
+            "caption": "A four-player draft: the decks face down along the top, then 6 characters, 5 programs from each faction and 2 common programs."
           }
         ]
       },

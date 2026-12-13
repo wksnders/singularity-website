@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /* Each band id is the public URL /learn/modes#<id>. */
 import { computed, onMounted } from 'vue';
+import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import MonoLabel from '@/components/atoms/MonoLabel.vue';
 import BandFoot from '@/components/molecules/BandFoot.vue';
 import Breadcrumbs from '@/components/molecules/Breadcrumbs.vue';
@@ -12,7 +13,9 @@ import { t } from '@/content';
 import { faqHeroArt } from '@/data/universe';
 import { provideSections } from '@/composables/useSections';
 import { pictureSources, to } from '@/site/links';
-import { assertModesShape, modeGuides } from '@/site/modes';
+import { MODE_FIGURES, assertModesShape, modeGuides } from '@/site/modes';
+import type { GuideBlock, GuidePart } from '@/site/modes';
+import { scaledSizes } from '@/site/pageScale';
 import type { SectionEntry } from '@/site/sections';
 
 /* FaqView's art, shown unwashed; it is 14:9 like LearnView's, so the same crop and drawn width apply. */
@@ -20,7 +23,27 @@ const HERO_MIN_HEIGHT = 'max(min(100svh, 64.3vw), min(72svh, 155vw))';
 const HERO_SIZES = '(orientation: portrait) 241vw, 100vw';
 const heroSources = pictureSources(faqHeroArt.src);
 
-const guides = computed(() => modeGuides());
+/* The figure's drawn width: beside the steps from 85em, under them below that; change with .modes__figure. */
+const FIGURE_SIZES = '(min-width: 85em) 240px, 328px';
+
+type FigureBlock = Extract<GuideBlock, { kind: 'figure' }>;
+
+/** A part's figure is pulled out of the flow so it can sit beside the other blocks on wide screens. */
+function split(part: GuidePart) {
+  const figure = part.blocks.find((block): block is FigureBlock => block.kind === 'figure');
+  const file = figure ? MODE_FIGURES[figure.id] : undefined;
+  return {
+    flow: part.blocks.filter((block) => block.kind !== 'figure'),
+    figure: figure && file ? { ...figure, ...file, sources: pictureSources(file.src) } : null,
+  };
+}
+
+const guides = computed(() =>
+  modeGuides().map((guide) => ({
+    ...guide,
+    parts: guide.parts.map((part) => ({ title: part.title, ...split(part) })),
+  })),
+);
 
 const sections = computed<SectionEntry[]>(() =>
   guides.value.map((guide) => ({ id: guide.id, label: guide.name })),
@@ -67,35 +90,51 @@ onMounted(assertModesShape);
       <div v-for="(part, p) in guide.parts" :key="p" class="modes__part">
         <h3 v-if="part.title" class="modes__title">{{ part.title }}</h3>
 
-        <div class="modes__body">
-          <template v-for="(block, b) in part.blocks" :key="b">
-            <p v-if="block.kind === 'text'" class="modes__text">{{ block.text }}</p>
+        <div class="modes__body" :class="{ 'modes__body--figure': part.figure }">
+          <div class="modes__flow">
+            <template v-for="(block, b) in part.flow" :key="b">
+              <p v-if="block.kind === 'text'" class="modes__text">{{ block.text }}</p>
 
-            <component
-              :is="block.kind === 'steps' ? 'ol' : 'ul'"
-              v-else-if="block.kind === 'steps' || block.kind === 'points'"
-              class="modes__list"
-              :class="`modes__list--${block.kind}`"
-            >
-              <li v-for="(item, n) in block.items" :key="n" class="modes__item">
-                {{ item.text }}
-                <ul v-if="item.items?.length" class="modes__sub">
-                  <li v-for="(line, s) in item.items" :key="s">{{ line }}</li>
-                </ul>
-              </li>
-            </component>
+              <component
+                :is="block.kind === 'steps' ? 'ol' : 'ul'"
+                v-else-if="block.kind === 'steps' || block.kind === 'points'"
+                class="modes__list"
+                :class="`modes__list--${block.kind}`"
+              >
+                <li v-for="(item, n) in block.items" :key="n" class="modes__item">
+                  {{ item.text }}
+                  <ul v-if="item.items?.length" class="modes__sub">
+                    <li v-for="(line, s) in item.items" :key="s">{{ line }}</li>
+                  </ul>
+                </li>
+              </component>
 
-            <div v-else-if="block.kind === 'note'" class="modes__note">
-              <MonoLabel tone="faint">{{ t('modes.note') }}</MonoLabel>
-              <p class="modes__note-body">{{ block.text }}</p>
-            </div>
+              <div v-else-if="block.kind === 'note'" class="modes__note">
+                <MonoLabel tone="faint">{{ t('modes.note') }}</MonoLabel>
+                <p class="modes__note-body">{{ block.text }}</p>
+              </div>
 
-            <div v-else class="modes__strategy">
-              <MonoLabel tone="accent">{{ t('modes.strategy') }}</MonoLabel>
-              <p v-if="block.title" class="modes__strategy-title">{{ block.title }}</p>
-              <p class="modes__strategy-body">{{ block.text }}</p>
-            </div>
-          </template>
+              <div v-else-if="block.kind === 'strategy'" class="modes__strategy">
+                <MonoLabel tone="accent">{{ t('modes.strategy') }}</MonoLabel>
+                <p v-if="block.title" class="modes__strategy-title">{{ block.title }}</p>
+                <p class="modes__strategy-body">{{ block.text }}</p>
+              </div>
+            </template>
+          </div>
+
+          <figure v-if="part.figure" class="modes__figure">
+            <ArtFrame
+              :art="{ src: part.figure.src, alt: part.figure.alt }"
+              :ratio="`${part.figure.width} / ${part.figure.height}`"
+              natural
+              fit="contain"
+              :sources="part.figure.sources"
+              :sizes="scaledSizes(FIGURE_SIZES)"
+            />
+            <figcaption v-if="part.figure.caption" class="modes__caption">
+              {{ part.figure.caption }}
+            </figcaption>
+          </figure>
         </div>
       </div>
     </div>
@@ -137,7 +176,7 @@ onMounted(assertModesShape);
   max-width: var(--width-reading);
 }
 
-.modes__body > * + * {
+.modes__flow > * + * {
   margin-top: var(--space-4);
 }
 
@@ -229,6 +268,44 @@ onMounted(assertModesShape);
   font-size: var(--size-body);
   line-height: 1.7;
   color: var(--color-ink);
+}
+
+.modes__figure {
+  max-width: 22.5rem;
+  margin: var(--space-6) 0 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-m);
+  background: var(--color-surface);
+}
+
+.modes__caption {
+  margin-top: var(--space-3);
+  font-size: var(--size-s);
+  line-height: 1.5;
+  color: var(--color-ink-soft);
+}
+
+@media (min-width: 47.5em) {
+  /* Under the steps, lined up with their text rather than their numbers. */
+  .modes__figure {
+    margin-left: var(--space-8);
+  }
+}
+
+/* Wide screens: the figure stands beside the part's other blocks; change with FIGURE_SIZES. */
+@media (min-width: 85em) {
+  .modes__body--figure {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 17rem;
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .modes__body--figure > .modes__figure {
+    margin: 0;
+    max-width: none;
+  }
 }
 
 @media (min-width: 60em) {

@@ -15,7 +15,14 @@ export type GuideBlock =
   | { kind: 'note'; text: string }
   | { kind: 'strategy'; title?: string; text: string }
   | { kind: 'steps'; items: GuideItem[] }
-  | { kind: 'points'; items: GuideItem[] };
+  | { kind: 'points'; items: GuideItem[] }
+  /** A rulebook diagram: `id` keys MODE_FIGURES; at most one per part, which it sits beside on wide screens. */
+  | { kind: 'figure'; id: string; alt: string; caption?: string };
+
+/** Image files stay out of the content JSON, which holds only the words. */
+export const MODE_FIGURES: Record<string, { src: string; width: number; height: number }> = {
+  'draft-setup': { src: '/learn/modes/draft-setup-720.webp', width: 2031, height: 3319 },
+};
 
 export interface GuidePart {
   /** Printed rule name, which other rules cite: never recase it. */
@@ -47,7 +54,7 @@ export function guideLinks(): Map<string, RouteLocationRaw> {
   return new Map(modeGuides().map((guide) => [guide.id, to('modes', {}, { hash: `#${guide.id}` })]));
 }
 
-const KINDS = new Set(['text', 'note', 'strategy', 'steps', 'points']);
+const KINDS = new Set(['text', 'note', 'strategy', 'steps', 'points', 'figure']);
 
 export function assertModesShape(): void {
   if (!import.meta.env.DEV) return;
@@ -65,6 +72,9 @@ export function assertModesShape(): void {
         if (!KINDS.has(block.kind)) console.warn(`[modes] ${at}: unknown kind "${block.kind}"`);
         else if (block.kind === 'steps' || block.kind === 'points') {
           if (!block.items?.length) console.warn(`[modes] ${at}: an empty list`);
+        } else if (block.kind === 'figure') {
+          if (!MODE_FIGURES[block.id]) console.warn(`[modes] ${at}: no figure "${block.id}" in MODE_FIGURES`);
+          if (!block.alt) console.warn(`[modes] ${at}: a figure with no alt`);
         } else if (!block.text) console.warn(`[modes] ${at}: a ${block.kind} block with no text`);
       }
     }
