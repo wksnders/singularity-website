@@ -23,8 +23,8 @@ const HERO_MIN_HEIGHT = 'max(min(100svh, 64.3vw), min(72svh, 155vw))';
 const HERO_SIZES = '(orientation: portrait) 241vw, 100vw';
 const heroSources = pictureSources(faqHeroArt.src);
 
-/* The figure's drawn width: beside the steps from 85em, under them below that; change with .modes__figure. */
-const FIGURE_SIZES = '(min-width: 85em) 240px, 328px';
+/* The figure's drawn width, the same beside the steps as under them; change with .modes__figure's max-width and padding. */
+const FIGURE_SIZES = '328px';
 
 type FigureBlock = Extract<GuideBlock, { kind: 'figure' }>;
 
@@ -293,18 +293,18 @@ onMounted(assertModesShape);
   }
 }
 
-/* Wide screens: the figure stands beside the part's other blocks; change with FIGURE_SIZES. */
+/* Wide screens: the figure stands beside the part's other blocks at the same size as under them, so the part grows past the reading width instead of shrinking the diagram. */
 @media (min-width: 85em) {
   .modes__body--figure {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 17rem;
+    grid-template-columns: minmax(0, 1fr) 22.5rem;
     gap: var(--space-8);
     align-items: start;
+    max-width: none;
   }
 
   .modes__body--figure > .modes__figure {
     margin: 0;
-    max-width: none;
   }
 }
 
