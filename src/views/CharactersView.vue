@@ -10,16 +10,21 @@ import FilterBar from '@/components/molecules/FilterBar.vue';
 import ScrollSpyRail from '@/components/molecules/ScrollSpyRail.vue';
 import SectionIndex from '@/components/molecules/SectionIndex.vue';
 import SectionBand from '@/components/molecules/SectionBand.vue';
-import SecondaryHero from '@/components/organisms/SecondaryHero.vue';
+import PageHero from '@/components/organisms/PageHero.vue';
 import { t } from '@/content';
-import { brandsOf, characters, matchesFactionFilter } from '@/data/universe';
+import { brandsOf, characters, matchesFactionFilter, universalHeroArt } from '@/data/universe';
 import { useQueryFilter } from '@/composables/useQueryFilter';
 import { provideSections } from '@/composables/useSections';
 import { matchesQuery, nameHaystack, searchHaystack } from '@/site/cardText';
 import { characterFactionOptions, factionTags } from '@/site/characters';
-import { to } from '@/site/links';
+import { pictureSources, to } from '@/site/links';
 import type { Character } from '@/data/types';
 import type { SectionEntry } from '@/site/sections';
+
+/* Same art and crop as UniversalView's hero. */
+const HERO_MIN_HEIGHT = 'max(min(100svh, 64.3vw), min(72svh, 155vw))';
+const HERO_SIZES = '(orientation: portrait) 241vw, 100vw';
+const heroSources = pictureSources(universalHeroArt.src);
 
 const sections = computed<SectionEntry[]>(() => [
   { id: 'characters', label: t('characters.sections.cast') },
@@ -90,7 +95,14 @@ function clearAll(): void {
 </script>
 
 <template>
-  <SecondaryHero glow="70% 60% at 20% 0%" :note="t('characters.hero.pending')">
+  <PageHero
+    id="characters-hero"
+    :art="universalHeroArt"
+    :sources="heroSources"
+    :sizes="HERO_SIZES"
+    :min-height="HERO_MIN_HEIGHT"
+    tone="bright"
+  >
     <Breadcrumbs
       :crumbs="[
         { label: t('ia.universe.label'), to: to('universe') },
@@ -100,7 +112,7 @@ function clearAll(): void {
     <h1 class="l-page-title">{{ t('characters.hero.title') }}</h1>
     <p class="l-lede cast__lede">{{ t('characters.hero.lede') }}</p>
     <SectionIndex :sections="sections" />
-  </SecondaryHero>
+  </PageHero>
 
   <ScrollSpyRail :sections="sections" />
 
