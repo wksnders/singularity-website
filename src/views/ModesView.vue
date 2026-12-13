@@ -15,7 +15,9 @@ import { pictureSources, to } from '@/site/links';
 import { assertModesShape, modeGuides } from '@/site/modes';
 import type { SectionEntry } from '@/site/sections';
 
-/* Same art and wash as FaqView's hero. */
+/* FaqView's art, shown unwashed; it is 14:9 like LearnView's, so the same crop and drawn width apply. */
+const HERO_MIN_HEIGHT = 'max(min(100svh, 64.3vw), min(72svh, 155vw))';
+const HERO_SIZES = '(orientation: portrait) 241vw, 100vw';
 const heroSources = pictureSources(faqHeroArt.src);
 
 const guides = computed(() => modeGuides());
@@ -32,11 +34,11 @@ onMounted(assertModesShape);
 <template>
   <PageHero
     id="modes-hero"
-    class="modes__hero"
     :art="faqHeroArt"
     :sources="heroSources"
-    min-height="auto"
-    tone="washed"
+    :sizes="HERO_SIZES"
+    :min-height="HERO_MIN_HEIGHT"
+    tone="bright"
   >
     <Breadcrumbs
       :crumbs="[{ label: t('ia.learn.label'), to: to('learn') }, { label: t('modes.hero.crumb') }]"
@@ -103,11 +105,6 @@ onMounted(assertModesShape);
 </template>
 
 <style>
-.modes__hero {
-  --wash-mid: 0.82;
-  --wash-edge: 0.62;
-}
-
 .modes__lede {
   margin-top: var(--space-5);
 }
