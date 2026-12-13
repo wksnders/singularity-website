@@ -7,12 +7,16 @@ import Breadcrumbs from '@/components/molecules/Breadcrumbs.vue';
 import ScrollSpyRail from '@/components/molecules/ScrollSpyRail.vue';
 import SectionBand from '@/components/molecules/SectionBand.vue';
 import SectionIndex from '@/components/molecules/SectionIndex.vue';
-import SecondaryHero from '@/components/organisms/SecondaryHero.vue';
+import PageHero from '@/components/organisms/PageHero.vue';
 import { t } from '@/content';
+import { faqHeroArt } from '@/data/universe';
 import { provideSections } from '@/composables/useSections';
-import { to } from '@/site/links';
+import { pictureSources, to } from '@/site/links';
 import { assertModesShape, modeGuides } from '@/site/modes';
 import type { SectionEntry } from '@/site/sections';
+
+/* Same art and wash as FaqView's hero. */
+const heroSources = pictureSources(faqHeroArt.src);
 
 const guides = computed(() => modeGuides());
 
@@ -26,14 +30,21 @@ onMounted(assertModesShape);
 </script>
 
 <template>
-  <SecondaryHero glow="80% 60% at 30% 0%">
+  <PageHero
+    id="modes-hero"
+    class="modes__hero"
+    :art="faqHeroArt"
+    :sources="heroSources"
+    min-height="auto"
+    tone="washed"
+  >
     <Breadcrumbs
       :crumbs="[{ label: t('ia.learn.label'), to: to('learn') }, { label: t('modes.hero.crumb') }]"
     />
     <h1 class="l-page-title">{{ t('modes.hero.title') }}</h1>
     <p class="l-lede l-lede--wide modes__lede">{{ t('modes.hero.lede') }}</p>
     <SectionIndex :sections="sections" />
-  </SecondaryHero>
+  </PageHero>
 
   <ScrollSpyRail :sections="sections" />
 
@@ -92,6 +103,11 @@ onMounted(assertModesShape);
 </template>
 
 <style>
+.modes__hero {
+  --wash-mid: 0.82;
+  --wash-edge: 0.62;
+}
+
 .modes__lede {
   margin-top: var(--space-5);
 }
