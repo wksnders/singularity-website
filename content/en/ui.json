@@ -1033,6 +1033,8 @@
     "modes": {
       "ffa": {
         "players": "3+ players",
+        "playerCount": "3+",
+        "minutes": "~30",
         "blurb": "Every player for themselves. First to 3 victory points wins."
       },
       "duel": {
@@ -1041,10 +1043,14 @@
       },
       "teams": {
         "players": "4 players",
+        "playerCount": "4",
+        "minutes": "~30",
         "blurb": "Two teams of two, taking their turns together. Six crashes on one side ends it."
       },
       "draft": {
         "players": "2–4 players",
+        "playerCount": "2–4",
+        "minutes": "60–90",
         "blurb": "Build your squad pick by pick from a shared pool, then play it out."
       },
       "incursions": {
@@ -1253,9 +1259,37 @@
   "modes": {
     "hero": {
       "crumb": "Game modes",
-      "title": "Game modes",
-      "lede": "The rules for free-for-all, 2v2 and Draft. Each one builds on the two-player game, so this page covers only what changes."
+      "title": "Game modes"
     },
+    "jump": {
+      "label": "Formats",
+      "incursions": "Incursions",
+      "incursionsDetail": "co-op & solo →"
+    },
+    "walk": {
+      "next": "Next: {name}",
+      "back": "Back to formats"
+    },
+    "compare": {
+      "label": "Compare formats",
+      "baseGame": "The base game",
+      "rowHead": "Rule",
+      "rows": {
+        "players": { "label": "Players", "duel": "2", "ffa": "3 or more", "teams": "4, in two teams" },
+        "first": { "label": "Goes first", "duel": "Lowest health", "ffa": "Lowest health", "teams": "Lowest team total" },
+        "battery": { "label": "Battery token", "duel": "Second player", "ffa": "Everyone", "teams": "Both on the second team" },
+        "turns": { "label": "Turn order", "duel": "Alternate", "ffa": "Clockwise", "teams": "Teammates together" },
+        "win": { "label": "You win by", "duel": "Crashing 3 of theirs", "ffa": "3 victory points", "teams": "Crashing 6 of theirs" }
+      },
+      "note": "Draft changes how you build your squad, not how the game plays: you draft, then play by the rules of the format you chose.",
+      "draftLink": "Draft rules"
+    },
+    "facts": {
+      "players": "Players",
+      "length": "Length",
+      "lengthValue": "{minutes} min per player"
+    },
+    "rules": "{count} rules",
     "note": "Note",
     "strategy": "Strategy",
     "exit": "Look up a term in the rules reference →"

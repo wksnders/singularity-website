@@ -2,7 +2,7 @@
   {
     "id": "ffa",
     "intro": [
-      "Singularity supports free-for-all games for three or more players. This mode works best with three players; with more players, expect longer, more chaotic games. Free-for-All uses the base rules with the following adjustments:"
+      "This mode works best with three players; with more players, expect longer, more chaotic games. Free-for-All uses [the base rules](learnPlay) with the following adjustments:"
     ],
     "parts": [
       {
@@ -73,7 +73,7 @@
   {
     "id": "teams",
     "intro": [
-      "Singularity can be played with four players split into two teams of two. In most respects, this plays the same as a standard two-player match with the following adjustments:"
+      "In most respects, 2v2 plays the same as [a standard two-player match](learnPlay) with the following adjustments:"
     ],
     "parts": [
       {
@@ -135,7 +135,7 @@
   {
     "id": "draft",
     "intro": [
-      "Draft is a competitive mode where players build their squads by selecting cards in turn before play begins. Draft supports 2–4 players and typically takes 60–90 minutes per player, including games."
+      "Draft is a competitive mode where players build their squads by selecting cards in turn before play begins."
     ],
     "parts": [
       {
@@ -225,7 +225,7 @@
         "blocks": [
           {
             "kind": "text",
-            "text": "Each player builds a legal deck using only their drafted cards. Deck construction rules are identical to standard play:"
+            "text": "Each player builds a legal deck using only their drafted cards. Deck construction rules are identical to [standard play](learnPaths):"
           },
           {
             "kind": "points",

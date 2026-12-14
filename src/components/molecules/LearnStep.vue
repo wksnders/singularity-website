@@ -3,6 +3,7 @@
 import { computed } from 'vue';
 import { RouterLink } from 'vue-router';
 import CardGlyph from '@/components/atoms/CardGlyph.vue';
+import ChamferPlate from '@/components/atoms/ChamferPlate.vue';
 import MonoLabel from '@/components/atoms/MonoLabel.vue';
 import LearnRichText from '@/components/molecules/LearnRichText.vue';
 import { t } from '@/content';
@@ -20,10 +21,9 @@ const hash = computed(() => `#${props.step.id}`);
 </script>
 
 <template>
-  <article :id="step.id" class="c-lstep" :class="{ 'is-lit': lit, 'c-lstep--untabbed': !step.chapterIndex }">
-    <span class="c-lstep__texture" aria-hidden="true" />
+  <ChamferPlate :id="step.id" as="article" class="c-lstep" :class="{ 'is-lit': lit }" :tabbed="Boolean(step.chapterIndex)">
     <span class="c-lstep__lit" aria-hidden="true" />
-    <p v-if="step.chapterIndex" class="c-lstep__tab">
+    <p v-if="step.chapterIndex" class="c-plate__tab">
       <MonoLabel as="span" tone="accent" size="xs">{{ t('learnPlay.step') }} {{ pad(step.index) }} / {{ pad(step.count) }}</MonoLabel>
     </p>
     <h3 v-if="!step.hideTitle" class="c-lstep__title">
@@ -56,72 +56,20 @@ const hash = computed(() => `#${props.step.id}`);
         </ul>
       </template>
     </div>
-  </article>
+  </ChamferPlate>
 </template>
 
 <style>
 .c-lstep {
-  --chamfer: 0.875rem;
-  --tab-width: 9.375rem;
-  --tab-depth: 1rem;
-  --tab-left: 1.125rem;
-  --plate: polygon(
-    var(--chamfer) 0,
-    var(--tab-left) 0,
-    calc(var(--tab-left) + var(--tab-depth)) var(--tab-depth),
-    calc(var(--tab-left) + var(--tab-width) - var(--tab-depth)) var(--tab-depth),
-    calc(var(--tab-left) + var(--tab-width)) 0,
-    calc(100% - var(--chamfer)) 0,
-    100% var(--chamfer),
-    100% calc(100% - var(--chamfer)),
-    calc(100% - var(--chamfer)) 100%,
-    var(--chamfer) 100%,
-    0 calc(100% - var(--chamfer)),
-    0 var(--chamfer)
-  );
-
-  position: relative;
-  isolation: isolate;
   padding: var(--space-8) var(--space-5) var(--space-4);
   scroll-margin-top: 30vh;
 }
 
-.c-lstep--untabbed {
-  --tab-depth: 0rem;
-}
-
-.c-lstep::before,
-.c-lstep::after,
-.c-lstep__texture,
 .c-lstep__lit {
-  content: '';
   position: absolute;
   inset: 1px;
   clip-path: var(--plate);
   pointer-events: none;
-}
-
-.c-lstep::before {
-  inset: 0;
-  z-index: -4;
-  background: rgba(var(--rgb-accent-text), 0.38);
-}
-
-.c-lstep::after {
-  z-index: -3;
-  background: var(--color-hardware);
-}
-
-.c-lstep__texture {
-  z-index: -2;
-  background: var(--color-ink);
-  opacity: 0.07;
-  mask-image: var(--learn-common), radial-gradient(closest-side, transparent 40%, #000);
-  mask-size: 13.75rem, 100% 100%;
-  mask-composite: intersect;
-}
-
-.c-lstep__lit {
   z-index: -1;
   opacity: 0;
   background: linear-gradient(to bottom, rgba(var(--rgb-accent-text), 0.12), rgba(var(--rgb-accent-text), 0)) top / 100% 1.875rem no-repeat;
@@ -130,18 +78,6 @@ const hash = computed(() => `#${props.step.id}`);
 
 .c-lstep.is-lit .c-lstep__lit {
   opacity: 1;
-}
-
-.c-lstep__tab {
-  position: absolute;
-  top: -0.6875rem;
-  left: var(--tab-left);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--tab-width);
-  height: 1.375rem;
-  margin: 0;
 }
 
 .c-lstep__title {
