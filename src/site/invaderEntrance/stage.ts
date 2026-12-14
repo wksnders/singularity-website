@@ -142,7 +142,18 @@ function load(src: string): Promise<HTMLImageElement> {
 }
 
 const idle = (fn: () => void) => (typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(fn, { timeout: 1000 }) : window.setTimeout(fn));
-const pause = () => new Promise<void>((done) => idle(done));
+const pausing = new Set<() => void>();
+let hurried = false;
+const pause = () =>
+  hurried
+    ? Promise.resolve()
+    : new Promise<void>((done) => {
+        pausing.add(done);
+        idle(() => {
+          pausing.delete(done);
+          done();
+        });
+      });
 
 /** Kept for the page's life. */
 const prepared: Partial<Record<EntranceKind, { table: PoseTable; sample: ReturnType<typeof prepare> }>> = {};
@@ -280,6 +291,15 @@ function warmFieldWorker(kind: EntranceKind, table: PoseTable) {
   const { cell, vein, total, fill } = THREADS.desktop;
   fieldWorker?.postMessage({ kind, grown: table.threads });
   fieldWorker?.postMessage({ id: -1, kind, args: { w: cell * 16, h: cell * 16, from: [0, 0], cell, scale: 1, vein, total, fill } });
+}
+
+export function hurry(): Promise<void> {
+  hurried = true;
+  pausing.forEach((done) => done());
+  pausing.clear();
+  const promise = warm();
+  void promise.catch(() => undefined).then(() => (hurried = false));
+  return promise;
 }
 
 export const ready = (): boolean => warmed && !running && poses?.kind === entranceKind();
