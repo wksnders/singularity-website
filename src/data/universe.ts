@@ -1386,8 +1386,12 @@ export const rogueAIs: RogueAI[] = [
 ];
 
 /* Painting files drop the printed id's locale suffix, as character art does. */
-export const bossPainting = (printedId: string, width: number) =>
-  `/incursions/${printedId.replace(/-[A-Z]{2}$/, '')}-${width}.webp`;
+export const bossPainting = (printedId: string, width: number, format: 'webp' | 'avif' = 'webp') =>
+  `/incursions/${printedId.replace(/-[A-Z]{2}$/, '')}-${width}.${format}`;
+
+/** The same width ladder as the painting. */
+export const bossFigure = (printedId: string, width: number, format: 'webp' | 'avif' = 'webp', variant?: string) =>
+  `/incursions/figure-${printedId.replace(/-[A-Z]{2}$/, '')}${variant ? `-${variant}` : ''}-${width}.${format}`;
 
 /** Card faces keep the locale suffix, unlike bossPainting. */
 export const bossCardFace = (printedId: string, width: number) => `/incursions/card-${printedId}-${width}.webp`;

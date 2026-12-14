@@ -1,10 +1,11 @@
 <script setup lang="ts">
 /* The parent passes the card's one link through the default slot with class `c-pile__link`, which lays it over the whole pile. */
-import { computed } from 'vue';
+import { computed, ref, type ComponentPublicInstance } from 'vue';
 import BrandMark from '@/components/atoms/BrandMark.vue';
 import { FINE_HOVER, useMediaQuery } from '@/composables/useMediaQuery';
 import { t } from '@/content';
-import { bossPainting, bosses } from '@/data/universe';
+import { bossFigure, bossPainting, bosses } from '@/data/universe';
+import { useInvaderEntrance } from '@/site/invaderEntrance/trigger';
 import { asset, pictureSources } from '@/site/links';
 import { scaledSizes } from '@/site/pageScale';
 
@@ -36,8 +37,7 @@ const cardId = (id: string) => bosses.find((boss) => boss.id === id)?.cardId;
 const invaderId = cardId('invader');
 const deconstructorId = cardId('deconstructor');
 const painting = invaderId ? picture(bossPainting(invaderId, ART_WIDTH)) : null;
-/* The cut-out's key is the painting's with `figure-` in front, so it follows the painting's locale rule. */
-const figure = deconstructorId ? picture(bossPainting(deconstructorId, ART_WIDTH).replace('/incursions/', '/incursions/figure-')) : null;
+const figure = deconstructorId ? picture(bossFigure(deconstructorId, ART_WIDTH)) : null;
 
 /* Single files, not ladders: never pass one to pictureSources. */
 const face = asset('/incursions/invader-monitor-face-272.webp');
@@ -59,6 +59,7 @@ const WATCHERS = ['left', 'foot', 'nook'];
 type Shows = 'words' | 'prompter' | 'painting' | 'face' | 'figure' | 'box';
 
 interface Monitor {
+  /** Written as `data-monitor`: the entrance and its pose tables find a monitor by this id. */
   id: string;
   x: number;
   y: number;
@@ -154,6 +155,14 @@ const monitors = computed(() =>
   }),
 );
 
+const root = ref<HTMLElement | null>(null);
+let paintingEl: HTMLElement | null = null;
+const keepPainting = (el: Element | ComponentPublicInstance | null) => {
+  paintingEl = el as HTMLElement | null;
+};
+
+useInvaderEntrance(root, () => (root.value && paintingEl ? { root: root.value, painting: paintingEl } : null));
+
 /* Each painting screen centres the glow on the pointer in its own box, so the light reads as one across the screens. */
 function followEyes(event: PointerEvent): void {
   if (!fineHover.value) return;
@@ -166,7 +175,7 @@ function followEyes(event: PointerEvent): void {
 </script>
 
 <template>
-  <div class="c-pile" :style="files" @pointermove="followEyes">
+  <div ref="root" class="c-pile" :style="files" @pointermove="followEyes">
     <div class="c-pile__stage">
       <span class="c-pile__mist" aria-hidden="true"></span>
       <img
@@ -186,7 +195,7 @@ function followEyes(event: PointerEvent): void {
         <span class="c-pile__shadow" aria-hidden="true"></span>
 
         <template v-for="m in monitors" :key="m.id">
-          <div class="c-pile__mon" :class="m.classes" :style="m.style" :aria-hidden="m.decorative || undefined">
+          <div class="c-pile__mon" :class="m.classes" :style="m.style" :data-monitor="m.id" :aria-hidden="m.decorative || undefined">
             <i class="c-pile__top"></i>
             <i class="c-pile__side"></i>
 
@@ -219,6 +228,7 @@ function followEyes(event: PointerEvent): void {
               <picture v-if="m.shows === 'painting' && painting">
                 <source v-for="source in painting.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="scaledSizes(SIZES.painting)" />
                 <img
+                  :ref="m.id === 'throne' ? keepPainting : undefined"
                   class="c-pile__pic"
                   :class="{ 'c-pile__pic--bright': m.bright }"
                   :style="m.picStyle"

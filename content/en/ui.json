@@ -724,6 +724,14 @@
     "printings": "Printings"
   },
   "incursion": {
+    "entrance": {
+      "breach": "Breach: confirmed",
+      "containment": "Containment: failed",
+      "infection": "Infection",
+      "here": "Invader is here",
+      "nodes": "Infected nodes: {count}",
+      "invaded": "Invaded: {count}"
+    },
     "paths": {
       "titleFrom": "Paths of",
       "titleKeep": "Terminus",

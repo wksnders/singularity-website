@@ -86,6 +86,16 @@
   --rgb-invader-lamp-glow: 255, 47, 138;
   --color-invader-marker: #ff5aa6;
   --rgb-invader-face-glow: 255, 40, 140;
+  /* Invader's entrance: glass, static, threads, shadow and the tears' code. */
+  --rgb-entrance-glass: 13, 10, 22;
+  --rgb-entrance-violet: 196, 120, 255;
+  --rgb-entrance-pink: 255, 84, 176;
+  --rgb-entrance-spark: 255, 232, 250;
+  --rgb-entrance-thread: 24, 8, 38;
+  --rgb-entrance-thread-glow: 210, 80, 216;
+  --rgb-entrance-thread-tip: 246, 186, 240;
+  --rgb-entrance-shadow: 2, 2, 6;
+  --rgb-entrance-code: 246, 207, 255;
   --rgb-calebrena-glow: 214, 92, 220;
   --rgb-calebrena-rim: 255, 170, 240;
 
@@ -100,7 +110,7 @@
   --font-body: 'Barlow', system-ui, sans-serif;
   /* LABEL_CAPS_ADVANCE (src/site/tokens.ts) is measured from this face: re-derive it if the face changes. */
   --font-label: 'Barlow Semi Condensed', 'Barlow', system-ui, sans-serif;
-  /* Faction names only, at 1.125rem and up. */
+  /* Faction names at 1.125rem and up, and the code in Invader's entrance tears. */
   --font-faction: 'Osaka Singularity', 'Barlow', system-ui, sans-serif;
 
   /* The smallest label: only for a label under a name or on a photo. */
@@ -167,9 +177,10 @@
   /* Every printed card. A frame at this ratio shows `cardArt` and never crops it. */
   --ratio-card: 63 / 88;
 
-  /* Page-level layers, bottom to top, named for the KIND of layer so the next fixed bar takes --z-sticky instead of inventing 45. */
+  /* Page-level layers, bottom to top, named for the KIND of layer so the next fixed bar takes --z-sticky instead of inventing 42. */
   --z-rail: 30;
   --z-sticky: 40;
+  --z-stage: 45;
   --z-nav: 50;
   --z-skip: 60;
   /* Anything on useModal. The skip link sits under it because the page behind a modal is inert. */

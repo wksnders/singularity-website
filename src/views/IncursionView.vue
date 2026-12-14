@@ -12,6 +12,7 @@ import ScrollSpyRail from '@/components/molecules/ScrollSpyRail.vue';
 import SectionIndex from '@/components/molecules/SectionIndex.vue';
 import SectionBand from '@/components/molecules/SectionBand.vue';
 import CalebrenaHero from '@/components/organisms/CalebrenaHero.vue';
+import InvaderHero from '@/components/organisms/InvaderHero.vue';
 import PageHero from '@/components/organisms/PageHero.vue';
 import PathsPage from '@/components/organisms/PathsPage.vue';
 import TerminusHero from '@/components/organisms/TerminusHero.vue';
@@ -35,9 +36,14 @@ const slug = computed(() => `universe/incursions/${props.aiId}`);
 const { has: hasLore, meta } = useEntityDoc(() => slug.value);
 const challenge = computed(() => meta('challenge', t('incursion.challengePlaceholder')));
 
-const OWN_HEROES: Partial<Record<string, 'terminus' | 'calebrena'>> = { 'paths-of-terminus': 'terminus', calebrena: 'calebrena' };
+const OWN_HEROES: Partial<Record<string, 'terminus' | 'calebrena' | 'invader'>> = { 'paths-of-terminus': 'terminus', calebrena: 'calebrena', invader: 'invader' };
 const ownHero = computed(() => OWN_HEROES[props.aiId]);
 const isPaths = computed(() => props.aiId === 'paths-of-terminus');
+
+const heroFacts = computed(() => [
+  `${game.incursionsPlayers} ${t('home.incursions.players')}`,
+  t('incursion.hero.playTime', { minutes: game.minutesPerPlayer }),
+]);
 
 const coming = computed(() => ({
   from: t('incursion.paths.titleFrom'),
@@ -72,6 +78,10 @@ useDocumentTitle(() => ai.value?.name ?? t('incursion.missingTitle'));
     <CalebrenaHero v-else-if="ownHero === 'calebrena'" id="encounter-hero" :title="ai.name">
       <Breadcrumbs :crumbs="heroCrumbs" />
     </CalebrenaHero>
+
+    <InvaderHero v-else-if="ownHero === 'invader'" id="encounter-hero" :title="ai.name" :mark="ai.brand" :lede="challenge" :facts="heroFacts">
+      <Breadcrumbs :crumbs="heroCrumbs" />
+    </InvaderHero>
 
     <PageHero
       v-else
