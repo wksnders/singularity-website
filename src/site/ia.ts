@@ -132,7 +132,7 @@ const learn: IaSection = {
     {
       key: 'learn.also',
       items: [
-        { key: 'learn.modes', to: to('learn', {}, { hash: '#modes' }), note: true },
+        { key: 'learn.modes', to: to('modes'), note: true },
         { key: 'learn.videos', to: to('learn', {}, { hash: '#videos' }), note: true },
         { key: 'learn.printAndPlay', outbound: 'printAndPlay', note: true },
       ],
@@ -223,7 +223,7 @@ const footerAll: IaGroup[] = [
     key: 'footer.learn',
     items: [
       { key: 'learn.paths', to: to('learn', {}, { hash: '#paths' }) },
-      { key: 'learn.modes', to: to('learn', {}, { hash: '#modes' }) },
+      { key: 'learn.modes', to: to('modes') },
       { key: 'learn.videos', to: to('learn', {}, { hash: '#videos' }) },
       { key: 'learn.reference', to: to('rules') },
       { key: 'learn.errata', to: to('soon', {}, { hash: '#errata' }) },
