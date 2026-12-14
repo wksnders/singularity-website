@@ -23,6 +23,6 @@ export function setLocale(value: unknown): void {
 
   /* index.html ships a static <html lang>, so this is the only place the document language is corrected for screen readers (WCAG 3.1.1). */
   if (typeof document !== 'undefined') {
-    document.documentElement.lang = next;
+    if (document.documentElement.lang !== next) document.documentElement.lang = next;
   }
 }

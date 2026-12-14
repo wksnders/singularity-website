@@ -1,0 +1,143 @@
+/* Inert, or letting pointer events through, it would let a click land on the page beneath. */
+.c-entrance {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-stage);
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.c-entrance__canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+.c-entrance--leaving {
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.c-pile--copy,
+.c-pile--copy * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Not a layer of its own, so the entrance can order mist, watchers and monitors together. */
+.c-pile--copy .c-pile__stack {
+  z-index: auto !important;
+  filter: none !important;
+}
+
+.c-entrance__sprite,
+.c-entrance__figure,
+.c-entrance__art,
+.c-entrance__view {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+
+.c-entrance__sprite {
+  overflow: hidden;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
+
+.c-entrance__art {
+  background-size: 100% 100%;
+}
+
+.c-entrance__view {
+  width: 960px;
+  max-width: none;
+  height: auto;
+  opacity: 0;
+}
+
+.c-entrance__dark {
+  position: absolute;
+  inset: 0;
+  background: rgb(var(--rgb-entrance-glass));
+  opacity: 0;
+}
+
+.c-entrance__face {
+  position: absolute;
+  left: 0;
+  top: calc(50% - 3 * var(--u));
+  width: 100%;
+  max-width: none;
+  height: auto;
+  transform: translateY(-50%);
+  opacity: 0;
+}
+
+.c-entrance__trace {
+  opacity: 0;
+  filter: grayscale(1) sepia(1) hue-rotate(220deg) saturate(3) brightness(0.9);
+  -webkit-mask-image: repeating-linear-gradient(#000 0 calc(2 * var(--u)), transparent calc(2 * var(--u)) calc(4 * var(--u)));
+  mask-image: repeating-linear-gradient(#000 0 calc(2 * var(--u)), transparent calc(2 * var(--u)) calc(4 * var(--u)));
+}
+
+.c-entrance__static {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.c-entrance__roll,
+.c-entrance__trace {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+}
+
+.c-pile__glass--program .c-pile__challenge {
+  display: none;
+}
+
+.c-entrance__program {
+  display: flex;
+  flex-direction: column;
+}
+
+.c-entrance__program p {
+  margin: 0;
+  padding-bottom: calc(9 * var(--u));
+  font-family: var(--font-body);
+  font-size: calc(17.5 * var(--u));
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--color-invader-type);
+  text-shadow: 0 0 calc(10 * var(--u)) rgba(var(--rgb-invader-type-glow), 0.6);
+}
+
+.c-entrance__program i {
+  display: inline-block;
+  width: 0.62em;
+  font-style: normal;
+  text-align: center;
+}
+
+.c-entrance__program i.is-off {
+  opacity: 0.4;
+}
+
+.c-entrance__counts {
+  white-space: pre-line;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  max-height: none !important;
+}
+
+@media (min-width: 64em) {
+  .c-entrance__program p {
+    font-size: calc(20 * var(--u));
+  }
+}

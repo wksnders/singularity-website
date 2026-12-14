@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build && node scripts/postbuild.mjs",
     "preview": "vite preview",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "vue-tsc --noEmit",
+    "lint": "eslint src/site/invaderEntrance src/components/organisms/InvaderHero.vue"
   },
   "dependencies": {
     "markdown-it": "^14.1.0",
