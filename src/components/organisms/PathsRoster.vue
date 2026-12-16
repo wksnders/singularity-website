@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import TextLink from '@/components/atoms/TextLink.vue';
+import PlayerCount from '@/components/molecules/PlayerCount.vue';
 import { t } from '@/content';
 import { pathsOfTerminus } from '@/data/universe';
 import { pictureSources } from '@/site/links';
@@ -10,7 +11,6 @@ import { ROMAN, paths, slotted } from '@/site/paths';
 
 defineProps<{ mark: string }>();
 
-const PLAYERS = [1, 2, 3, 4];
 /* The fade-out before the swap: keep equal to --dur-2 on __who and __face. */
 const SWITCH_MS = 200;
 /* A phone's painting box is never wider than this, so even a 3x screen takes the 960 the hero has already loaded. */
@@ -98,18 +98,7 @@ onBeforeUnmount(() => {
           <p class="c-paths-roster__health">
             {{ healthLine[0] }}<b>{{ t('incursion.paths.roster.healthLabel') }}</b>{{ healthLine[1] }}
           </p>
-          <div class="c-paths-roster__players" role="group" :aria-label="t('incursion.paths.roster.players')">
-            <button
-              v-for="n in PLAYERS"
-              :key="n"
-              type="button"
-              class="c-paths-roster__count"
-              :aria-current="players === n ? 'true' : undefined"
-              @click="players = n"
-            >
-              {{ t('incursion.paths.roster.playerCount', { n }) }}
-            </button>
-          </div>
+          <PlayerCount v-model="players" class="c-paths-roster__players" />
         </div>
       </div>
 
@@ -259,44 +248,11 @@ onBeforeUnmount(() => {
 }
 
 .c-paths-roster__players {
-  display: inline-flex;
   margin-top: 0.45rem;
-  padding: var(--space-1);
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  box-shadow: inset 0 0 0 1px var(--color-line);
-}
-
-/* The chips stay slim; their hit area is the 44px floor. */
-.c-paths-roster__count {
-  position: relative;
-  padding: 0.3rem 0.75rem;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: none;
-  font: 600 var(--size-s) var(--font-body);
-  color: var(--color-ink-muted);
-  cursor: pointer;
-  transition:
-    background var(--dur-2),
-    color var(--dur-2);
-}
-
-.c-paths-roster__count::after {
-  content: '';
-  position: absolute;
-  inset: 50% 0 auto;
-  height: 2.75rem;
-  translate: 0 -50%;
 }
 
 .c-paths-roster__quote.is-on {
   visibility: visible;
-}
-
-.c-paths-roster__count[aria-current='true'] {
-  background: var(--color-ink);
-  color: var(--color-bg);
 }
 
 .c-paths-roster__lore {

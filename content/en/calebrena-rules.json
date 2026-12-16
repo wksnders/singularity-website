@@ -1,0 +1,260 @@
+[
+  {
+    "id": "setup-place-calebrena",
+    "kind": "setup",
+    "title": "Set up Calebrena",
+    "body": "World Builder side up in the centre of the table, with 2 bastion tokens on her for each player."
+  },
+  {
+    "id": "setup-shuffle-stacks",
+    "kind": "setup",
+    "title": "Shuffle her four stacks",
+    "body": "Shuffle all Hands and place them in a face-down stack accessible to all players. Do the same for the Disassembly, Evocation, and Cataclysm cards. These respectively become the Hand, Disassembly, Evocation, and Cataclysm stacks."
+  },
+  {
+    "id": "setup-turn-two",
+    "kind": "setup",
+    "title": "Turn two face up",
+    "body": "Turn the Disassembly and Evocation stacks face-up."
+  },
+  {
+    "id": "setup-malfactor-stack",
+    "kind": "setup",
+    "title": "Build the Malfactor stack",
+    "body": "Create a stack with Jab, Trim the Line, and Decode (in that order with Jab on top) and place it near Calebrena. This becomes the Malfactor stack. If the Malfactor stack is ever exchanged with another stack, the stack it was exchanged with becomes the new Malfactor stack."
+  },
+  {
+    "id": "setup-difficulty",
+    "kind": "setup",
+    "title": "Set the difficulty",
+    "body": "Each player may draw up to three Architech Designs to make it easier. Together, add any number of Mutations to make it harder."
+  },
+  {
+    "id": "phase-world-builder-initialize",
+    "kind": "phase",
+    "phase": "world-builder",
+    "title": "Initialize",
+    "body": "Initialize Calebrena, then initialize all Hands assigned to the current player."
+  },
+  {
+    "id": "phase-world-builder-grip",
+    "kind": "phase",
+    "phase": "world-builder",
+    "title": "Grip",
+    "body": "All Hands assigned to the current player attach to their target in the current squad, ignoring gripped characters. Each Hand prints its target; the current player breaks ties."
+  },
+  {
+    "id": "phase-world-builder-disassembly",
+    "kind": "phase",
+    "phase": "world-builder",
+    "title": "Disassembly",
+    "body": "In an order the current player chooses, each of their gripping Hands activates one Disassembly program targeting the character they are gripping."
+  },
+  {
+    "id": "phase-world-builder-assembly",
+    "kind": "phase",
+    "phase": "world-builder",
+    "title": "Assembly",
+    "body": "If the current player would be assigned a third Hand, Calebrena activates an Evocation. Otherwise, draw the top Hand from the Hand stack and assign it to the current player as active."
+  },
+  {
+    "id": "phase-world-builder-update",
+    "kind": "phase",
+    "phase": "world-builder",
+    "title": "Update",
+    "body": "Update and ready Calebrena and all Hands assigned to the current player."
+  },
+  {
+    "id": "phase-world-builder-escalation",
+    "kind": "phase",
+    "phase": "world-builder",
+    "title": "Escalation",
+    "body": "If Calebrena has no bastion tokens, perform the Transformation phase."
+  },
+  {
+    "id": "phase-transformation-breaker",
+    "kind": "phase",
+    "phase": "transformation",
+    "title": "Breaker",
+    "body": "Flip Calebrena over to her World Breaker side. Turn the Cataclysm stack face up."
+  },
+  {
+    "id": "phase-transformation-assignment",
+    "kind": "phase",
+    "phase": "transformation",
+    "title": "Assignment",
+    "body": "Each player who has no Hands assigned to them draws one Hand from the top of the Hand stack and assigns it to themselves as active."
+  },
+  {
+    "id": "phase-transformation-grip",
+    "kind": "phase",
+    "phase": "transformation",
+    "title": "Grip",
+    "body": "All assigned Hands attach to their target in their assigned squad, ignoring gripped characters."
+  },
+  {
+    "id": "phase-transformation-design",
+    "kind": "phase",
+    "phase": "transformation",
+    "title": "Design",
+    "body": "One at a time in turn order, each player draws three Architech Designs, attaches one to an active character in their squad, and returns the other two to the bottom of the deck."
+  },
+  {
+    "id": "phase-world-breaker-initialize",
+    "kind": "phase",
+    "phase": "world-breaker",
+    "title": "Initialize",
+    "body": "Initialize Calebrena, then initialize all Hands assigned to the current player."
+  },
+  {
+    "id": "phase-world-breaker-cataclysm",
+    "kind": "phase",
+    "phase": "world-breaker",
+    "title": "Cataclysm",
+    "body": "Calebrena activates a Cataclysm against the current squad."
+  },
+  {
+    "id": "phase-world-breaker-grip",
+    "kind": "phase",
+    "phase": "world-breaker",
+    "title": "Grip",
+    "body": "All Hands assigned to the current player attach to their target in the current squad, ignoring gripped characters."
+  },
+  {
+    "id": "phase-world-breaker-disassembly",
+    "kind": "phase",
+    "phase": "world-breaker",
+    "title": "Disassembly",
+    "body": "In an order the current player chooses, each of their gripping Hands activates one Disassembly program targeting the character they are gripping."
+  },
+  {
+    "id": "phase-world-breaker-update",
+    "kind": "phase",
+    "phase": "world-breaker",
+    "title": "Update",
+    "body": "Update and ready Calebrena and all Hands assigned to the current player."
+  },
+  {
+    "id": "note-world-builder",
+    "kind": "note",
+    "phase": "world-builder",
+    "title": "",
+    "body": "Her phase while she is on her World Builder side."
+  },
+  {
+    "id": "note-transformation",
+    "kind": "note",
+    "phase": "transformation",
+    "title": "",
+    "body": "If Calebrena has no bastion tokens, perform the Transformation Incursion phase."
+  },
+  {
+    "id": "note-world-breaker",
+    "kind": "note",
+    "phase": "world-breaker",
+    "title": "",
+    "body": "If Calebrena is on her World Breaker side, perform the World Breaker phase instead."
+  },
+  {
+    "id": "term-assigned",
+    "kind": "term",
+    "title": "Assigned",
+    "body": "Hands are assigned to specific players. Hands that are assigned to the same player are in a squad together. They count as assigned to a squad regardless of if they are attached to a character or not."
+  },
+  {
+    "id": "term-bastion-tokens",
+    "kind": "term",
+    "title": "Bastion tokens",
+    "body": "Calebrena and the squad she is in cannot be targeted while she has bastion tokens. When a Hand crashes, remove a bastion token from Calebrena."
+  },
+  {
+    "id": "term-gripping",
+    "kind": "term",
+    "title": "Gripping",
+    "body": "A character with an attached Hand is gripped. A Hand’s gripping effect is only active when a Hand is attached to another character. While gripping, a Hand is also a patch and may only be targeted as a patch. When a character with an attached hand deactivates, activate a Disassembly targeting that character before deactivation, then unattach the attached Hand."
+  },
+  {
+    "id": "term-malfactor-x",
+    "kind": "term",
+    "title": "Malfactor X",
+    "body": "The target character must exchange their stack with the Malfactor stack unless they spend X [H]."
+  },
+  {
+    "id": "term-malfactor-stack",
+    "kind": "term",
+    "title": "Malfactor stack",
+    "body": "When a character exchanges their stack with the Malfactor stack, the stack they exchanged becomes the new Malfactor Stack, and the previous Malfactor Stack then becomes that character’s stack."
+  },
+  {
+    "id": "hand-targeting",
+    "kind": "hand",
+    "title": "Targeting",
+    "body": "Hands always target the character they are attached to when activating a Disassembly. Hands with “Target: Highest [H]” always attach to the character in the current squad with the highest [H], and Hands with “Target: Lowest [H]” always attach to the character in the current squad with the lowest [H]."
+  },
+  {
+    "id": "hand-targeting-a-hand",
+    "kind": "hand",
+    "title": "Targeting a Hand",
+    "body": "Hands are targetable as characters only while not attached to another character. Hands are targetable as patches only while gripping. Programs that target a Hand’s squad affect both attached and unattached Hands. Players may target Hands in any squad."
+  },
+  {
+    "id": "hand-patches",
+    "kind": "hand",
+    "title": "Patches on a Hand",
+    "body": "Whenever a Hand becomes a patch attached to a character, unattach all patches that were attached to that Hand."
+  },
+  {
+    "id": "hand-crashing",
+    "kind": "hand",
+    "title": "Crashing a Hand",
+    "body": "If a Hand ever has damage tokens equal to its [H], it crashes regardless of whether it is a patch or a character. Crashed Hands return to the bottom of the Hand stack."
+  },
+  {
+    "id": "case-squad-and-stacks",
+    "kind": "case",
+    "title": "Her squad and her stacks",
+    "body": "Hands that are assigned to the same player are in a squad together. Calebrena is the only member of her squad. The Evocation and Cataclysm stacks belong to Calebrena. The Disassembly stack belongs to all active Hands. The Hand and Malfactor stacks have no owner."
+  },
+  {
+    "id": "case-choosing-targets",
+    "kind": "case",
+    "title": "Choosing her targets",
+    "body": "If a program or effect activated by Calebrena or a Hand ever allows for a choice of targets, the current player may choose any valid target."
+  },
+  {
+    "id": "case-cycling",
+    "kind": "case",
+    "title": "Cycling",
+    "body": "If a Hand is cycled, cycle the top card of the Disassembly Stack. If Calebrena is cycled, cycle the top program of the Evocation or Cataclysm Stack. Calebrena and her hands cannot be cycled while they have armor."
+  },
+  {
+    "id": "case-suspend",
+    "kind": "case",
+    "title": "Suspend",
+    "body": "Calebrena and her Hands may not activate programs while suspended. Whenever Calebrena is suspended, place four armor on her. Whenever a Hand is suspended, place two armor on it. Calebrena and Hands cannot be suspended while they have armor."
+  },
+  {
+    "id": "case-her-stack",
+    "kind": "case",
+    "title": "Targeting her stack",
+    "body": "Whenever an effect references Calebrena’s stack, the current player chooses either the Evocation or Cataclysm Stack."
+  },
+  {
+    "id": "case-her-programs",
+    "kind": "case",
+    "title": "Activating or copying her programs",
+    "body": "If a character other than Calebrena or a Hand would activate or copy a program from the Disassembly, Evocation or Cataclysm stack, they activate or copy a program in the Malfactor stack instead."
+  },
+  {
+    "id": "case-players-attaching",
+    "kind": "case",
+    "title": "Players attaching Hands",
+    "body": "Player controlled effects that would attach a hand instead have no effect or may unattach the hand instead."
+  },
+  {
+    "id": "case-undead",
+    "kind": "case",
+    "title": "Undead",
+    "body": "Any Hands attached to Undead characters unattach when those Hands initialize."
+  }
+]

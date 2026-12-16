@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, toRef } from 'vue';
+import IncursionHead from '@/components/molecules/IncursionHead.vue';
 import PathsArena from '@/components/molecules/PathsArena.vue';
-import PathsHead from '@/components/molecules/PathsHead.vue';
 import PathsPlaque from '@/components/molecules/PathsPlaque.vue';
 import PathsRite from '@/components/molecules/PathsRite.vue';
 import PathsRoad from '@/components/molecules/PathsRoad.vue';
@@ -41,7 +41,7 @@ const { step, drawn, priority, order, live, playing, opened, fading, readout, ca
     <PathsRoad ref="road" />
     <PathsRite :mark="mark" :left="0.7" />
     <div class="l-wrap">
-      <PathsHead heading-id="fight-title">
+      <IncursionHead heading-id="fight-title">
         <template #heading>
           <span ref="headingEl" class="c-paths-phase__heading">
             <span>{{ t('incursion.paths.fight.headingA') }}</span>
@@ -51,10 +51,10 @@ const { step, drawn, priority, order, live, playing, opened, fading, readout, ca
         </template>
         <template #line>
           <div ref="lineEl" class="c-paths-phase__line">
-            <RollLine class="c-paths-head__line" :from="t('incursion.paths.fight.lineStory')" :to="t('incursion.paths.fight.linePhase')" :on="arrived && rollReady" :still="still" />
+            <RollLine class="c-inc-head__line" :from="t('incursion.paths.fight.lineStory')" :to="t('incursion.paths.fight.linePhase')" :on="arrived && rollReady" :still="still" />
           </div>
         </template>
-      </PathsHead>
+      </IncursionHead>
 
       <div ref="stageEl" class="c-paths-phase__stage">
         <PathsArena :deal="deal" :step="step" :drawn="drawn" :priority="priority" :order="order" :live="live" />

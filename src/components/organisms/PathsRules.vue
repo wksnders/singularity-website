@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue';
+import { computed } from 'vue';
 import UiButton from '@/components/atoms/UiButton.vue';
-import PathsHead from '@/components/molecules/PathsHead.vue';
+import IncursionHead from '@/components/molecules/IncursionHead.vue';
 import PathsRite from '@/components/molecules/PathsRite.vue';
+import { useAllOpen } from '@/composables/useAllOpen';
+import { useTabs } from '@/composables/useTabs';
 import { t } from '@/content';
 import { ROMAN, pathsRules } from '@/site/paths';
 import type { PathsRule } from '@/site/paths';
@@ -12,44 +14,18 @@ defineProps<{ mark: string }>();
 const TABS = ['phase', 'term', 'case'] as const;
 type Tab = (typeof TABS)[number];
 
-const open = ref<Tab>('phase');
+const { open, tabRef, onKey } = useTabs(TABS, 'phase');
 const rows = computed(() => Object.fromEntries(TABS.map((tab) => [tab, pathsRules(tab)])) as Record<Tab, PathsRule[]>);
-
-const tabEls: HTMLButtonElement[] = [];
-
-/* Which special cases are open, kept in step with each <details> so one control can open or close them all. */
-const openCases = ref(new Set<string>());
-const allOpen = computed(() => rows.value.case.every((row) => openCases.value.has(row.id)));
-
-function onCase(id: string, event: Event) {
-  const next = new Set(openCases.value);
-  if ((event.target as HTMLDetailsElement).open) next.add(id);
-  else next.delete(id);
-  openCases.value = next;
-}
-
-function toggleCases() {
-  openCases.value = allOpen.value ? new Set() : new Set(rows.value.case.map((row) => row.id));
-}
-
-async function onKey(event: KeyboardEvent, i: number) {
-  const moves: Record<string, number> = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 };
-  if (!(event.key in moves)) return;
-  event.preventDefault();
-  const next = (moves[event.key] + TABS.length) % TABS.length;
-  open.value = TABS[next];
-  await nextTick();
-  tabEls[next]?.focus();
-}
+const { openIds: openCases, allOpen, onToggle: onCase, toggleAll: toggleCases } = useAllOpen(() => rows.value.case.map((row) => row.id));
 </script>
 
 <template>
   <section id="rules" class="l-band--alt c-paths-rules" tabindex="-1" aria-labelledby="rules-title">
     <PathsRite :mark="mark" :left="0.55" />
     <div class="l-wrap">
-      <PathsHead heading-id="rules-title" :heading="t('incursion.paths.rules.heading')">
-        <p class="c-paths-rules__placeholder">{{ t('incursion.paths.rules.placeholder') }}</p>
-      </PathsHead>
+      <IncursionHead heading-id="rules-title" :heading="t('incursion.paths.rules.heading')">
+        <p class="c-paths-rules__placeholder">{{ t('incursion.common.sharedRules') }}</p>
+      </IncursionHead>
 
       <div class="c-paths-rules__body">
         <div class="c-paths-rules__tabs" role="tablist" :aria-label="t('incursion.paths.rules.tabsLabel')">
@@ -57,7 +33,7 @@ async function onKey(event: KeyboardEvent, i: number) {
             v-for="(tab, i) in TABS"
             :id="`paths-rules-tab-${tab}`"
             :key="tab"
-            :ref="(el) => (tabEls[i] = el as HTMLButtonElement)"
+            :ref="tabRef(i)"
             type="button"
             role="tab"
             class="c-paths-rules__tab"
@@ -83,7 +59,7 @@ async function onKey(event: KeyboardEvent, i: number) {
         >
           <div v-if="tab === 'case'" class="c-paths-rules__cases">
             <UiButton variant="text" class="c-paths-rules__expand" aria-controls="paths-rules-case" @click="toggleCases">
-              {{ t(allOpen ? 'incursion.paths.rules.collapseAll' : 'incursion.paths.rules.expandAll') }}
+              {{ t(allOpen ? 'incursion.common.collapseAll' : 'incursion.common.expandAll') }}
             </UiButton>
             <details v-for="row in rows[tab]" :key="row.id" class="c-paths-rules__case" :open="openCases.has(row.id)" @toggle="onCase(row.id, $event)">
               <summary>{{ row.title }}</summary>
@@ -330,6 +306,14 @@ async function onKey(event: KeyboardEvent, i: number) {
 
   .c-paths-rules__tab {
     font-size: var(--size-body-s);
+  }
+}
+
+/* Forced colours flatten the open tab's bar into the page, so it takes the system highlight. */
+@media (forced-colors: active) {
+  .c-paths-rules__tab[aria-selected='true']::after {
+    forced-color-adjust: none;
+    background: Highlight;
   }
 }
 </style>

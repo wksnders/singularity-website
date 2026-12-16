@@ -3,17 +3,17 @@ defineProps<{ heading?: string; line?: string; headingId?: string }>();
 </script>
 
 <template>
-  <div class="c-paths-head">
-    <h2 :id="headingId" class="c-paths-head__title"><slot name="heading">{{ heading }}</slot></h2>
+  <div class="c-inc-head">
+    <h2 :id="headingId" class="c-inc-head__title"><slot name="heading">{{ heading }}</slot></h2>
     <slot name="line">
-      <p v-if="line" class="c-paths-head__line">{{ line }}</p>
+      <p v-if="line" class="c-inc-head__line">{{ line }}</p>
     </slot>
     <slot />
   </div>
 </template>
 
 <style>
-.c-paths-head {
+.c-inc-head {
   display: grid;
   justify-items: center;
   gap: var(--space-4);
@@ -22,13 +22,13 @@ defineProps<{ heading?: string; line?: string; headingId?: string }>();
   text-align: center;
 }
 
-.c-paths-head__title {
+.c-inc-head__title {
   font-size: clamp(2.5rem, 6vw, 4.25rem);
   line-height: 1;
   letter-spacing: -0.01em;
 }
 
-.c-paths-head__line {
+.c-inc-head__line {
   max-width: 38rem;
   font-size: 1.3125rem;
   line-height: 1.45;

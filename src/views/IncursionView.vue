@@ -12,10 +12,12 @@ import ScrollSpyRail from '@/components/molecules/ScrollSpyRail.vue';
 import SectionIndex from '@/components/molecules/SectionIndex.vue';
 import SectionBand from '@/components/molecules/SectionBand.vue';
 import CalebrenaHero from '@/components/organisms/CalebrenaHero.vue';
+import CalebrenaPage from '@/components/organisms/CalebrenaPage.vue';
 import InvaderHero from '@/components/organisms/InvaderHero.vue';
 import PageHero from '@/components/organisms/PageHero.vue';
 import PathsPage from '@/components/organisms/PathsPage.vue';
 import TerminusHero from '@/components/organisms/TerminusHero.vue';
+import { provideCalebrenaRow } from '@/composables/useCalebrenaRow';
 import { useDocumentTitle } from '@/composables/useDocumentTitle';
 import { useEntityDoc } from '@/composables/useEntityDoc';
 import { provideSections } from '@/composables/useSections';
@@ -39,6 +41,7 @@ const challenge = computed(() => meta('challenge', t('incursion.challengePlaceho
 const OWN_HEROES: Partial<Record<string, 'terminus' | 'calebrena' | 'invader'>> = { 'paths-of-terminus': 'terminus', calebrena: 'calebrena', invader: 'invader' };
 const ownHero = computed(() => OWN_HEROES[props.aiId]);
 const isPaths = computed(() => props.aiId === 'paths-of-terminus');
+const isCalebrena = computed(() => props.aiId === 'calebrena');
 
 const heroFacts = computed(() => [
   `${game.incursionsPlayers} ${t('home.incursions.players')}`,
@@ -65,6 +68,7 @@ const sections = computed<SectionEntry[]>(() => [
 ]);
 
 provideSections(sections);
+provideCalebrenaRow();
 
 useDocumentTitle(() => ai.value?.name ?? t('incursion.missingTitle'));
 </script>
@@ -120,6 +124,9 @@ useDocumentTitle(() => ai.value?.name ?? t('incursion.missingTitle'));
 
     <!-- The Paths page has its own sections (#paths, #setup, #fight, #rules, #story) in place of the four below; those ids are its public anchors. -->
     <PathsPage v-if="isPaths" :ai-id="aiId" :mark="ai.brand" />
+
+    <!-- Calebrena's own sections (#bastion, #setup, #read-a-hand, #phase, #rules, #story, #sendoff) replace the four below, and those ids are her page's public anchors. -->
+    <CalebrenaPage v-else-if="isCalebrena" :ai-id="aiId" :mark="ai.brand" />
 
     <template v-else>
       <ScrollSpyRail :key="aiId" :sections="sections" :hide-over-ids="ownHero ? ['encounter-hero'] : undefined" />

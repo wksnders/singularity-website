@@ -98,6 +98,31 @@
   --rgb-entrance-code: 246, 207, 255;
   --rgb-calebrena-glow: 214, 92, 220;
   --rgb-calebrena-rim: 255, 170, 240;
+  /* Calebrena's page: the isometric lattice she builds with, drawn finished and still as wire. */
+  --pattern-lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='69.28' height='120' viewBox='0 0 69.28 120'%3E%3Cg fill='none' stroke='%23f2f1fa' stroke-opacity='.07' stroke-width='1'%3E%3Cpath d='M0 20 34.64 0 69.28 20M0 20v40l34.64 20 34.64-20V20M34.64 40v40M0 20l34.64 20 34.64-20M0 60v40l34.64 20 34.64-20V60'/%3E%3C/g%3E%3C/svg%3E");
+  --pattern-lattice-wire: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='69.28' height='120' viewBox='0 0 69.28 120'%3E%3Cg fill='none' stroke='%23f2f1fa' stroke-opacity='.2' stroke-width='1' stroke-dasharray='3 2'%3E%3Cpath d='M0 20 34.64 0 69.28 20M0 20v40l34.64 20 34.64-20V20M34.64 40v40M0 20l34.64 20 34.64-20M0 60v40l34.64 20 34.64-20V60'/%3E%3C/g%3E%3C/svg%3E");
+  /* Her blocks' three faces, lit from above. */
+  --color-block-top: #2a1a29;
+  --color-block-left: #160c16;
+  --color-block-right: #1f111e;
+  /* The light in her god rays: a pale pink, with the threat text colour as its second band. */
+  --rgb-ray: 255, 226, 240;
+  /* Her counting hands: the pale plating, its outline and creases, and the gold cuff. */
+  --color-plating: #ece4f2;
+  --color-plating-shade: #e2d8ea;
+  --color-plating-line: #3a2338;
+  --color-plating-crease: #b9a7c4;
+  --color-plating-nail: #f7d6e4;
+  --color-cuff: #c9a45c;
+  --color-cuff-line: #5a4320;
+  --color-cuff-shine: #f1d899;
+  /* Her letter block, in its own drawing's units, shared by the hero's seats and HandSeat. */
+  --cal-block-width: 112;
+  --cal-block-height: 124;
+  /* A crashed Hand: darkened, and slumped off its block. */
+  --cal-crashed-filter: grayscale(1) brightness(0.3);
+  --cal-crashed-fall: translateY(12%) rotate(8deg) scale(0.9);
+  --color-palm-core: #ffd6e4;
 
   --color-line: rgba(242, 241, 250, 0.1);
   --color-line-strong: rgba(242, 241, 250, 0.18);
@@ -205,6 +230,18 @@
   --dur-2: 200ms;
   --dur-3: 320ms;
   --dur-4: 480ms;
+  /* Calebrena's page durations, read by script from the page so each keeps one source. */
+  --dur-cal-settle: 450ms;
+  --dur-cal-hit: 650ms;
+  --dur-cal-slow: 900ms;
+  --dur-cal-reveal: 1200ms;
+  --dur-cal-sway: 16s;
+  --dur-cal-wire-settle: 250ms;
+  /* A wire edge's filling cubes: the first one's wait, then one step per place in its scattered order. */
+  --dur-cal-fill-first: 80ms;
+  --dur-cal-fill-step: 18ms;
+  /* The setup table's bastion tokens: each one's wait after the one before. */
+  --dur-cal-token-step: 70ms;
   --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-linear: linear;

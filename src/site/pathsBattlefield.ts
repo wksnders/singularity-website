@@ -45,7 +45,7 @@ export const ETCH_X = 63.4;
 /** The reshuffle pill: x is the midpoint of the two squad areas, y their top edge (the CSS lifts it above their labels). */
 export const SHUFFLE_AT = { x: (AREAS.squadOmega[0] + AREAS.squadTheta[2]) / 2, y: AREAS.squadOmega[1] };
 
-/** Step VII's first-game advice, each beside the deck it is about: x just right of the deck, y its middle. Keys name strings in `incursion.paths.setup`. */
+/** Step VII's first-game advice, each beside the deck it is about: x just right of the deck, y its middle. Keys name strings in `incursion.common.difficulty`. */
 export const DIFFICULTY_CALLOUTS = [
   { area: 'mutations', effect: 'harder', advice: 'leaveOut' },
   { area: 'architech', effect: 'easier', advice: 'drawOne' },

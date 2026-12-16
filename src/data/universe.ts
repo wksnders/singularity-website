@@ -1590,6 +1590,37 @@ export const pathsProgram = (cardId: string, width: number) => `/incursions/path
 /** Layers of the Paths setup diagram, cut to BASE_WIDTH and LAYER_WIDTH in `site/pathsBattlefield.ts`: recut both together. `layer` is 'base' or a Path's printed card ID. */
 export const pathsBoard = (layer: string, width: number) => `/incursions/paths-board/${layer === 'base' ? layer : unlocalised(layer)}-${width}.webp`;
 
+/** Calebrena page facts, with `hands` in the hero's seat order (`calebrenaHeroArt.hands`), each with its printed name and health. */
+export const calebrena = {
+  hands: [
+    { key: 'TI-077X', name: 'The Claw', health: 6 },
+    { key: 'TI-075X', name: 'Hand of Vortices', health: 6 },
+    { key: 'TI-070X', name: 'Hand of Commandments', health: 6 },
+    { key: 'TI-076X', name: 'Hand of Misdirection', health: 6 },
+    { key: 'TI-069X', name: 'Hand of Infernus', health: 6 },
+    { key: 'TI-074X', name: 'Hand of Absolution', health: 6 },
+    { key: 'TI-073X', name: 'Hand of Revelation', health: 6 },
+    { key: 'TI-072X', name: 'Hand of Stasis', health: 6 },
+    { key: 'TI-071X', name: 'Hand of Execution', health: 6 },
+  ] as { key: HandKey; name: string; health: number }[],
+  /** The printed "12 [x] [#P]". */
+  healthPerPlayer: 12,
+  bastionPerPlayer: 2,
+  /** This Incursion's own playing time, as `pathsOfTerminus.minutesPerPlayer`. */
+  minutesPerPlayer: '30\u201345',
+};
+
+/** The setup table's art: the `calebrena-table/` files are crops of her printed setup diagram, and a clean file uploaded under its canonical name replaces one line here. */
+export const calebrenaTableArt = {
+  bastionToken: '/incursions/calebrena-table/token-bastion-480.webp',
+  evocationTop: '/incursions/calebrena-table/card-TI-062X-EN-480.webp',
+  disassemblyTop: '/incursions/calebrena-table/card-TI-055X-EN-480.webp',
+  handBack: '/incursions/calebrena-table/back-calebrena-hand-EN-480.webp',
+  cataclysmBack: '/incursions/calebrena-table/back-calebrena-cataclysm-EN-480.webp',
+  architechBack: '/incursions/calebrena-table/back-architech-design-EN-480.webp',
+  mutationBack: '/incursions/back-calebrena-mutation-EN-480.webp',
+};
+
 /** Display order; the first boss is shown on load. */
 export const bossGroups: BossGroup[] = [
   { encounterId: 'paths-of-terminus', bossIds: ['xr-81', 'ender-blossom', 'devolver', 'moo-mua'] },

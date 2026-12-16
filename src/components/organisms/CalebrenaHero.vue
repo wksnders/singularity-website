@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { calebrenaHeroArt, type HandKey } from '@/data/universe';
+import { useCalebrenaRow } from '@/composables/useCalebrenaRow';
+import { HAND_PLACEMENT } from '@/site/calebrenaRow';
 import { asset, pictureSources } from '@/site/links';
 
 const props = defineProps<{ title: string }>();
@@ -16,16 +18,16 @@ const ART_WIDTH = 960;
 const FIRST_ROW_SEATS = 4;
 const START_WITHOUT_ART_MS = 1500;
 
-const HANDS: Record<HandKey, { move: string; width: number; rightOfCentre: number; belowBox: number; aboveLetters?: true; echo?: true; gagLetter?: string }> = {
-  'TI-077X': { move: 'claw', width: 114.5, rightOfCentre: 8, belowBox: 0 },
-  'TI-075X': { move: 'vortices', width: 112.8, rightOfCentre: 2, belowBox: 13.9, aboveLetters: true },
-  'TI-070X': { move: 'commandments', width: 92, rightOfCentre: -7, belowBox: 20 },
-  'TI-076X': { move: 'misdirection', width: 115.1, rightOfCentre: 1.9, belowBox: 5.7, gagLetter: 'W' },
-  'TI-069X': { move: 'infernus', width: 110.5, rightOfCentre: 1.2, belowBox: 1.2 },
-  'TI-074X': { move: 'absolution', width: 116.3, rightOfCentre: 4, belowBox: 4.8 },
-  'TI-073X': { move: 'revelation', width: 105.6, rightOfCentre: -1.6, belowBox: 0.1, echo: true },
-  'TI-072X': { move: 'stasis', width: 92.4, rightOfCentre: -0.2, belowBox: 0.4 },
-  'TI-071X': { move: 'execution', width: 107.6, rightOfCentre: 0.1, belowBox: -1.3 },
+const HANDS: Record<HandKey, { move: string; aboveLetters?: true; echo?: true; gagLetter?: string }> = {
+  'TI-077X': { move: 'claw' },
+  'TI-075X': { move: 'vortices', aboveLetters: true },
+  'TI-070X': { move: 'commandments' },
+  'TI-076X': { move: 'misdirection', gagLetter: 'W' },
+  'TI-069X': { move: 'infernus' },
+  'TI-074X': { move: 'absolution' },
+  'TI-073X': { move: 'revelation', echo: true },
+  'TI-072X': { move: 'stasis' },
+  'TI-071X': { move: 'execution' },
 };
 
 const picture = (path: string) => ({ src: asset(path), sources: pictureSources(path) });
@@ -40,12 +42,14 @@ const seats = computed(() => {
   const letters = [...props.title];
   return calebrenaHeroArt.hands.flatMap(({ painting: key, src, height }, i) => {
     const hand = HANDS[key];
+    const place = HAND_PLACEMENT[key];
     const letter = letters[i];
     if (!letter) return [];
     const row = i < FIRST_ROW_SEATS ? 'first' : 'second';
     const copies = hand.echo ? ['', 'echo'] : [''];
     return [{
       key,
+      index: i,
       row,
       move: hand.move,
       aboveLetters: Boolean(hand.aboveLetters),
@@ -54,9 +58,9 @@ const seats = computed(() => {
       faces: hand.gagLetter ? [{ letter: hand.gagLetter, kind: 'gag' }, { letter, kind: 'fix' }] : copies.map((kind) => ({ letter, kind })),
       style: {
         '--col': row === 'first' ? i : i - FIRST_ROW_SEATS,
-        '--art-width': hand.width,
-        '--art-right': hand.rightOfCentre,
-        '--art-below': hand.belowBox,
+        '--art-width': place.width,
+        '--art-right': place.rightOfCentre,
+        '--art-below': place.belowBox,
       },
     }];
   });
@@ -74,6 +78,9 @@ const rows = computed(() => [
 
 const root = ref<HTMLElement | null>(null);
 const ready = ref(false);
+const anchors: HTMLElement[] = [];
+const { crashed, hero } = useCalebrenaRow();
+const away = ref(false);
 let fallback: ReturnType<typeof setTimeout> | undefined;
 
 function start() {
@@ -82,16 +89,20 @@ function start() {
 }
 
 onMounted(() => {
+  if (root.value) hero.value = { root: root.value, seats: anchors, setAway: (on) => (away.value = on) };
   fallback = setTimeout(start, START_WITHOUT_ART_MS);
   const images = [...(root.value?.querySelectorAll('img') ?? [])];
   void Promise.all(images.map((img) => img.decode().catch(() => undefined))).then(start);
 });
 
-onBeforeUnmount(() => clearTimeout(fallback));
+onBeforeUnmount(() => {
+  clearTimeout(fallback);
+  if (hero.value?.root === root.value) hero.value = null;
+});
 </script>
 
 <template>
-  <section ref="root" class="c-cal-hero" :class="{ 'is-ready': ready }" :style="heroStyle">
+  <section ref="root" class="c-cal-hero" :class="{ 'is-ready': ready }" :style="heroStyle" :data-away="away || undefined">
     <div class="c-cal-hero__frame">
       <picture v-if="painting" class="c-cal-hero__painting">
         <source v-for="source in painting.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="SIZES.painting" />
@@ -105,7 +116,7 @@ onBeforeUnmount(() => clearTimeout(fallback));
           v-for="seat in layer.seats"
           :key="seat.key"
           class="c-cal-hero__hand"
-          :class="[`c-cal-hero__hand--${seat.move}`, `c-cal-hero__hand--${seat.row}-row`]"
+          :class="[`c-cal-hero__hand--${seat.move}`, `c-cal-hero__hand--${seat.row}-row`, { 'is-crashed': crashed.has(seat.key) }]"
           :style="seat.style"
         >
           <picture v-for="copy in seat.copies" :key="copy" class="c-cal-hero__art" :class="copy && `c-cal-hero__art--${copy}`">
@@ -120,6 +131,13 @@ onBeforeUnmount(() => clearTimeout(fallback));
           <span v-for="seat in row.seats" :key="seat.key" class="c-cal-hero__seat" :class="`c-cal-hero__seat--${seat.move}`">
             <span v-for="face in seat.faces" :key="face.kind" class="c-cal-hero__block" :class="face.kind && `c-cal-hero__block--${face.kind}`">{{ face.letter }}</span>
           </span>
+        </div>
+      </div>
+
+      <!-- Still, hidden copies of the letter rows: the flight starts from these seats, so the visible letters' build and gags do not move its start. -->
+      <div v-for="row in rows" :key="`${row.name}-anchor`" class="c-cal-hero__row c-cal-hero__row--anchor" :class="`c-cal-hero__row--${row.name}`" aria-hidden="true">
+        <div class="c-cal-hero__letters">
+          <span v-for="seat in row.seats" :key="seat.key" :ref="(el) => (anchors[seat.index] = el as HTMLElement)" class="c-cal-hero__seat"></span>
         </div>
       </div>
     </div>
@@ -147,8 +165,8 @@ onBeforeUnmount(() => clearTimeout(fallback));
   --second-row-left: calc(var(--first-row-left) + var(--first-row-seats) * var(--seat-pitch));
   --second-row-top: var(--first-row-top);
   --seat-pitch: 124;
-  --block-width: 112;
-  --block-height: 124;
+  --block-width: var(--cal-block-width);
+  --block-height: var(--cal-block-height);
   --block-radius: 8;
   --letter-size: 88;
   --hand-box-height: 120;
@@ -1322,6 +1340,33 @@ onBeforeUnmount(() => clearTimeout(fallback));
 
   98.36% {
     opacity: 0;
+  }
+}
+
+.c-cal-hero__row.c-cal-hero__row--anchor,
+.c-cal-hero__row--anchor .c-cal-hero__letters {
+  visibility: hidden;
+  animation: none;
+}
+
+.c-cal-hero[data-away] .c-cal-hero__hands,
+.c-cal-hero[data-away] .c-cal-hero__row {
+  visibility: hidden;
+}
+
+.c-cal-hero__hand.is-crashed {
+  filter: var(--cal-crashed-filter);
+  transform: var(--cal-crashed-fall);
+  transition:
+    filter var(--dur-4),
+    transform var(--dur-4) var(--ease-out);
+}
+
+/* Printed, both ends of the row show, wherever the flight has it. */
+@media print {
+  .c-cal-hero[data-away] .c-cal-hero__hands,
+  .c-cal-hero[data-away] .c-cal-hero__row:not(.c-cal-hero__row--anchor) {
+    visibility: visible;
   }
 }
 </style>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import CountdownSeal from '@/components/molecules/CountdownSeal.vue';
+import IncursionHead from '@/components/molecules/IncursionHead.vue';
 import MarkdownBlock from '@/components/molecules/MarkdownBlock.vue';
-import PathsHead from '@/components/molecules/PathsHead.vue';
 import PathsRite from '@/components/molecules/PathsRite.vue';
 import RitualCircle from '@/components/molecules/RitualCircle.vue';
 import { useEntityDoc } from '@/composables/useEntityDoc';
@@ -20,7 +20,7 @@ const challenge = computed(() => meta('challenge'));
     <RitualCircle class="c-paths-prophecy__circle" />
     <PathsRite :mark="mark" :left="0.38" />
     <div class="l-wrap c-paths-prophecy__wrap">
-      <PathsHead heading-id="story-title" :heading="t('incursion.paths.story.heading')" />
+      <IncursionHead heading-id="story-title" :heading="t('incursion.paths.story.heading')" />
       <div class="c-paths-prophecy__verses">
         <MarkdownBlock class="c-paths-prophecy__prose" :slug="slug" />
         <p v-if="challenge" class="c-paths-prophecy__dare">{{ challenge }}</p>

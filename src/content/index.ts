@@ -3,7 +3,7 @@
 
 import { currentLocale, DEFAULT_LOCALE, type Locale } from '@/i18n/locales';
 import { parseFrontMatter, type Meta } from './frontMatter';
-import { renderMarkdown } from './markdown';
+import { renderMarkdown, renderParagraphs } from './markdown';
 
 export interface Doc {
   /** Locale-independent path, e.g. "universe/factions/subnet-86". */
@@ -113,6 +113,11 @@ export function getDocs(prefix: string): Doc[] {
 export function docHtml(doc: Doc | null): string {
   if (!doc) return '';
   return renderMarkdown(`${doc.locale}/${doc.slug}`, doc.body);
+}
+
+/** A doc's top-level paragraphs, each rendered without its `<p>`, for a layout that places them one by one. */
+export function docParagraphs(doc: Doc | null): string[] {
+  return doc ? renderParagraphs(`${doc.locale}/${doc.slug}`, doc.body) : [];
 }
 
 export function metaString(doc: Doc | null, key: string, fallback = ''): string {

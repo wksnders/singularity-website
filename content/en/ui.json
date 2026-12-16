@@ -732,6 +732,112 @@
       "nodes": "Infected nodes: {count}",
       "invaded": "Invaded: {count}"
     },
+    "common": {
+      "players": "Players",
+      "playerCount": "{n}P",
+      "expandAll": "Expand all",
+      "collapseAll": "Collapse all",
+      "sharedRules": "[PLACEHOLDER — link to the rules common to all Incursions]",
+      "difficulty": {
+        "easier": "Makes it easier",
+        "harder": "Makes it harder",
+        "firstGame": "First game: {advice}",
+        "drawOne": "draw one each",
+        "leaveOut": "leave them out",
+        "recSpoken": "{area}: {effect}; first game: {advice}.",
+        "easierSpoken": "makes it easier",
+        "harderSpoken": "makes it harder"
+      }
+    },
+    "calebrena": {
+      "bastion": {
+        "heading": "She cannot be destroyed, only sealed.",
+        "headingBreaker": "World Breaker.",
+        "rackLabel": "Calebrena’s Hands: choose one to crash",
+        "caption": "Crash a Hand to break off one of her bastion tokens.",
+        "crash": "Crash {name}, {health} health",
+        "crashed": "{name}, crashed",
+        "cardOpen": "Enlarge her card",
+        "dialogLabel": "Calebrena’s card",
+        "cardAltBuilder": "Calebrena, World Builder: her character card.",
+        "cardAltBreaker": "Calebrena, World Breaker: her character card.",
+        "healthLabel": "Health",
+        "health": "{label} grows with your table: {perPlayer} per player.",
+        "bastionLabel": "Bastion",
+        "bastion": "{label} grows with it: {perPlayer} tokens per player.",
+        "statsOne": "{left} bastion token left; {hp} health, {perPlayer} per player.",
+        "statsMany": "{left} bastion tokens left; {hp} health, {perPlayer} per player.",
+        "story": "Read her story ↓",
+        "lore": "[PLACEHOLDER — two or three lines on what she becomes once her bastion is gone, and what that means for the squads still standing]",
+        "toBreaker": "The World Breaker phase ↓",
+        "again": "↺ Start again",
+        "liveCrash": "{name} crashed. {left} bastion left.",
+        "liveTurn": "Her last bastion token is gone. At the end of that phase, Calebrena turns to her World Breaker side.",
+        "resetOne": "Reset for {players} player.",
+        "resetMany": "Reset for {players} players."
+      },
+      "setup": {
+        "heading": "Clear the ground. She builds from the centre.",
+        "line": "Calebrena takes the middle of your table, and her stacks surround her.",
+        "dimension": "Calebrating setup guide",
+        "dimensionWidth": "{width} px",
+        "countOne": "With {players} player, that is {tokens}.",
+        "countMany": "With {players} players, that is {tokens}.",
+        "toBastion": "↑ See her bastion",
+        "stepsLabel": "Setup steps",
+        "step": "Step {n}: {title}",
+        "prev": "← Back",
+        "next": "Next →",
+        "areas": {
+          "jab": "Malfactor stack",
+          "architech": "Architech Designs",
+          "mutation": "Mutations",
+          "evocation": "Evocation stack",
+          "disassembly": "Disassembly stack",
+          "calebrena": "Calebrena",
+          "cataclysm": "Cataclysm stack",
+          "hand": "Hand stack"
+        }
+      },
+      "readAHand": {
+        "heading": "[PLACEHOLDER — How to read a Hand]",
+        "line": "A Hand card with each part labelled, explained when chosen, on its own and gripping a character. Design and copy still in progress."
+      },
+      "phase": {
+        "heading": "[PLACEHOLDER — Her Incursion phase]",
+        "line": "After your turn, her Hands take hold: a playable demo of her World Builder phase. Design still in progress."
+      },
+      "rules": {
+        "heading": "Calebrena’s rules.",
+        "tabsLabel": "Calebrena’s rules",
+        "tabs": {
+          "phase": "Her phases",
+          "term": "Keywords",
+          "hand": "The Hands",
+          "case": "Special cases"
+        },
+        "phasesLabel": "Phase",
+        "phases": {
+          "world-builder": "World Builder",
+          "transformation": "Transformation",
+          "world-breaker": "World Breaker"
+        }
+      },
+      "story": {
+        "heading": "Old Code."
+      },
+      "sendoff": {
+        "heading": "Seal her.",
+        "playersLabel": "players",
+        "minutesLabel": "min per player",
+        "complexity": "Medium",
+        "complexityLabel": "complexity",
+        "face": {
+          "paths-of-terminus": "Face the Paths of Terminus",
+          "invader": "Face Invader"
+        }
+      }
+    },
     "paths": {
       "titleFrom": "Paths of",
       "titleKeep": "Terminus",
@@ -746,8 +852,6 @@
         "healthLabel": "Health",
         "health": "{label} grows with your table: {base} + {perPlayer} per player.",
         "healthNow": "Health with {players} players: {hp}.",
-        "players": "Players",
-        "playerCount": "{n}P",
         "lore": "Read the prophecy ↓",
         "quote": "“{text}”"
       },
@@ -768,14 +872,6 @@
           "mutations": "Mutations",
           "architech": "Architech Designs"
         },
-        "harder": "Makes it harder",
-        "easier": "Makes it easier",
-        "firstGame": "First game: {advice}",
-        "leaveOut": "leave them out",
-        "drawOne": "draw one each",
-        "recSpoken": "{area}: {effect}; first game: {advice}.",
-        "harderSpoken": "makes it harder",
-        "easierSpoken": "makes it easier",
         "dealt": "New squads. {omega}: {a} and {b}. {theta}: {c} and {d}."
       },
       "squads": {
@@ -810,9 +906,6 @@
       "rules": {
         "heading": "Paths rules.",
         "tabsLabel": "Paths rules",
-        "expandAll": "Expand all",
-        "collapseAll": "Collapse all",
-        "placeholder": "[PLACEHOLDER — link to the rules common to all Incursions]",
         "tabs": {
           "phase": "The Incursion phase",
           "term": "Keywords",

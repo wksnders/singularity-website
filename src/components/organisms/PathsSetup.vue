@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue';
 import PathsBattlefield from '@/components/molecules/PathsBattlefield.vue';
 import PathsAltar from '@/components/molecules/PathsAltar.vue';
-import PathsHead from '@/components/molecules/PathsHead.vue';
+import IncursionHead from '@/components/molecules/IncursionHead.vue';
 import PathsStepTabs from '@/components/molecules/PathsStepTabs.vue';
 import { useMediaQuery } from '@/composables/useMediaQuery';
 import { useReached } from '@/composables/useReached';
@@ -40,8 +40,8 @@ const LIGHTS: Record<string, () => { regions: Region[]; callouts?: Callout[]; sh
     callouts: DIFFICULTY_CALLOUTS.map((c) => ({
       x: c.x,
       y: c.y,
-      effect: t(`incursion.paths.setup.${c.effect}`),
-      advice: t('incursion.paths.setup.firstGame', { advice: t(`incursion.paths.setup.${c.advice}`) }),
+      effect: t(`incursion.common.difficulty.${c.effect}`),
+      advice: t('incursion.common.difficulty.firstGame', { advice: t(`incursion.common.difficulty.${c.advice}`) }),
     })),
   }),
 };
@@ -60,10 +60,10 @@ const spokenCallouts = computed(() =>
   step.value?.id !== 'setup-difficulty'
     ? ''
     : DIFFICULTY_CALLOUTS.map((c) =>
-        t('incursion.paths.setup.recSpoken', {
+        t('incursion.common.difficulty.recSpoken', {
           area: label(c.area),
-          effect: t(`incursion.paths.setup.${c.effect}Spoken`),
-          advice: t(`incursion.paths.setup.${c.advice}`),
+          effect: t(`incursion.common.difficulty.${c.effect}Spoken`),
+          advice: t(`incursion.common.difficulty.${c.advice}`),
         }),
       ).join(' '),
 );
@@ -113,7 +113,7 @@ const RING = Array.from({ length: RING_TICKS }, (_, k) => tickPath(k, RING_TICKS
 <template>
   <section id="setup" ref="section" class="l-band l-band--alt c-paths-setup" tabindex="-1" aria-labelledby="setup-title">
     <div class="l-wrap">
-      <PathsHead heading-id="setup-title" :heading="t('incursion.paths.setup.heading')" :line="t('incursion.paths.setup.line')" />
+      <IncursionHead heading-id="setup-title" :heading="t('incursion.paths.setup.heading')" :line="t('incursion.paths.setup.line')" />
 
       <div class="c-paths-setup__altar" :style="{ '--board-aspect': BOARD_ASPECT }">
         <div class="c-paths-setup__ring" aria-hidden="true">
