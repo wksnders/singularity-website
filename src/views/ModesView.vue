@@ -9,7 +9,7 @@ import Breadcrumbs from '@/components/molecules/Breadcrumbs.vue';
 import ModesCompare from '@/components/molecules/ModesCompare.vue';
 import ModesJump from '@/components/molecules/ModesJump.vue';
 import type { JumpLink } from '@/components/molecules/ModesJump.vue';
-import ModesText from '@/components/molecules/ModesText.vue';
+import LinkedText from '@/components/molecules/LinkedText.vue';
 import ScrollSpyRail from '@/components/molecules/ScrollSpyRail.vue';
 import PageHero from '@/components/organisms/PageHero.vue';
 import { t } from '@/content';
@@ -18,14 +18,13 @@ import { provideSections } from '@/composables/useSections';
 import { pictureSources, to } from '@/site/links';
 import { MODE_FIGURES, MODE_TOKENS, assertModesShape, guideLinks, modeGuides, tokenSources } from '@/site/modes';
 import { scaledSizes } from '@/site/pageScale';
-import { patternUrl } from '@/site/patterns';
+import { learnTexture } from '@/site/patterns';
 import type { SectionEntry } from '@/site/sections';
 
 const HERO_MIN_HEIGHT = 'min(60svh, 30rem)';
 const HERO_SIZES = '(orientation: portrait) 241vw, 100vw';
 const heroSources = pictureSources(faqHeroArt.src);
-const common = patternUrl('common-texture');
-const texture = { '--learn-common': common ? `url(${common})` : 'none' };
+const texture = learnTexture();
 
 /* Must match .modes__figure and .modes__token in the styles. */
 const FIGURE_SIZES = '328px';
@@ -107,7 +106,7 @@ onMounted(assertModesShape);
           <span>{{ t('modes.facts.length') }}<b class="modes__fact">{{ guide.length }}</b></span>
         </MonoLabel>
         <p v-for="(text, n) in guide.intro" :key="n" class="l-lede l-lede--wide modes__intro">
-          <ModesText :text="text" />
+          <LinkedText :text="text" />
         </p>
 
         <ChamferPlate as="article" sheen class="modes__plate">
@@ -130,7 +129,7 @@ onMounted(assertModesShape);
 
             <div class="modes__flow">
               <template v-for="(block, b) in part.blocks" :key="b">
-                <p v-if="block.kind === 'text'" class="modes__text"><ModesText :text="block.text" /></p>
+                <p v-if="block.kind === 'text'" class="modes__text"><LinkedText :text="block.text" /></p>
 
                 <component
                   :is="block.kind === 'steps' ? 'ol' : 'ul'"
@@ -139,22 +138,22 @@ onMounted(assertModesShape);
                   :class="`modes__list--${block.kind}`"
                 >
                   <li v-for="(item, n) in block.items" :key="n" class="modes__item">
-                    <ModesText :text="item.text" />
+                    <LinkedText :text="item.text" />
                     <ul v-if="item.items?.length" class="modes__sub">
-                      <li v-for="(line, s) in item.items" :key="s"><ModesText :text="line" /></li>
+                      <li v-for="(line, s) in item.items" :key="s"><LinkedText :text="line" /></li>
                     </ul>
                   </li>
                 </component>
 
                 <div v-else-if="block.kind === 'note'" class="modes__note">
                   <MonoLabel as="span" tone="accent" class="modes__note-label">{{ t('modes.note') }}</MonoLabel>
-                  <p class="modes__note-body"><ModesText :text="block.text" /></p>
+                  <p class="modes__note-body"><LinkedText :text="block.text" /></p>
                 </div>
 
                 <div v-else-if="block.kind === 'strategy'" class="modes__strategy">
                   <MonoLabel tone="accent" size="xs">{{ t('modes.strategy') }}</MonoLabel>
                   <p v-if="block.title" class="modes__strategy-title">{{ block.title }}</p>
-                  <p class="modes__strategy-body"><ModesText :text="block.text" /></p>
+                  <p class="modes__strategy-body"><LinkedText :text="block.text" /></p>
                 </div>
 
                 <figure v-else-if="block.kind === 'figure' && figures[block.id]" class="modes__figure">

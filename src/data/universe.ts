@@ -1814,7 +1814,18 @@ export const pressGroups: PressGroup[] = [
     cover: pressCover('vertical', 'Two characters mid-fight in a green jungle, wordmark at the top.', { x: 0.5, y: 0.22 }),
     fit: 'cover',
   },
-  { id: 'event-materials', state: 'empty', files: 0, size: null, formats: null, zipBytes: null, cover: null, fit: 'cover' },
+  {
+    id: 'event-materials',
+    state: 'ready',
+    files: 1,
+    size: null,
+    formats: 'PDF',
+    zipBytes: null,
+    /* Pictures the ruleset's pages: a new version needs a new cover under a new file name. */
+    cover: pressCover('event-materials', 'The first two pages of the competition rules, laid on a dark grid.'),
+    fit: 'cover',
+    file: 'ruleset',
+  },
   {
     id: 'logos',
     state: 'ready',

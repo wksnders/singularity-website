@@ -1,7 +1,7 @@
 <script setup lang="ts">
-/* The texture masks in --learn-common, which the page must set. */
 import type { RouteLocationRaw } from 'vue-router';
 import BaseLink from '@/components/atoms/BaseLink.vue';
+import TextureBand from '@/components/atoms/TextureBand.vue';
 
 export interface JumpLink {
   key: string;
@@ -16,8 +16,7 @@ defineProps<{ links: JumpLink[]; label: string }>();
 </script>
 
 <template>
-  <div class="c-modes-jump">
-    <span class="c-modes-jump__texture" aria-hidden="true" />
+  <TextureBand class="c-modes-jump">
     <nav class="c-modes-jump__row l-wrap" :aria-label="label">
       <BaseLink
         v-for="link in links"
@@ -32,39 +31,10 @@ defineProps<{ links: JumpLink[]; label: string }>();
         >
       </BaseLink>
     </nav>
-  </div>
+  </TextureBand>
 </template>
 
 <style>
-.c-modes-jump {
-  /* The texture reaches --tex-top above the row, over the hero's foot. */
-  --tex-top: 5rem;
-  --tex-full: 1rem;
-  --tex-fade: linear-gradient(
-    to bottom,
-    transparent 0,
-    rgba(0, 0, 0, 0.55) calc((var(--tex-top) - var(--tex-full)) * 0.57),
-    #000 calc(var(--tex-top) - var(--tex-full))
-  );
-
-  position: relative;
-  isolation: isolate;
-  border-bottom: 1px solid var(--color-line);
-}
-
-.c-modes-jump__texture {
-  position: absolute;
-  inset: calc(var(--tex-top) * -1) 0 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--color-ink);
-  opacity: 0.07;
-  mask-image: var(--learn-common), var(--tex-fade);
-  mask-size: 24.375rem, 100% 100%;
-  mask-repeat: repeat, no-repeat;
-  mask-composite: intersect;
-}
-
 .c-modes-jump__row {
   display: flex;
   flex-wrap: wrap;

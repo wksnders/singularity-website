@@ -4,6 +4,7 @@ import type { RouteLocationRaw } from 'vue-router';
 import { getCollection, t } from '@/content';
 import { modes } from '@/data/universe';
 import { asset, to } from '@/site/links';
+import { LINK_MARK, isLinkTarget } from '@/site/textLinks';
 
 export interface GuideItem {
   text: string;
@@ -37,29 +38,6 @@ export function tokenSources(name: string): { src: string; srcset: string } {
     src: asset(`/tokens/${name}-chit-${TOKEN_WIDTHS[0]}.webp`),
     srcset: TOKEN_WIDTHS.map((w) => `${asset(`/tokens/${name}-chit-${w}.webp`)} ${w}w`).join(', '),
   };
-}
-
-/** The targets a `[phrase](target)` link in modes.json may name. */
-const LINK_TARGETS: Record<string, () => RouteLocationRaw> = {
-  learnPlay: () => to('learnPlay'),
-  learnPaths: () => to('learn', {}, { hash: '#paths' }),
-};
-
-export type TextSegment = { text: string; to?: RouteLocationRaw };
-
-const LINK_MARK = /\[([^\]]+)\]\((\w+)\)/g;
-
-export function linkSegments(text: string): TextSegment[] {
-  const segments: TextSegment[] = [];
-  let last = 0;
-  for (const match of text.matchAll(LINK_MARK)) {
-    if (match.index > last) segments.push({ text: text.slice(last, match.index) });
-    const target = LINK_TARGETS[match[2]];
-    segments.push(target ? { text: match[1], to: target() } : { text: match[1] });
-    last = match.index + match[0].length;
-  }
-  if (last < text.length) segments.push({ text: text.slice(last) });
-  return segments;
 }
 
 export interface GuidePart {
@@ -101,7 +79,7 @@ export function assertModesShape(): void {
   const titled = new Set<string>();
   const checkLinks = (at: string, text: string | undefined) => {
     for (const match of (text ?? '').matchAll(LINK_MARK)) {
-      if (!LINK_TARGETS[match[2]]) console.warn(`[modes] ${at}: unknown link target "${match[2]}"`);
+      if (!isLinkTarget(match[2])) console.warn(`[modes] ${at}: unknown link target "${match[2]}"`);
     }
   };
   for (const source of getCollection<GuideSource>('modes')) {

@@ -6,6 +6,7 @@ import BaseLink from '@/components/atoms/BaseLink.vue';
 import JumpChip from '@/components/atoms/JumpChip.vue';
 import MonoLabel from '@/components/atoms/MonoLabel.vue';
 import TbdValue from '@/components/atoms/TbdValue.vue';
+import TextLink from '@/components/atoms/TextLink.vue';
 import UiButton from '@/components/atoms/UiButton.vue';
 import BandFoot from '@/components/molecules/BandFoot.vue';
 import MarkdownBlock from '@/components/molecules/MarkdownBlock.vue';
@@ -34,14 +35,14 @@ import {
 } from '@/data/universe';
 import { useCopy } from '@/composables/useCopy';
 import { provideSections } from '@/composables/useSections';
-import { pad } from '@/site/format';
+import { ruleset } from '@/site/competition';
+import { kb, pad } from '@/site/format';
 import { asset, outbound, pictureSources, to } from '@/site/links';
 import { scaledSizes } from '@/site/pageScale';
 import type { PressGroup } from '@/data/types';
 import type { SectionEntry } from '@/site/sections';
 
 const mb = (bytes: number) => `${(bytes / 1048576).toFixed(1)} MB`;
-const kb = (bytes: number) => `${Math.round(bytes / 1024)} KB`;
 
 const pressSources = (src: string | null) => pictureSources(src);
 
@@ -50,13 +51,27 @@ const HERO_MIN_HEIGHT = 'max(min(100svh, 70.8vw), min(72svh, 155vw))';
 /* Change with HERO_MIN_HEIGHT: the cover-cropped art is drawn wider than the window. */
 const HERO_SIZES = '(orientation: portrait) 219vw, 100vw';
 
-const groupMeta = (group: PressGroup) => {
-  if (group.state === 'pending') return t('community.press.pending');
-  if (group.state === 'empty') return `0 ${t('community.wallpapers.count')}`;
-  return [`${group.files} ${t('community.wallpapers.count')}`, group.size, group.formats]
-    .filter(Boolean)
-    .join(' · ');
+const fileCount = (files: number) => `${files} ${t(files === 1 ? 'community.wallpapers.countOne' : 'community.wallpapers.count')}`;
+
+/* A document's href, size and pages come from its record in site/competition.ts; pressGroups holds none of them. */
+const groupDoc = (group: PressGroup) => {
+  if (group.file !== 'ruleset') return null;
+  const { pdf } = ruleset();
+  return { href: asset(pdf.href), size: kb(pdf.bytes), pages: t('community.press.pages', { pages: pdf.pages }), read: to('competition') };
 };
+
+const groupMeta = (group: PressGroup, doc: ReturnType<typeof groupDoc>) => {
+  if (group.state === 'pending') return t('community.press.pending');
+  if (group.state === 'empty') return fileCount(0);
+  return [fileCount(group.files), group.size, doc?.pages, group.formats].filter(Boolean).join(' · ');
+};
+
+const pressCards = computed(() =>
+  pressGroups.map((group) => {
+    const doc = groupDoc(group);
+    return { ...group, doc, meta: groupMeta(group, doc) };
+  }),
+);
 
 const boilerplate = computed(
   () => `${game.name} ${t('community.press.boilerplateBody', { count: characters.length })}`,
@@ -280,7 +295,7 @@ const factSheet = computed(() => [
 
     <ul class="l-grid l-grid--wide comm__press-groups">
       <li
-        v-for="group in pressGroups"
+        v-for="group in pressCards"
         :key="group.id"
         class="comm__press-card"
         :class="{ 'is-waiting': group.state !== 'ready' }"
@@ -299,10 +314,14 @@ const factSheet = computed(() => [
         <div class="comm__press-body">
           <h3 class="comm__h3">{{ t(`community.press.groups.${group.id}.name`) }}</h3>
           <p class="l-lede l-lede--wide comm__body comm__press-grow">{{ t(`community.press.groups.${group.id}.body`) }}</p>
-          <MonoLabel tone="faint">{{ groupMeta(group) }}</MonoLabel>
+          <MonoLabel tone="faint">{{ group.meta }}</MonoLabel>
           <UiButton v-if="group.zipBytes" :href="asset(`/press/${group.id}.zip`)">
             {{ t('community.press.zipVerb') }} · {{ mb(group.zipBytes) }}
           </UiButton>
+          <div v-else-if="group.doc" class="comm__press-acts">
+            <UiButton :href="group.doc.href">{{ t('community.press.pdfVerb') }} · {{ group.doc.size }}</UiButton>
+            <TextLink :to="group.doc.read" tone="accent" size="m" arrow>{{ t('community.press.readOnline') }}</TextLink>
+          </div>
         </div>
       </li>
     </ul>
@@ -709,6 +728,13 @@ const factSheet = computed(() => [
 
 .comm__press-grow {
   flex: 1;
+}
+
+.comm__press-acts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-5);
 }
 
 .comm__press-row {

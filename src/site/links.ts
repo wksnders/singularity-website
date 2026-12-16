@@ -84,7 +84,7 @@ const PATHS_CARD_WIDTHS = { avif: [256, 416], webp: [256, 416] };
 const PATHS_PROGRAM_WIDTHS = { avif: [200, 400], webp: [200, 400] };
 const TRY_WIDTHS = { avif: [480, 960, 1200], webp: [480, 1200] };
 const HERO_ART_WIDTHS = { avif: [640, 1280, 1920, 2560, 3200], webp: [1280, 2560] };
-/** Rulebook diagrams on the Game Modes page, drawn at most about 22rem wide; cut by private/modes-derive.py. */
+/** Rulebook diagrams on the Game Modes page, drawn at most about 22rem wide. */
 const MODES_DIAGRAM_WIDTHS = { avif: [360, 720, 1080], webp: [720] };
 
 /* find() takes the first match, so a nested prefix must sit above its parent. */
@@ -113,6 +113,7 @@ const WIDTHS_BY_PREFIX: [string, { avif: number[]; webp: number[] }][] = [
   ['/rules/', HERO_ART_WIDTHS],
   ['/faq/', HERO_ART_WIDTHS],
   ['/universal/', HERO_ART_WIDTHS],
+  ['/competition/', HERO_ART_WIDTHS],
 ];
 
 export function pictureSources(src: string | null): ArtSource[] {

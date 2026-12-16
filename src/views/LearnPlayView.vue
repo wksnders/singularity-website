@@ -23,7 +23,7 @@ import { gliding } from '@/site/glide';
 import { LEARN_CHAPTERS, LEARN_PREAMBLE, TURN_PHASES, learnSteps } from '@/site/learnPlay';
 import type { TurnPhase } from '@/site/learnPlay';
 import { pictureSources, to } from '@/site/links';
-import { patternUrl } from '@/site/patterns';
+import { learnTexture } from '@/site/patterns';
 
 const route = useRoute();
 const { navHidden } = useChrome();
@@ -32,7 +32,7 @@ const wide = useMediaQuery('(min-width: 50em)');
 provideWarmArt(wide);
 
 const heroSources = pictureSources(learnHeroArt.src);
-const common = patternUrl('common-texture');
+const texture = learnTexture();
 
 const steps = computed(() => learnSteps());
 const band = (id: string, n: number) => ({ id, n, label: t(`learnPlay.chapters.${id}`), steps: steps.value.filter((s) => s.chapter === id) });
@@ -148,8 +148,7 @@ const firstOf = (chapter: string) => steps.value.find((s) => s.chapter === chapt
     <LearnTurnTrack v-if="!wide && inWalk && inTurn" class="lplay__phone-track" :current="phase" :links="phaseLinks" />
   </Transition>
 
-  <!-- --learn-common is the neutral texture every plate on this page masks in: the board, the steps and the quick reference. -->
-  <div class="lplay" :style="{ '--learn-common': common ? `url(${common})` : 'none' }">
+  <div class="lplay" :style="texture">
     <span class="lplay__texture" aria-hidden="true" />
     <div class="l-wrap lplay__wrap">
       <section ref="walk" class="lplay__walk" :aria-label="t('learnPlay.walkthrough')">

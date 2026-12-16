@@ -120,6 +120,12 @@ const routes: RouteRecordRaw[] = [
     meta: { titleKey: 'meta.modes' },
   },
   {
+    path: path('learn/competition'),
+    name: 'competition',
+    component: () => import('@/views/CompetitionView.vue'),
+    meta: { titleKey: 'meta.competition' },
+  },
+  {
     path: path('learn/faq'),
     name: 'faq',
     component: () => import('@/views/FaqView.vue'),

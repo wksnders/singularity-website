@@ -125,7 +125,7 @@ const learn: IaSection = {
         { key: 'learn.errata', to: to('soon', {}, { hash: '#errata' }), note: true },
         /* The database's second door: a reader mid-game looks for it here, not under Universe. */
         { key: 'learn.cardDb', to: to('cards'), note: true },
-        { key: 'learn.competition', to: to('soon', {}, { hash: '#competition' }), note: true },
+        { key: 'learn.competition', to: to('competition'), note: true },
         { key: 'learn.faq', to: to('faq'), note: true },
       ],
     },
@@ -227,7 +227,7 @@ const footerAll: IaGroup[] = [
       { key: 'learn.videos', to: to('learn', {}, { hash: '#videos' }) },
       { key: 'learn.reference', to: to('rules') },
       { key: 'learn.errata', to: to('soon', {}, { hash: '#errata' }) },
-      { key: 'learn.competition', to: to('soon', {}, { hash: '#competition' }) },
+      { key: 'learn.competition', to: to('competition') },
       { key: 'learn.faq', to: to('faq') },
     ],
   },

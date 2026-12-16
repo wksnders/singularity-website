@@ -1,0 +1,100 @@
+[
+  {
+    "id": "ruleset",
+    "version": "1.0",
+    "pdf": {
+      "href": "/downloads/singularity-competition-rules-v1.0.pdf",
+      "bytes": 127592,
+      "pages": 3
+    },
+    "sections": [
+      {
+        "id": "duels",
+        "title": "Competitive Duels",
+        "railLabel": "Competitive duels",
+        "blocks": [
+          {
+            "kind": "text",
+            "text": "The ultimate Singularity experience where your imagination and deck-building skills will be put to the test. Competitive duels use the same rules as [a standard two-player match](learnPlay), with the following adjustments:"
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "term": "Two Decks:",
+                "text": "Players construct two decks following [the standard deck construction rules](learnPaths) with the following additional restrictions:",
+                "items": [
+                  "Each deck must have a different overall faction.",
+                  "Any one character cannot be used in both of a player’s decks."
+                ]
+              },
+              {
+                "term": "Conquest Best-of-Three:",
+                "text": "Players play a set of up to three matches, and the first player to win with both of their decks wins. Once a player wins with one of their decks, they cannot play with that deck for the remainder of the set."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "optional",
+        "title": "Optional Rules for Competitive Duels",
+        "railLabel": "Optional rules",
+        "blocks": [
+          {
+            "kind": "text",
+            "text": "The following optional rules may be used for competitive duels as determined by an event host:"
+          },
+          {
+            "kind": "list",
+            "items": [
+              {
+                "term": "Sideboards:",
+                "text": "Decks may include sideboards as described below. Sideboard characters and programs may not be used in the first match.",
+                "items": [
+                  "A sideboard consists of 2 additional characters, each with their own 3-card stacks, increasing your squad to 7 total characters.",
+                  "Before the second and third match, and before the Lock in Stacks step, choose any 5 of your 7 characters to play that game. The 5 selected characters must still follow all standard Deck Construction rules, including shared faction allegiance and brand compatibility.",
+                  "The restriction that any one character cannot be used in both of a player’s decks still applies."
+                ]
+              },
+              {
+                "term": "Time Control:",
+                "text": "Players each receive 30 minutes to play out all of their turns across all three games of a set with the following rules:",
+                "items": [
+                  "When a player’s clock expires, that player loses the round.",
+                  "The player taking the second turn decides on which side of the table the clock sits.",
+                  "A player’s clock only runs during their own turn, with one exception. If a player takes time deciding to use a reaction effect outside of their turn, the active player may start that player’s clock until that decision is made.",
+                  "The clock should be paused between games of a set."
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tournament",
+        "title": "Running a Competitive Duel Tournament",
+        "railLabel": "Tournaments",
+        "blocks": [
+          {
+            "kind": "text",
+            "text": "Tournaments are designed for high level players who want to continue to push their deck building and playing skills to the maximum. Tournaments should follow this structure:"
+          },
+          {
+            "kind": "list",
+            "items": [
+              { "term": "Event Structure:", "text": "Swiss Rounds with an optional Top Cut" },
+              { "term": "Format:", "text": "1v1 constructed, Best of 3, uses competitive duel rules. [Rules Reference](rules) can be found here." },
+              { "term": "Event Runtime:", "text": "When planning competitive tournaments, an hour should be set aside per anticipated round." },
+              { "term": "Prizing:", "text": "No official organized play prizing is being provided. You may provide prizing for top tournament players." }
+            ]
+          },
+          {
+            "kind": "text",
+            "text": "Tournament pictures and results can be sent to our press team at [{email}](pressEmail) to be featured on our website or socials."
+          }
+        ]
+      }
+    ]
+  }
+]
