@@ -68,7 +68,7 @@ const patternStyle = {
           </ul>
           <UiButton
             class="c-ways__cta c-ways__cta--ice"
-            :to="to('learn', {}, { hash: '#modes' })"
+            :to="to('modes')"
           >
             {{ t('home.waysToPlay.competitive.cta') }}
           </UiButton>

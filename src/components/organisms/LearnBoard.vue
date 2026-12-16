@@ -30,7 +30,7 @@ const view = computed(() => cardView(props.stepKey));
 const numbers = computed(() => NUMBERS[props.stepKey]);
 
 const CARD_BACK: Art = { src: '/box-core/card-back-480.webp', alt: '' };
-const BATTERY_SRC = asset('/tokens/battery-token-240.webp');
+const BATTERY_SRC = asset('/tokens/battery-chit-240.webp');
 /** Image `sizes` for the largest tile and card: they match --tile-max and the single-card --card-max in the styles. */
 const TILE_SIZES = '5.5rem';
 const CARD_SIZES = '22rem';

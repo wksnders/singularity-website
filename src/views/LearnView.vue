@@ -45,7 +45,7 @@ const guides = computed(() => guideLinks());
 const rulesHub = [
   { key: 'reference', to: to('rules') },
   { key: 'errata', to: soon('#errata') },
-  { key: 'competition', to: soon('#competition') },
+  { key: 'competition', to: to('competition') },
   { key: 'faq', to: to('faq') },
 ] as const;
 

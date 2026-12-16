@@ -264,6 +264,8 @@ export interface PressGroup {
   zipBytes: number | null;
   cover: Art | null;
   fit: 'cover' | 'contain';
+  /** Set when the download is a site document, not a zip; CommunityView's groupDoc resolves it. */
+  file?: 'ruleset';
 }
 
 export interface Wallpaper {

@@ -25,15 +25,6 @@ const DESTINATIONS: SoonDestination[] = [
     ],
   },
   {
-    id: 'competition',
-    kind: 'page',
-    also: [
-      { key: 'ia.learn.reference.label', to: to('rules') },
-      { key: 'ia.learn.modes.label', to: to('learn', {}, { hash: '#modes' }) },
-      { key: 'ia.community.discord.label', to: to('community', {}, { hash: '#discord' }) },
-    ],
-  },
-  {
     id: 'story-chapter',
     kind: 'page',
     also: [

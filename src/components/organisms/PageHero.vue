@@ -19,7 +19,7 @@ withDefaults(
     sources?: ArtSource[];
     focal?: { x: number; y: number };
     sizes?: string;
-    tone?: 'bright' | 'washed';
+    tone?: 'bright' | 'clear' | 'washed';
   }>(),
   {
     placeholder: '[ key art ]',
@@ -95,6 +95,7 @@ withDefaults(
 }
 
 .c-hero--bright .c-hero__glow,
+.c-hero--clear .c-hero__glow,
 .c-hero--washed .c-hero__glow {
   display: none;
 }
@@ -120,6 +121,26 @@ withDefaults(
       transparent 62%
     );
   }
+}
+
+/* Solid at the foot so the next band can overlap it. */
+.c-hero--clear .c-hero__scrim {
+  background: linear-gradient(
+    to top,
+    var(--color-bg) 0,
+    var(--color-bg) 0.5rem,
+    rgba(var(--rgb-bg), 0.6) 2rem,
+    rgba(var(--rgb-bg), 0.2) 70%,
+    rgba(var(--rgb-bg), 0.55) 100%
+  );
+}
+
+.c-hero--clear .c-hero__body {
+  padding-bottom: var(--space-10);
+}
+
+.c-hero--clear h1 {
+  text-shadow: var(--shadow-on-art);
 }
 
 /* Below 64em the copy spans the width, so the art is darkened evenly and capped at 120vw tall, which WASHED_SIZES assumes. */

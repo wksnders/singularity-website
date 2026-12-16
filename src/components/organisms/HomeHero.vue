@@ -978,6 +978,7 @@ watch([boxW, boxH, vh, side, footH], async () => {
   pointer-events: none;
 }
 
+/* FactionBoard.vue copies .c-lid__board, __grid and __detail; keep the two in step. */
 .c-lid__board {
   background: radial-gradient(60% 55% at 50% 42%, rgba(var(--rgb-accent), 0.09), transparent 70%);
 }

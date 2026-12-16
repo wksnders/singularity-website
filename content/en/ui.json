@@ -18,7 +18,8 @@
     "fallback": "Singularity.exe",
     "faq": "FAQ — Singularity.exe",
     "rules": "Rules reference — Singularity.exe",
-    "modes": "Game modes — Singularity.exe"
+    "modes": "Game modes — Singularity.exe",
+    "competition": "Competition rules — Singularity.exe"
   },
   "chrome": {
     "skip": "Skip to content",
@@ -409,10 +410,6 @@
       "errata": {
         "title": "The errata log is being written",
         "body": "Every change will be dated and will point at the cards and rules it touches."
-      },
-      "competition": {
-        "title": "The competition ruleset is being written",
-        "body": "The ruleset exists and ships at launch. It will be published here, versioned, with the date it takes effect."
       },
       "video": {
         "title": "That video is not published yet",
@@ -1134,6 +1131,8 @@
     "modes": {
       "ffa": {
         "players": "3+ players",
+        "playerCount": "3+",
+        "minutes": "~30",
         "blurb": "Every player for themselves. First to 3 victory points wins."
       },
       "duel": {
@@ -1142,10 +1141,14 @@
       },
       "teams": {
         "players": "4 players",
+        "playerCount": "4",
+        "minutes": "~30",
         "blurb": "Two teams of two, taking their turns together. Six crashes on one side ends it."
       },
       "draft": {
         "players": "2–4 players",
+        "playerCount": "2–4",
+        "minutes": "60–90",
         "blurb": "Build your squad pick by pick from a shared pool, then play it out."
       },
       "incursions": {
@@ -1177,7 +1180,7 @@
       "competition": {
         "kicker": "Organised play",
         "title": "Competition rules",
-        "body": "What changes when you play for a prize. v[ TBD ] · effective [ date TBD ]."
+        "body": "Want to play or host competitive Singularity? Here are the rules."
       },
       "faq": {
         "kicker": "Everything else",
@@ -1354,12 +1357,88 @@
   "modes": {
     "hero": {
       "crumb": "Game modes",
-      "title": "Game modes",
-      "lede": "The rules for free-for-all, 2v2 and Draft. Each one builds on the two-player game, so this page covers only what changes."
+      "title": "Game modes"
     },
+    "jump": {
+      "label": "Formats",
+      "incursions": "Incursions",
+      "incursionsDetail": "co-op & solo →"
+    },
+    "walk": {
+      "next": "Next: {name}",
+      "back": "Back to formats"
+    },
+    "compare": {
+      "label": "Compare formats",
+      "baseGame": "The base game",
+      "rowHead": "Rule",
+      "rows": {
+        "players": {
+          "label": "Players",
+          "duel": "2",
+          "ffa": "3 or more",
+          "teams": "4, in two teams"
+        },
+        "first": {
+          "label": "Goes first",
+          "duel": "Lowest health",
+          "ffa": "Lowest health",
+          "teams": "Lowest team total"
+        },
+        "battery": {
+          "label": "Battery token",
+          "duel": "Second player",
+          "ffa": "Everyone",
+          "teams": "Both on the second team"
+        },
+        "turns": {
+          "label": "Turn order",
+          "duel": "Alternate",
+          "ffa": "Clockwise",
+          "teams": "Teammates together"
+        },
+        "win": {
+          "label": "You win by",
+          "duel": "Crashing 3 of theirs",
+          "ffa": "3 victory points",
+          "teams": "Crashing 6 of theirs"
+        }
+      },
+      "note": "Draft changes how you build your squad, not how the game plays: you draft, then play by the rules of the format you chose.",
+      "draftLink": "Draft rules"
+    },
+    "facts": {
+      "players": "Players",
+      "length": "Length",
+      "lengthValue": "{minutes} min per player"
+    },
+    "rules": "{count} rules",
     "note": "Note",
     "strategy": "Strategy",
     "exit": "Look up a term in the rules reference →"
+  },
+  "competition": {
+    "hero": {
+      "crumb": "Competition rules",
+      "title": "Competition rules"
+    },
+    "art": {
+      "shredVsOnibaba": "Shred and Onibaba clash in a jungle clearing.",
+      "shogunateRivalry": "Benobasa and Iro trade blows in the high mountains of the shogunate at sunset."
+    },
+    "switch": {
+      "label": "Artwork",
+      "item": "Painting {n} of {total}"
+    },
+    "doc": {
+      "version": "Version",
+      "download": "Download PDF",
+      "pdfMeta": "{pages} pages · {size}"
+    },
+    "foot": {
+      "download": "Download the PDF",
+      "reference": "Look up a term in the rules reference"
+    }
   },
   "faq": {
     "hero": {
@@ -1483,6 +1562,7 @@
     },
     "wallpapers": {
       "count": "files",
+      "countOne": "file",
       "desktop": "Desktop wallpapers",
       "phone": "Phone wallpapers",
       "wallpaperAlt": "{name} wallpaper",
@@ -1508,6 +1588,9 @@
       "intro": "Box renders, social templates and logos, free to use in coverage. No email, no form, no approval step — credit Octothorpe.",
       "kitMeta": "files · zip",
       "zipVerb": "Download .zip",
+      "pdfVerb": "Download PDF",
+      "readOnline": "Read online",
+      "pages": "{pages} pages",
       "allFiles": "Every file, with sizes",
       "copy": "Copy",
       "copied": "Copied",
@@ -1531,7 +1614,7 @@
         },
         "event-materials": {
           "name": "Event materials",
-          "body": "Nothing here yet. Demo sheets and shelf material land in this card when they exist."
+          "body": "The competition rules for running a duel or tournament: competitive duels, the optional rules and how to run the event."
         },
         "logos": {
           "name": "Logos & wordmark",

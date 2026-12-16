@@ -8,3 +8,9 @@ const files = import.meta.glob<string>('/src/assets/patterns/*.webp', {
 export function patternUrl(name: string): string | null {
   return files[`/src/assets/patterns/${name}.webp`] ?? null;
 }
+
+/** Sets --learn-common, the neutral texture that ChamferPlate, TextureBand and the Learn pages' plates mask in. */
+export function learnTexture(): Record<'--learn-common', string> {
+  const common = patternUrl('common-texture');
+  return { '--learn-common': common ? `url(${common})` : 'none' };
+}
