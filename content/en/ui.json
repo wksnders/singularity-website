@@ -797,8 +797,24 @@
         }
       },
       "readAHand": {
-        "heading": "[PLACEHOLDER — How to read a Hand]",
-        "line": "A Hand card with each part labelled, explained when chosen, on its own and gripping a character. Design and copy still in progress."
+        "heading": "How to read a Hand.",
+        "lead": "Her Hands seize and disable parts of your characters while activating powerful Disassemblies.",
+        "modesLabel": "Show the Hand",
+        "modeOwn": "On its own",
+        "modeGrip": "Gripping",
+        "note": "A Hand grabbing a character is represented by it turning into a patch attached to that character.",
+        "handAlt": "A Hand card, Hand of Execution: cost 2, health 6. Target: Highest health. Gripping: if a character in this squad would be healed, that healing is reduced to 0.",
+        "stateOwn": "As a character",
+        "stateGrip": "As a patch",
+        "toGrip": "Show it gripping →",
+        "toOwn": "Show it on its own →",
+        "close": "Close",
+        "infoLabel": "What happens when a Hand becomes a patch",
+        "infoTitle": "Becoming a patch",
+        "infoBody": "Tokens on the Hand remain on the Hand while it is a patch. However, when a Hand starts gripping and turns into a patch, any patch that was attached to that Hand will be unattached before the Hand attaches to its grip target.",
+        "terms": {
+          "grip-step": "One of the steps in Calebrena’s Incursion phase."
+        }
       },
       "phase": {
         "heading": "[PLACEHOLDER — Her Incursion phase]",

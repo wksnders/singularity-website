@@ -12,13 +12,15 @@ withDefaults(
     rays?: boolean;
     rayStrength?: number;
     edgeSeed?: number;
+    /** Raises the content over the wire edge and edge cubes, for a pop-up that hangs past the band's foot. */
+    lifted?: boolean;
   }>(),
   { ground: 'plain' },
 );
 </script>
 
 <template>
-  <section :id="id" class="c-cal-band" :class="`c-cal-band--${ground}`" tabindex="-1" :aria-labelledby="labelledby">
+  <section :id="id" class="c-cal-band" :class="[`c-cal-band--${ground}`, { 'c-cal-band--lifted': lifted }]" tabindex="-1" :aria-labelledby="labelledby">
     <slot name="behind" />
     <GodRays v-if="rays" :strength="rayStrength" />
     <EdgeCube v-if="cube" />
@@ -60,5 +62,10 @@ withDefaults(
 .c-cal-band__wrap {
   position: relative;
   z-index: var(--z-above);
+}
+
+/* One over the wire edge and edge cubes, which sit at --z-top. */
+.c-cal-band--lifted > .c-cal-band__wrap {
+  z-index: calc(var(--z-top) + 1);
 }
 </style>

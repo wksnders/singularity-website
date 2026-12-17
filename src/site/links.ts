@@ -83,6 +83,8 @@ const PATHS_BOARD_COLUMN_WIDTHS = { avif: [158, 316], webp: [158, 316] };
 const PATHS_CARD_WIDTHS = { avif: [256, 416], webp: [256, 416] };
 const PATHS_PROGRAM_WIDTHS = { avif: [200, 400], webp: [200, 400] };
 const CALEBRENA_TABLE_WIDTHS = { avif: [240, 480], webp: [240, 480] };
+/** The Hand of Execution's card face, drawn at most 27rem wide. */
+const HAND_CARD_WIDTHS = { avif: [480, 960], webp: [480, 960] };
 const TRY_WIDTHS = { avif: [480, 960, 1200], webp: [480, 1200] };
 const HERO_ART_WIDTHS = { avif: [640, 1280, 1920, 2560, 3200], webp: [1280, 2560] };
 /** Rulebook diagrams on the Game Modes page, drawn at most about 22rem wide. */
@@ -108,6 +110,7 @@ const WIDTHS_BY_PREFIX: [string, { avif: number[]; webp: number[] }][] = [
   ['/incursions/paths-cards/', PATHS_CARD_WIDTHS],
   ['/incursions/paths-programs/', PATHS_PROGRAM_WIDTHS],
   ['/incursions/calebrena-table/', CALEBRENA_TABLE_WIDTHS],
+  ['/incursions/card-TI-071X-EN-', HAND_CARD_WIDTHS],
   ['/incursions/', INCURSION_WIDTHS],
   ['/try-it/', TRY_WIDTHS],
   ['/learn/modes/', MODES_DIAGRAM_WIDTHS],

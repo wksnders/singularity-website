@@ -101,6 +101,8 @@
   /* Calebrena's page: the isometric lattice she builds with, drawn finished and still as wire. */
   --pattern-lattice: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='69.28' height='120' viewBox='0 0 69.28 120'%3E%3Cg fill='none' stroke='%23f2f1fa' stroke-opacity='.07' stroke-width='1'%3E%3Cpath d='M0 20 34.64 0 69.28 20M0 20v40l34.64 20 34.64-20V20M34.64 40v40M0 20l34.64 20 34.64-20M0 60v40l34.64 20 34.64-20V60'/%3E%3C/g%3E%3C/svg%3E");
   --pattern-lattice-wire: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='69.28' height='120' viewBox='0 0 69.28 120'%3E%3Cg fill='none' stroke='%23f2f1fa' stroke-opacity='.2' stroke-width='1' stroke-dasharray='3 2'%3E%3Cpath d='M0 20 34.64 0 69.28 20M0 20v40l34.64 20 34.64-20V20M34.64 40v40M0 20l34.64 20 34.64-20M0 60v40l34.64 20 34.64-20V60'/%3E%3C/g%3E%3C/svg%3E");
+  /* "How to read a Hand": a faint field of white hexagon outlines, pointy-top, circumradius 18px. */
+  --pattern-hex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='31.18' height='54'%3E%3Cpath d='M15.59 0L31.18 9V27L15.59 36L0 27V9ZM15.59 36V54' fill='none' stroke='%23f2f1fa' stroke-opacity='.06' stroke-width='1'/%3E%3C/svg%3E");
   /* Her blocks' three faces, lit from above. */
   --color-block-top: #2a1a29;
   --color-block-left: #160c16;
@@ -122,6 +124,16 @@
   /* A crashed Hand: darkened, and slumped off its block. */
   --cal-crashed-filter: grayscale(1) brightness(0.3);
   --cal-crashed-fall: translateY(12%) rotate(8deg) scale(0.9);
+  /* Her cards in "How to read a Hand", with the gripped ring on the character a Hand grips. */
+  --radius-cal-card: 4.4% / 3.2%;
+  --shadow-cal-card: 0 0 0 1px rgba(255, 255, 255, 0.55), 0 0 1.25rem rgba(255, 255, 255, 0.22), 0 0 3rem rgba(255, 255, 255, 0.1), 0 1rem 2rem rgba(var(--rgb-shade), 0.55);
+  --shadow-cal-card-gripped: 0 0 0 2px rgba(var(--rgb-threat), 0.9), 0 0 2rem rgba(var(--rgb-threat), 0.55), 0 1.4rem 2.6rem rgba(var(--rgb-shade), 0.7);
+  /* Its pop-ups and their tooltips. */
+  --color-cal-popover: #14131f;
+  --color-cal-tooltip: #23212f;
+  --shadow-cal-popover: inset 0 0 0 1px rgba(var(--rgb-ink), 0.22), 0 0 0 1px rgba(var(--rgb-shade), 0.4), 0 1.4rem 3rem rgba(var(--rgb-shade), 0.7);
+  --glow-cal-popover: 0 0 2rem rgba(var(--rgb-threat), 0.18);
+  --shadow-cal-tooltip: inset 0 0 0 1px rgba(var(--rgb-ink), 0.25), 0 0.6rem 1.4rem rgba(var(--rgb-shade), 0.6);
   --color-palm-core: #ffd6e4;
 
   --color-line: rgba(242, 241, 250, 0.1);
@@ -242,6 +254,25 @@
   --dur-cal-fill-step: 18ms;
   /* The setup table's bastion tokens: each one's wait after the one before. */
   --dur-cal-token-step: 70ms;
+  /* "How to read a Hand": the gripping move's length, and each leg's start and end as fractions of it. */
+  --dur-cal-grip: 1800ms;
+  --cal-grip-note-out: 0.14;
+  --cal-grip-rise-from: 0.08;
+  --cal-grip-rise-to: 0.33;
+  --cal-grip-appear-from: 0.33;
+  --cal-grip-appear-to: 0.47;
+  /* She settles from this scale as she appears, and returns to it as she goes. */
+  --cal-grip-appear-scale: 1.04;
+  --cal-grip-vanish-from: 0.36;
+  --cal-grip-vanish-to: 0.5;
+  --cal-grip-tuck-from: 0.53;
+  --cal-grip-tuck-to: 0.8;
+  --cal-grip-note-in: 0.83;
+  --dur-cal-frame-grow: 300ms;
+  --dur-cal-frame-shrink: 350ms;
+  /* The frame's shrink waits for the character to have gone. */
+  --dur-cal-frame-wait: calc(var(--dur-cal-grip) * var(--cal-grip-vanish-to));
+  --dur-cal-sheet: 280ms;
   --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-linear: linear;

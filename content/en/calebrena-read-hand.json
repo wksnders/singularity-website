@@ -1,0 +1,35 @@
+[
+  {
+    "id": "cost",
+    "title": "Cost",
+    "body": "Not used while the Hand is a character. As a patch, this is the cost of that patch.",
+    "bodyGripping": "While Gripping, the Hand is an attached patch. This is the cost of that patch."
+  },
+  {
+    "id": "target",
+    "title": "Target",
+    "body": "Used during the {grip-step|Grip step} while the Hand is a character. It takes hold of the character in the current squad that its Target names, skipping any already gripped.",
+    "bodyGripping": "Not used while gripping. Target only picks which character the Hand takes hold of during the {grip-step|Grip step}. While gripping, a Hand only targets the character it is gripping."
+  },
+  {
+    "id": "gripping",
+    "title": "Gripping",
+    "body": "Not used while the Hand is a character. What it does to your squad while it holds on. Hand of Execution stops any healing in your squad.",
+    "bodyGripping": "What it does to your squad while it holds on. Hand of Execution stops any healing in your squad."
+  },
+  {
+    "id": "health",
+    "title": "Health",
+    "body": "A Hand crashes when its damage equals its health, gripping or not. It goes to the bottom of the Hand stack, and Calebrena loses a bastion token."
+  },
+  {
+    "id": "owner",
+    "title": "Whose it is",
+    "body": "Every Hand belongs to Calebrena’s encounter."
+  },
+  {
+    "id": "state",
+    "body": "Assigned to a player, it sits in that player’s squad of Hands and can be targeted as a character. Programs that target its squad hit it too, and players may target Hands regardless of what player the Hand is assigned to.",
+    "bodyGripping": "Tucked behind the character it is gripping, only its top shows, similar to other patches. Once attached, the Hand can now only be targeted as a patch."
+  }
+]

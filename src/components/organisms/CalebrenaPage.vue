@@ -3,6 +3,7 @@ import { computed, nextTick, ref } from 'vue';
 import CalebrenaFlight from '@/components/molecules/CalebrenaFlight.vue';
 import CalebrenaPlaceholder from '@/components/molecules/CalebrenaPlaceholder.vue';
 import CalebrenaBastion from '@/components/organisms/CalebrenaBastion.vue';
+import CalebrenaReadHand from '@/components/organisms/CalebrenaReadHand.vue';
 import CalebrenaRules from '@/components/organisms/CalebrenaRules.vue';
 import CalebrenaSendoff from '@/components/organisms/CalebrenaSendoff.vue';
 import CalebrenaSetup from '@/components/organisms/CalebrenaSetup.vue';
@@ -31,7 +32,7 @@ async function toBreaker() {
     <CalebrenaBastion v-model:players="players" @to-breaker="toBreaker" />
     <CalebrenaFlight />
     <CalebrenaSetup :players="players" />
-    <CalebrenaPlaceholder id="read-a-hand" copy="readAHand" ground="alt" :edge-seed="1" />
+    <CalebrenaReadHand />
     <CalebrenaPlaceholder id="phase" copy="phase" ground="plain" :edge-seed="2" />
     <CalebrenaRules ref="rules" v-model:phase="phase" />
     <CalebrenaStory :ai-id="aiId" />

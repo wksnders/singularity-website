@@ -2,7 +2,7 @@
 import CalebrenaBand from '@/components/molecules/CalebrenaBand.vue';
 import { t } from '@/content';
 
-defineProps<{ id: string; copy: 'readAHand' | 'phase'; ground: 'plain' | 'alt'; edgeSeed: number }>();
+defineProps<{ id: string; copy: 'phase'; ground: 'plain' | 'alt'; edgeSeed: number }>();
 </script>
 
 <template>

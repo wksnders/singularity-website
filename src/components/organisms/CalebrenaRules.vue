@@ -68,7 +68,7 @@ defineExpose({ showPhase });
             :ref="(el) => (phaseEls[i] = el as HTMLElement)"
             type="button"
             class="c-cal-rules__phase"
-            :aria-pressed="phase === p"
+            :aria-current="phase === p ? 'true' : undefined"
             @click="phase = p"
           >
             {{ t(`incursion.calebrena.rules.phases.${p}`) }}
@@ -196,7 +196,7 @@ defineExpose({ showPhase });
     color var(--dur-2);
 }
 
-.c-cal-rules__phase[aria-pressed='true'] {
+.c-cal-rules__phase[aria-current='true'] {
   background: var(--color-ink);
   color: var(--color-bg);
 }
@@ -371,7 +371,7 @@ defineExpose({ showPhase });
     box-shadow: inset 0 -0.1875rem 0 Highlight;
   }
 
-  .c-cal-rules__phase[aria-pressed='true'] {
+  .c-cal-rules__phase[aria-current='true'] {
     forced-color-adjust: none;
     background: Highlight;
     color: HighlightText;
