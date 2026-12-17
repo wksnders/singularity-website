@@ -765,7 +765,7 @@
         "statsOne": "{left} bastion token left; {hp} health, {perPlayer} per player.",
         "statsMany": "{left} bastion tokens left; {hp} health, {perPlayer} per player.",
         "story": "Read her story ↓",
-        "lore": "[PLACEHOLDER — two or three lines on what she becomes once her bastion is gone, and what that means for the squads still standing]",
+        "lore": "With every defensive firewall torn away, self-preservation has become priority alpha. Reality preservation protocols are now released. Prepare to face the World Breaker.",
         "toBreaker": "The World Breaker phase ↓",
         "again": "↺ Start again",
         "liveCrash": "{name} crashed. {left} bastion left.",
