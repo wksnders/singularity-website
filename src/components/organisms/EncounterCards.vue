@@ -137,10 +137,10 @@ const HANDS_STACKED: HandPlace[] = [
   { key: 'TI-073X', x: 319.3, y: 61.9, width: 189.5, turn: 2, front: false },
   { key: 'TI-070X', x: 488.7, y: 69.3, width: 151, turn: 14, front: true },
   { key: 'TI-069X', x: 77.1, y: 220.1, width: 186.1, turn: -44, front: false },
-  { key: 'TI-071X', x: 91.7, y: 364.8, width: 183, turn: -30, front: true, flip: true },
+  { key: 'TI-075X', x: 91.7, y: 364.8, width: 171.5, turn: -14, front: true },
   { key: 'TI-074X', x: 562.5, y: 221.5, width: 161.7, turn: 5, front: true, flip: true },
   { key: 'TI-076X', x: 574.9, y: 379.1, width: 183.6, turn: 16, front: true },
-  { key: 'TI-075X', x: 550.1, y: 509.5, width: 171.5, turn: -14, front: true },
+  { key: 'TI-071X', x: 550.1, y: 509.5, width: 183, turn: -30, front: true, flip: true },
 ];
 
 function placeVars(arrangement: 'wide' | 'stacked', table: HandPlace[], key: HandKey) {
@@ -542,11 +542,12 @@ const POINTER: Record<string, { move: (event: PointerEvent) => void; leave?: () 
   container-type: inline-size;
 }
 
+/* Starts under the badge's centre, as the badge's column paints over the art, so the two meet with no gap. */
 .c-enc__art .c-enc__spine {
   z-index: 40;
   top: auto;
   bottom: 0;
-  left: 7.25rem;
+  left: 3.75rem;
   transform: translateY(50%);
 }
 
