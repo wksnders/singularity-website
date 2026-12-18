@@ -124,6 +124,20 @@
   /* A crashed Hand: darkened, and slumped off its block. */
   --cal-crashed-filter: grayscale(1) brightness(0.3);
   --cal-crashed-fall: translateY(12%) rotate(8deg) scale(0.9);
+  /* Her bastion's ring on phones: its widest, then her card, her turned card, a seat and a token as shares of it, then a Hand's glow under the pointer or focus. */
+  --width-cal-ring: 23rem;
+  --cal-ring-card: 38%;
+  /* 12rem at the widest ring, the phone width in her card's image sizes. */
+  --cal-ring-card-breaker: 52%;
+  --cal-ring-seat: 19%;
+  --cal-ring-token: 9.5%;
+  --filter-cal-ring-hover: drop-shadow(0 0 0.9rem rgba(var(--rgb-threat), 0.95)) brightness(1.15);
+  /* The middle of her picture, in % of the square ring: 34% down her card, which is --cal-ring-card wide, 670 / 480 as tall, and centred on the ring. */
+  --cal-ring-picture-y: calc(50% - var(--cal-ring-card) * 670 / 480 * 0.16);
+  /* A Hand's scale at the end of the ring's leaving. */
+  --cal-ring-leave-scale: 0.55;
+  /* Her bands' extra top on phones when one has an edge cube, so its heading clears that cube's dashed satellites and the wire edge above by 1rem. */
+  --band-y-cal-cube-phone: 3rem;
   /* Her cards in "How to read a Hand", with the gripped ring on the character a Hand grips. */
   --radius-cal-card: 4.4% / 3.2%;
   --shadow-cal-card: 0 0 0 1px rgba(255, 255, 255, 0.55), 0 0 1.25rem rgba(255, 255, 255, 0.22), 0 0 3rem rgba(255, 255, 255, 0.1), 0 1rem 2rem rgba(var(--rgb-shade), 0.55);
@@ -272,6 +286,9 @@
   --dur-cal-slow: 900ms;
   --dur-cal-reveal: 1200ms;
   --dur-cal-sway: 16s;
+  /* Her ring of Hands leaving on phones as she turns: each Hand's fade, and the delay from one seat to the next. */
+  --dur-cal-ring-leave: 450ms;
+  --dur-cal-ring-step: 45ms;
   --dur-cal-wire-settle: 250ms;
   /* A wire edge's filling cubes: the first one's wait, then one step per place in its scattered order. */
   --dur-cal-fill-first: 80ms;

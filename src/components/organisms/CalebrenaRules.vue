@@ -362,6 +362,31 @@ defineExpose({ showPhase });
   .c-cal-rules__step::after {
     left: calc(2.2rem - 3px);
   }
+
+  /* Its four tabs sit two by two, so none wraps onto a line of its own. */
+  .c-cal-rules__tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .c-cal-rules__tab {
+    width: 100%;
+  }
+
+  .c-cal-rules__phases {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+    container-type: inline-size;
+  }
+
+  /* 4.5cqi fits "Transformation", the longest label at 6.8em, in its third of the switch at any text size. */
+  .c-cal-rules__phase {
+    padding-inline: 0;
+    font-size: min(0.85rem, 4.5cqi);
+    white-space: nowrap;
+  }
 }
 
 /* Forced colours drop box-shadows and flatten fills, so the open tab and the chosen phase take the system highlight. */

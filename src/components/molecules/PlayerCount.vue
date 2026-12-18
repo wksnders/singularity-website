@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import { t } from '@/content';
 
-defineProps<{ modelValue: number }>();
+defineProps<{
+  modelValue: number;
+  /** On phones the control fills its column, up to 22rem, as four equal buttons, each at the 44px floor. */
+  stretch?: boolean;
+}>();
 defineEmits<{ 'update:modelValue': [players: number] }>();
 
 const PLAYERS = [1, 2, 3, 4];
 </script>
 
 <template>
-  <div class="c-players" role="group" :aria-label="t('incursion.common.players')">
+  <div class="c-players" :class="{ 'c-players--stretch': stretch }" role="group" :aria-label="t('incursion.common.players')">
     <button
       v-for="n in PLAYERS"
       :key="n"
@@ -57,6 +61,26 @@ const PLAYERS = [1, 2, 3, 4];
 .c-players__count[aria-current='true'] {
   background: var(--color-ink);
   color: var(--color-bg);
+}
+
+@media (max-width: 47.99em) {
+  .c-players--stretch {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    max-width: 22rem;
+  }
+
+  .c-players--stretch .c-players__count {
+    min-height: 2.75rem;
+    padding-inline: 0;
+    font-size: 0.95rem;
+  }
+
+  /* The buttons are full size here, so the enlarged hit area would only overlap the next one. */
+  .c-players--stretch .c-players__count::after {
+    content: none;
+  }
 }
 
 /* Forced colours flatten the chosen chip's fill into the page, so it takes the system highlight. */

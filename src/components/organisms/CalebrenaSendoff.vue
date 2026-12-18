@@ -91,7 +91,7 @@ useScrollFrame(() => [root.value], () => {
         </dl>
         <div class="c-cal-sendoff__ways">
           <UiButton variant="primary" :link="outbound('buy')">{{ t('chrome.buy') }}</UiButton>
-          <TextLink v-for="ai in others" :key="ai.id" :to="to('incursion', { aiId: ai.id })">
+          <TextLink v-for="ai in others" :key="ai.id" :to="to('incursion', { aiId: ai.id })" pill-on-phone>
             {{ t(`incursion.calebrena.sendoff.face.${ai.id}`) }}
           </TextLink>
         </div>
@@ -275,6 +275,16 @@ useScrollFrame(() => [root.value], () => {
   align-items: center;
   gap: var(--space-3) var(--space-6);
   margin-top: var(--space-8);
+}
+
+@media (max-width: 47.99em) {
+  .c-cal-sendoff__ways {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+    max-width: 22rem;
+    margin-inline: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce), print {

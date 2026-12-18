@@ -2,15 +2,26 @@
 import BaseLink from '@/components/atoms/BaseLink.vue';
 import type { RouteLocationRaw } from 'vue-router';
 
-withDefaults(defineProps<{ to: RouteLocationRaw; tone?: 'quiet' | 'accent'; size?: 's' | 'm' | 'l'; arrow?: boolean }>(), {
-  tone: 'quiet',
-  size: 's',
-  arrow: false,
-});
+withDefaults(
+  defineProps<{
+    to: RouteLocationRaw;
+    tone?: 'quiet' | 'accent';
+    size?: 's' | 'm' | 'l';
+    arrow?: boolean;
+    /** Below 47.99em the link draws as an outlined pill, for a stack of buttons on a phone. */
+    pillOnPhone?: boolean;
+  }>(),
+  {
+    tone: 'quiet',
+    size: 's',
+    arrow: false,
+    pillOnPhone: false,
+  },
+);
 </script>
 
 <template>
-  <BaseLink class="c-text-link" :class="[`c-text-link--${tone}`, `c-text-link--${size}`]" :to="to"
+  <BaseLink class="c-text-link" :class="[`c-text-link--${tone}`, `c-text-link--${size}`, { 'c-text-link--pill-phone': pillOnPhone }]" :to="to"
     ><span class="c-text-link__words"><slot /></span><span v-if="arrow" aria-hidden="true">&nbsp;→</span></BaseLink
   >
 </template>
@@ -70,5 +81,28 @@ withDefaults(defineProps<{ to: RouteLocationRaw; tone?: 'quiet' | 'accent'; size
 
 .c-text-link--accent:hover {
   color: var(--color-ink-bright);
+}
+
+/* Drawn as UiButton's secondary variant is, and placed last so it outranks the tone and size above. */
+@media (max-width: 47.99em) {
+  .c-text-link--pill-phone {
+    justify-content: center;
+    min-height: 3rem;
+    padding-inline: var(--space-6);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-pill);
+    font-size: var(--size-body);
+    color: var(--color-ink);
+    transition: background var(--dur-2) var(--ease-out);
+  }
+
+  .c-text-link--pill-phone .c-text-link__words {
+    text-decoration: none;
+  }
+
+  .c-text-link--pill-phone:hover {
+    background: rgba(var(--rgb-ink), 0.08);
+    color: var(--color-ink);
+  }
 }
 </style>

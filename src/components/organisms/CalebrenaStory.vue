@@ -90,6 +90,13 @@ const show = (i: number) => (shown.value = new Set(shown.value).add(i));
   color: var(--color-ink);
 }
 
+@media (max-width: 47.99em) {
+  .c-cal-story__plate {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce), print {
   .c-cal-story__plate {
     opacity: 1;

@@ -20,7 +20,7 @@ withDefaults(
 </script>
 
 <template>
-  <section :id="id" class="c-cal-band" :class="[`c-cal-band--${ground}`, { 'c-cal-band--lifted': lifted }]" tabindex="-1" :aria-labelledby="labelledby">
+  <section :id="id" class="c-cal-band" :class="[`c-cal-band--${ground}`, { 'c-cal-band--cube': cube, 'c-cal-band--lifted': lifted }]" tabindex="-1" :aria-labelledby="labelledby">
     <slot name="behind" />
     <GodRays v-if="rays" :strength="rayStrength" />
     <EdgeCube v-if="cube" />
@@ -62,6 +62,12 @@ withDefaults(
 .c-cal-band__wrap {
   position: relative;
   z-index: var(--z-above);
+}
+
+@media (max-width: 47.99em) {
+  .c-cal-band--cube {
+    padding-top: calc(var(--band-y) + var(--band-y-cal-cube-phone));
+  }
 }
 
 /* One over the wire edge and edge cubes, which sit at --z-top. */

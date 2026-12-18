@@ -1,3 +1,4 @@
+import { PHONE } from '@/composables/useMediaQuery';
 import { calebrena, calebrenaHeroArt, rogueAIById } from '@/data/universe';
 import type { HandKey } from '@/data/universe';
 
@@ -24,5 +25,16 @@ export const SEATED_HANDS = calebrena.hands.flatMap((hand, i) => {
   return art ? [{ ...hand, art, letter: letters[i] ?? '' }] : [];
 });
 
-/** The rack seats' image sizes, shared by the flight's seats since they land at the rack's size, and kept in step with .c-cal-bastion__seat's max-width, wide and on phones. */
-export const RACK_SEAT_SIZES = '(max-width: 47.99em) 5.5rem, 7rem';
+/** Shared by the flight's seats, which land at rack size, and kept in step with --cal-ring-seat of a --width-cal-ring ring inside both --gutters on phones and .c-cal-bastion__seat's max-width wide. */
+export const RACK_SEAT_SIZES = `${PHONE} min(calc((100vw - 2.5rem) * 0.19), 4.4rem), 7rem`;
+
+/* Her ring of Hands on phones, in degrees (0° right, 90° down) and % of the ring's width, from C at the bottom left round to A at the bottom right, so no letter crosses another in flight. */
+const RING_FROM = 110;
+const RING_STEP = 40;
+const RING_RADIUS = 41;
+
+/** Seat i's centre on the ring, in % of the ring's width from its top left. */
+export function ringSeat(i: number) {
+  const a = ((RING_FROM + RING_STEP * i) * Math.PI) / 180;
+  return { x: 50 + RING_RADIUS * Math.cos(a), y: 50 + RING_RADIUS * Math.sin(a) };
+}

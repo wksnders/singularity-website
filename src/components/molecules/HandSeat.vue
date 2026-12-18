@@ -12,6 +12,10 @@ const props = withDefaults(
     letter: string;
     sizes: string;
     plate?: boolean;
+    /** Below 47.99em, hides the letter block so the seat shows only its Hand's art. */
+    ring?: boolean;
+    /** Flying into the ring, the block centres on the hand box at --letter of the seat's width and --letter-show opacity, and the Hand scales by --hand-scale and drops by --hand-dy. */
+    curl?: boolean;
     crashed?: boolean;
     hit?: boolean;
   }>(),
@@ -28,7 +32,7 @@ const style = computed(() => {
 </script>
 
 <template>
-  <component :is="as" class="c-hand-seat" :class="{ 'c-hand-seat--plate': plate, 'is-crashed': crashed, 'is-hit': hit }" :style="style">
+  <component :is="as" class="c-hand-seat" :class="{ 'c-hand-seat--plate': plate, 'c-hand-seat--ring': ring, 'c-hand-seat--curl': curl, 'is-crashed': crashed, 'is-hit': hit }" :style="style">
     <span class="c-hand-seat__hand" aria-hidden="true">
       <picture>
         <source v-for="source in sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="sizes" />
@@ -172,6 +176,32 @@ const style = computed(() => {
   60% {
     transform: none;
     filter: brightness(2.6) drop-shadow(0 0 1.2rem rgba(var(--rgb-threat), 1));
+  }
+}
+
+.c-hand-seat--curl .c-hand-seat__block {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 100%;
+  translate: 0 -50%;
+  scale: var(--letter, 1);
+  opacity: var(--letter-show, 1);
+}
+
+.c-hand-seat--curl .c-hand-seat__hand {
+  translate: 0 var(--hand-dy, 0);
+  scale: var(--hand-scale, 1);
+}
+
+@media (max-width: 47.99em) {
+  .c-hand-seat--ring .c-hand-seat__block {
+    display: none;
+  }
+
+  .c-hand-seat--ring:not([aria-disabled='true']):hover .c-hand-seat__hand img,
+  .c-hand-seat--ring:focus-visible .c-hand-seat__hand img {
+    filter: var(--filter-cal-ring-hover);
   }
 }
 
