@@ -755,9 +755,6 @@
         "crash": "Crash {name}, {health} health",
         "crashed": "{name}, crashed",
         "cardOpen": "Enlarge her card",
-        "dialogLabel": "Calebrena’s card",
-        "cardAltBuilder": "Calebrena, World Builder: her character card.",
-        "cardAltBreaker": "Calebrena, World Breaker: her character card.",
         "healthLabel": "Health",
         "health": "{label} grows with your table: {perPlayer} per player.",
         "bastionLabel": "Bastion",
@@ -817,8 +814,34 @@
         }
       },
       "phase": {
-        "heading": "[PLACEHOLDER — Her Incursion phase]",
-        "line": "After your turn, her Hands take hold: a playable demo of her World Builder phase. Design still in progress."
+        "heading": "Every turn ends in her Hands.",
+        "line": "Watch her Incursion phase play out.",
+        "play": "Play her Incursion phase",
+        "pause": "Pause",
+        "resume": "Resume",
+        "again": "Play again",
+        "restart": "Restart",
+        "toRules": "Or read every step of her phases in the rules below",
+        "next": "Next turn",
+        "cards": {
+          "evocation": "Evocation",
+          "handStack": "Hand stack",
+          "disassembly": "Disassembly",
+          "malfactor": "Malfactor"
+        },
+        "rows": {
+          "hands": "Your Hands",
+          "squad": "Your squad"
+        },
+        "captions": {
+          "initialize": "Calebrena initializes, and since it’s the first turn, no Hands are active yet.",
+          "grip": "Likewise, with no Hands active, none can grip yet.",
+          "disassembly": "With nothing gripping, no Disassembly runs either.",
+          "assembly": "You have no Hands yet, so you draw the top Hand of the Hand stack: {hand}. It’s assigned to you.",
+          "update": "Calebrena and {hand} update and ready.",
+          "escalation": "Calebrena’s defensive firewall bastion remains strong and her World Breaker form remains dormant… for now.",
+          "next": "Next turn, {hand} grips the character with the highest health: {character}."
+        }
       },
       "rules": {
         "heading": "Calebrena’s rules.",

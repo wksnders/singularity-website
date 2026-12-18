@@ -10,6 +10,7 @@ import { useTabs } from '@/composables/useTabs';
 import { t } from '@/content';
 import { CALEBRENA_PHASES, calebrenaRules } from '@/site/calebrena';
 import type { CalebrenaPhase } from '@/site/calebrena';
+import { afterGlide } from '@/site/glide';
 
 const TABS = ['phase', 'term', 'hand', 'case'] as const;
 
@@ -23,12 +24,12 @@ const { openIds, allOpen, onToggle, toggleAll } = useAllOpen(() => cases.value.m
 
 const phaseEls: HTMLElement[] = [];
 
-/** Opens "Her phases" on `to`, and puts focus on its phase button without scrolling. */
+/** Opens "Her phases" on `to`, then puts focus on its phase button once the calling link's glide has landed, as landing focuses the section; a glide the reader interrupts leaves focus alone. */
 async function showPhase(to: CalebrenaPhase) {
   open.value = 'phase';
   phase.value = to;
   await nextTick();
-  phaseEls[CALEBRENA_PHASES.indexOf(to)]?.focus({ preventScroll: true });
+  if (await afterGlide()) phaseEls[CALEBRENA_PHASES.indexOf(to)]?.focus({ preventScroll: true });
 }
 
 defineExpose({ showPhase });

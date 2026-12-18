@@ -1,5 +1,6 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import type { Ref } from 'vue';
+import { useStepDemo } from '@/composables/useStepDemo';
 import { t } from '@/content';
 import { pathById, paths, pathsRules, slotted } from '@/site/paths';
 import type { SquadDeal } from '@/site/paths';
@@ -38,20 +39,32 @@ export interface Caption {
 
 export const squadName = (i: number) => t(`incursion.paths.squads.${SQUAD_KEYS[i]}`);
 
-/** The Incursion phase demo: one step every STEP_MS from the Assault deck's draw to Ready. Pause holds the step; Play resumes it; Restart replays the same draw from its first step. */
+/** The Paths Incursion phase demo on `useStepDemo`, from the Assault deck's draw to Ready, where Restart replays the same draw. */
 export function usePhaseDemo(deal: Readonly<Ref<SquadDeal>>) {
-  const step = ref(0);
   const drawn = ref<string | null>(null);
-  const playing = ref(false);
-  const finished = ref(false);
   const fading = ref(false);
-  /* Becomes true on the first Play and stays: the plaque then keeps the height of a playing phase, so it never shrinks under the reader without input. */
-  const opened = ref(false);
-  let timer: ReturnType<typeof setInterval> | undefined;
   let settle: ReturnType<typeof setTimeout> | undefined;
 
-  const live = computed(() => step.value >= 1 && step.value < LAST_STEP);
-  const paused = computed(() => !playing.value && live.value);
+  /* Play after the end, or during the closing wait, starts a new phase with a new draw. */
+  const demo = useStepDemo({
+    last: LAST_STEP,
+    stepMs: STEP_MS,
+    labels: {
+      play: 'incursion.paths.fight.play',
+      pause: 'incursion.paths.fight.pause',
+      resume: 'incursion.paths.fight.resume',
+      again: 'incursion.paths.fight.again',
+      restart: 'incursion.paths.fight.restart',
+    },
+    onStart: () => {
+      clearTimeout(settle);
+      fading.value = false;
+      drawn.value = paths[Math.floor(Math.random() * paths.length)].id;
+    },
+    onEnd: settleLater,
+  });
+  const { step, playing, paused, finished, opened, live, label, restartLabel, toggle, restart } = demo;
+
   const priority = computed(() => (drawn.value ? deal.value.findIndex((squad) => squad.includes(drawn.value as string)) : -1));
   const order = computed(() => {
     const d = drawn.value;
@@ -100,18 +113,6 @@ export function usePhaseDemo(deal: Readonly<Ref<SquadDeal>>) {
     return c ? `${c.before}${c.path}${c.after}${c.aside ? ` ${c.aside}` : ''}` : '';
   });
 
-  const label = computed(() => {
-    if (playing.value) return t('incursion.paths.fight.pause');
-    if (paused.value) return t('incursion.paths.fight.resume');
-    return finished.value ? t('incursion.paths.fight.again') : t('incursion.paths.fight.play');
-  });
-
-  function stopTimer() {
-    clearInterval(timer);
-    timer = undefined;
-    playing.value = false;
-  }
-
   function settleLater() {
     clearTimeout(settle);
     const words = spoken.value.trim().split(/\s+/).length;
@@ -119,56 +120,21 @@ export function usePhaseDemo(deal: Readonly<Ref<SquadDeal>>) {
       fading.value = true;
       settle = setTimeout(() => {
         fading.value = false;
-        step.value = 0;
+        demo.idle();
       }, FADE_MS);
     }, Math.max(MIN_READ_MS, words * MS_PER_WORD) + LINGER_MS);
   }
 
-  function run() {
-    playing.value = true;
-    timer = setInterval(() => {
-      step.value += 1;
-      if (step.value < LAST_STEP) return;
-      stopTimer();
-      finished.value = true;
-      settleLater();
-    }, STEP_MS);
-  }
-
-  /** Play, Pause or Resume, by state. Play after the end, or during the closing wait, starts a new phase. */
-  function toggle() {
-    if (playing.value) return stopTimer();
-    if (paused.value) return run();
-    clearTimeout(settle);
-    fading.value = false;
-    opened.value = true;
-    finished.value = false;
-    drawn.value = paths[Math.floor(Math.random() * paths.length)].id;
-    step.value = 1;
-    run();
-  }
-
-  function restart() {
-    stopTimer();
-    step.value = 1;
-    run();
-  }
-
   function reset() {
     clearTimeout(settle);
-    stopTimer();
     fading.value = false;
-    finished.value = false;
     drawn.value = null;
-    step.value = 0;
+    demo.reset();
   }
 
   watch(deal, reset);
 
-  onBeforeUnmount(() => {
-    clearInterval(timer);
-    clearTimeout(settle);
-  });
+  onBeforeUnmount(() => clearTimeout(settle));
 
-  return { step, drawn, playing, paused, finished, fading, opened, live, priority, order, readout, caption, sizers, spoken, label, toggle, restart };
+  return { step, drawn, playing, paused, finished, fading, opened, live, priority, order, readout, caption, sizers, spoken, label, restartLabel, toggle, restart };
 }

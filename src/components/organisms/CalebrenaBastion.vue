@@ -3,14 +3,18 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { ComponentPublicInstance } from 'vue';
 import TextLink from '@/components/atoms/TextLink.vue';
 import CalebrenaBand from '@/components/molecules/CalebrenaBand.vue';
-import CalebrenaCardDialog from '@/components/molecules/CalebrenaCardDialog.vue';
 import HandSeat from '@/components/molecules/HandSeat.vue';
+import MissingCardNote from '@/components/molecules/MissingCardNote.vue';
 import PlayerCount from '@/components/molecules/PlayerCount.vue';
+import CardDetail from '@/components/organisms/CardDetail.vue';
+import { useCardParam } from '@/composables/useCardParam';
 import { useCalebrenaRow } from '@/composables/useCalebrenaRow';
 import { t } from '@/content';
 import { BOSS_PAINTING_HEIGHT_AT_960, bossCardFace, bosses, calebrena, calebrenaTableArt } from '@/data/universe';
 import { tokenMs } from '@/site/calebrena';
 import { RACK_SEAT_SIZES, SEATED_HANDS } from '@/site/calebrenaRow';
+import { cardBySlug } from '@/site/cards';
+import { plainClick } from '@/site/glide';
 import { asset, pictureSources } from '@/site/links';
 import { slotted } from '@/site/paths';
 
@@ -21,7 +25,9 @@ const emit = defineEmits<{ 'to-breaker': [] }>();
 const RING_RADIUS = 44;
 
 const hands = SEATED_HANDS;
+/* Her two faces by printed card ID, World Builder first, with the card-detail slug each opens. */
 const sides = (['TI-007X-EN', 'TI-008X-EN'] as const).map((id) => bossCardFace(id, 480));
+const SIDE_SLUGS = ['calebrena-world-builder', 'calebrena-world-breaker'] as const;
 const cardSources = sides.map((src) => pictureSources(src));
 const breakerArt = bosses.find((b) => b.id === 'calebrena-world-breaker')?.art.src ?? null;
 const breakerSources = pictureSources(breakerArt);
@@ -36,7 +42,14 @@ const breaker = ref(false);
 const flashing = ref(false);
 const changed = ref(false);
 const live = ref('');
-const cardOpen = ref(false);
+/* Her card opens in the site's card detail, by `?card=`, on whichever side she shows. */
+const cardParam = useCardParam({ isKnown: (slug) => Boolean(cardBySlug(slug)) });
+const zoomedRow = computed(() => (cardParam.slug.value ? cardBySlug(cardParam.slug.value) : null));
+
+/* A modified click opens the rules in a new tab, so this tab's rules stay as they are. */
+function toBreaker(event: MouseEvent) {
+  if (plainClick(event)) emit('to-breaker');
+}
 /* Her World Breaker art mounts once this is true, after the first Hand is hit. */
 const primed = ref(false);
 
@@ -179,6 +192,8 @@ onBeforeUnmount(() => {
     </ul>
     <p id="bastion-caption" class="c-cal-bastion__caption">{{ t('incursion.calebrena.bastion.caption') }}</p>
 
+    <MissingCardNote class="c-cal-bastion__missing" :slug="cardParam.missing.value" @dismiss="cardParam.dismissMissing()" />
+
     <div class="c-cal-bastion__group">
       <div class="c-cal-bastion__altar">
         <div class="c-cal-bastion__ring" aria-hidden="true">
@@ -188,7 +203,7 @@ onBeforeUnmount(() => {
           </picture>
         </div>
         <div class="c-cal-bastion__card">
-          <button type="button" class="c-cal-bastion__open" aria-haspopup="dialog" :aria-label="t('incursion.calebrena.bastion.cardOpen')" @click="cardOpen = true">
+          <button type="button" class="c-cal-bastion__open" aria-haspopup="dialog" :aria-label="t('incursion.calebrena.bastion.cardOpen')" @click="cardParam.openCard(SIDE_SLUGS[breaker ? 1 : 0])">
             <span class="c-cal-bastion__flip">
               <picture v-for="(src, i) in sides.slice(0, primed ? 2 : 1)" :key="src" class="c-cal-bastion__side" :class="`c-cal-bastion__side--${i ? 'back' : 'front'}`">
                 <source v-for="source in cardSources[i]" :key="source.type" :type="source.type" :srcset="source.srcset" sizes="(max-width: 47.99em) 9rem, 11.5rem" />
@@ -208,7 +223,7 @@ onBeforeUnmount(() => {
         </h2>
         <div v-if="breaker" class="c-cal-bastion__turned">
           <p class="c-cal-bastion__lore">{{ t('incursion.calebrena.bastion.lore') }}</p>
-          <TextLink :to="{ hash: '#rules' }" @click="emit('to-breaker')">{{ t('incursion.calebrena.bastion.toBreaker') }}</TextLink>
+          <TextLink :to="{ hash: '#rules' }" @click="toBreaker">{{ t('incursion.calebrena.bastion.toBreaker') }}</TextLink>
           <button type="button" class="c-cal-bastion__again" @click="restart">{{ t('incursion.calebrena.bastion.again') }}</button>
         </div>
         <p class="l-sr-only" aria-live="polite">{{ live }}</p>
@@ -238,12 +253,12 @@ onBeforeUnmount(() => {
     </div>
   </CalebrenaBand>
 
-  <CalebrenaCardDialog
-    :open="cardOpen"
-    :src="asset(sides[breaker ? 1 : 0])"
-    :sources="cardSources[breaker ? 1 : 0]"
-    :alt="t(breaker ? 'incursion.calebrena.bastion.cardAltBreaker' : 'incursion.calebrena.bastion.cardAltBuilder')"
-    @close="cardOpen = false"
+  <CardDetail
+    :open="cardParam.open.value"
+    :row="zoomedRow"
+    :printing="cardParam.printing.value"
+    @close="cardParam.close()"
+    @printing="cardParam.setPrinting($event)"
   />
 </template>
 
@@ -315,6 +330,11 @@ onBeforeUnmount(() => {
   text-align: center;
   color: var(--color-ink-muted);
   transition: opacity var(--dur-4);
+}
+
+.c-cal-bastion__missing {
+  justify-content: center;
+  margin: 0 auto clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .c-cal-bastion.is-breaker .c-cal-bastion__caption {

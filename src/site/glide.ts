@@ -1,6 +1,6 @@
 /* Scrolls to a location; any wheel, touch, key or press during a glide interrupts it and hands control back. */
 import { readonly, ref } from 'vue';
-import { prefersReducedMotion } from '@/composables/useMediaQuery';
+import { prefersReducedMotion, viewHeight } from '@/composables/useMediaQuery';
 import { easeCamera } from '@/site/easing';
 
 const MIN_MS = 600;
@@ -108,9 +108,13 @@ function glideTo(target: Target, instant: boolean, alive: () => boolean): Promis
   return current;
 }
 
-export async function glideToElement(el: HTMLElement, instant = false): Promise<boolean> {
+/** `align: 'end'` brings the element's foot to the window's foot instead of its top under the nav, and `focus: false` leaves focus where it is. */
+export async function glideToElement(el: HTMLElement, instant = false, { focus = true, align = 'start' }: { focus?: boolean; align?: 'start' | 'end' } = {}): Promise<boolean> {
   const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-  const target = () => el.getBoundingClientRect().top + window.scrollY - margin + heldFor(el);
+  const target =
+    align === 'end'
+      ? () => el.getBoundingClientRect().bottom + window.scrollY - viewHeight() + heldFor(el)
+      : () => el.getBoundingClientRect().top + window.scrollY - margin + heldFor(el);
   const arrived = await glideTo(target, instant, () => el.isConnected);
   /* A cold deep link lands before the web fonts swap in and move everything above it; it lands again unless the reader has scrolled since. */
   if (arrived && instant && document.fonts.status !== 'loaded') {
@@ -118,7 +122,7 @@ export async function glideToElement(el: HTMLElement, instant = false): Promise<
       if (!raf && el.isConnected && Math.abs(window.scrollY - jumpedTo) <= 1) settle(target);
     });
   }
-  if (arrived) {
+  if (arrived && focus) {
     if (el.tabIndex < 0 && !el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
     el.focus({ preventScroll: true });
   }

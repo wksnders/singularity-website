@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue';
 import CalebrenaFlight from '@/components/molecules/CalebrenaFlight.vue';
-import CalebrenaPlaceholder from '@/components/molecules/CalebrenaPlaceholder.vue';
 import CalebrenaBastion from '@/components/organisms/CalebrenaBastion.vue';
+import CalebrenaPhase from '@/components/organisms/CalebrenaPhase.vue';
 import CalebrenaReadHand from '@/components/organisms/CalebrenaReadHand.vue';
 import CalebrenaRules from '@/components/organisms/CalebrenaRules.vue';
 import CalebrenaSendoff from '@/components/organisms/CalebrenaSendoff.vue';
 import CalebrenaSetup from '@/components/organisms/CalebrenaSetup.vue';
 import CalebrenaStory from '@/components/organisms/CalebrenaStory.vue';
 import { asset } from '@/site/links';
-import type { CalebrenaPhase } from '@/site/calebrena';
+import type { CalebrenaPhase as RulesPhase } from '@/site/calebrena';
 
 const props = defineProps<{ aiId: string; mark: string | null }>();
 
@@ -17,23 +17,24 @@ const markSrc = computed(() => (props.mark ? asset(props.mark) : ''));
 
 /* One count for the page: the bastion sets it, and setup reads it. */
 const players = ref(2);
-const phase = ref<CalebrenaPhase>('world-builder');
+const phase = ref<RulesPhase>('world-builder');
 
 const rules = ref<InstanceType<typeof CalebrenaRules> | null>(null);
 
-async function toBreaker() {
+/* The calling link's own hash does the scrolling, so this only opens the named phase in the rules. */
+async function showRules(to: RulesPhase) {
   await nextTick();
-  void rules.value?.showPhase('world-breaker');
+  void rules.value?.showPhase(to);
 }
 </script>
 
 <template>
   <div class="c-cal-page">
-    <CalebrenaBastion v-model:players="players" @to-breaker="toBreaker" />
+    <CalebrenaBastion v-model:players="players" @to-breaker="showRules('world-breaker')" />
     <CalebrenaFlight />
     <CalebrenaSetup :players="players" />
     <CalebrenaReadHand />
-    <CalebrenaPlaceholder id="phase" copy="phase" ground="plain" :edge-seed="2" />
+    <CalebrenaPhase :players="players" @to-rules="showRules('world-builder')" />
     <CalebrenaRules ref="rules" v-model:phase="phase" />
     <CalebrenaStory :ai-id="aiId" />
     <CalebrenaSendoff :ai-id="aiId" :mark="markSrc" />

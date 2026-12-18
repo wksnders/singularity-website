@@ -134,6 +134,30 @@
   --shadow-cal-popover: inset 0 0 0 1px rgba(var(--rgb-ink), 0.22), 0 0 0 1px rgba(var(--rgb-shade), 0.4), 0 1.4rem 3rem rgba(var(--rgb-shade), 0.7);
   --glow-cal-popover: 0 0 2rem rgba(var(--rgb-threat), 0.18);
   --shadow-cal-tooltip: inset 0 0 0 1px rgba(var(--rgb-ink), 0.25), 0 0.6rem 1.4rem rgba(var(--rgb-shade), 0.6);
+  /* Her phase demo ("Every turn ends in her Hands."). */
+  --glow-cal-phase-table: radial-gradient(50% 45% at 50% 22%, rgba(var(--rgb-threat), 0.22), transparent 70%), radial-gradient(50% 40% at 50% 85%, rgba(var(--rgb-ink), 0.05), transparent 70%);
+  --width-cal-phase-table: 72rem;
+  /* The table's narrowest while it shares the screen with the plaque, below which the stage is taller than the screen. */
+  --width-cal-phase-table-floor: 30rem;
+  --width-cal-phase-table-floor-tall: 12rem;
+  --radius-cal-phase-card: 5% / 3.6%;
+  --shadow-cal-phase-card: 0 0.7rem 1.2rem rgba(var(--rgb-shade), 0.65);
+  --shadow-cal-phase-slot: inset 0 0 0 1px rgba(var(--rgb-ink), 0.22);
+  --pattern-cal-phase-slot: repeating-linear-gradient(135deg, rgba(var(--rgb-ink), 0.04) 0 6px, transparent 6px 12px);
+  --shadow-cal-phase-pulse: 0 0 0 2px rgba(var(--rgb-ink), 0.8), 0 0 2rem rgba(var(--rgb-threat), 0.9);
+  --shadow-cal-phase-lift: 0 0 0 2px rgba(var(--rgb-ink), 0.8), 0 0 2.4rem rgba(var(--rgb-threat), 0.9), 0 1.2rem 2rem rgba(var(--rgb-shade), 0.7);
+  --cal-phase-lift: translateY(-14%) scale(1.25);
+  --filter-cal-phase-token: drop-shadow(0 0.3rem 0.4rem rgba(var(--rgb-shade), 0.7));
+  --filter-cal-phase-token-pulse: drop-shadow(0 0 0.7rem rgba(var(--rgb-threat), 1)) brightness(1.35);
+  /* Its table's labels scale with the table, in container units, and stay readable on a small one; on the tall table 3.4cqw keeps a top-row label clear of her card below it. */
+  --size-cal-phase-label: max(1.25cqw, var(--size-label-2xs));
+  --size-cal-phase-label-tall: max(3cqw, min(var(--size-label-2xs), 3.4cqw));
+  /* Its plaque. */
+  --size-cal-phase-caption: clamp(1rem, 2.4vw, 1.1875rem);
+  --size-cal-phase-step-phone: 0.72rem;
+  --shadow-cal-phase-plaque: inset 0 0 0 1px rgba(var(--rgb-threat), 0.45);
+  --cal-phase-plaque-cut: 14px;
+  --glow-cal-phase-step: 0 0 0.8rem rgba(var(--rgb-threat), 0.9);
   --color-palm-core: #ffd6e4;
 
   --color-line: rgba(242, 241, 250, 0.1);
@@ -273,6 +297,12 @@
   /* The frame's shrink waits for the character to have gone. */
   --dur-cal-frame-wait: calc(var(--dur-cal-grip) * var(--cal-grip-vanish-to));
   --dur-cal-sheet: 280ms;
+  /* Her phase demo's timings: the drawn Hand leaves this long after Assembly starts, flies, and rests before it lands. */
+  --dur-cal-pulse: 900ms;
+  --dur-cal-draw-leave: 600ms;
+  --dur-cal-draw-flight: 700ms;
+  --dur-cal-draw-rest: 100ms;
+  --dur-cal-draw-lift: 500ms;
   --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-linear: linear;

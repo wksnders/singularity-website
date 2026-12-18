@@ -33,7 +33,7 @@ const { arrived, rollReady } = usePhaseWalk({
   onFlow: (offset) => road.value?.flow(offset),
 });
 
-const { step, drawn, priority, order, live, playing, opened, fading, readout, caption, sizers, spoken, label, toggle, restart } = demo;
+const { step, drawn, priority, order, live, playing, paused, opened, fading, readout, caption, sizers, spoken, label, restartLabel, toggle, restart } = demo;
 </script>
 
 <template>
@@ -67,6 +67,8 @@ const { step, drawn, priority, order, live, playing, opened, fading, readout, ca
           :spoken="spoken"
           :readout="readout"
           :label="label"
+          :restart-label="restartLabel"
+          :paused="paused"
           :playing="playing"
           :active="live"
           :opened="opened"

@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue';
 import TextLink from '@/components/atoms/TextLink.vue';
-import UiButton from '@/components/atoms/UiButton.vue';
 import PathsAltar from '@/components/molecules/PathsAltar.vue';
+import PhaseDemo from '@/components/molecules/PhaseDemo.vue';
 import { t } from '@/content';
 import type { Caption } from '@/composables/usePhaseDemo';
 
@@ -13,7 +12,9 @@ defineProps<{
   spoken: string;
   readout: { id: string; title: string; now: boolean; done: boolean }[];
   label: string;
+  restartLabel: string;
   playing: boolean;
+  paused: boolean;
   /** A phase is under way, playing or paused part way. */
   active: boolean;
   /** Play has been pressed at least once. */
@@ -22,45 +23,36 @@ defineProps<{
 }>();
 
 const emit = defineEmits<{ toggle: []; restart: [] }>();
-
-/* Restart is offered only while paused (under way, not playing), so pressing it removes it; its focus moves to the control that now pauses. */
-const toggleBtn = ref<InstanceType<typeof UiButton> | null>(null);
-async function restart() {
-  emit('restart');
-  await nextTick();
-  (toggleBtn.value?.$el as HTMLElement | undefined)?.focus();
-}
 </script>
 
 <template>
   <PathsAltar class="c-paths-plaque" :class="{ 'is-open': opened, 'is-active': active, 'is-playing': playing }">
-    <span class="l-sr-only" aria-live="polite">{{ spoken }}</span>
-    <div class="c-paths-plaque__captions" aria-hidden="true">
-      <p v-for="s in sizers" :key="s.key" class="c-paths-plaque__caption c-paths-plaque__caption--sizer">
-        {{ s.before }}<b>{{ s.path }}</b>{{ s.after }}
-        <span v-if="s.aside" class="c-paths-plaque__aside">{{ s.aside }}</span>
-      </p>
-      <p v-if="caption" :key="caption.key" class="c-paths-plaque__caption" :class="{ 'is-fading': fading }">
-        {{ caption.before }}<b v-if="caption.path">{{ caption.path }}</b>{{ caption.after }}
-        <span v-if="caption.aside" class="c-paths-plaque__aside">{{ caption.aside }}</span>
-      </p>
-    </div>
-    <div class="c-paths-plaque__steps" aria-hidden="true">
-      <span v-for="row in readout" :key="row.id" class="c-paths-altar__tab" :class="{ 'is-lit': row.now, 'is-done': row.done }">{{ row.title }}</span>
-    </div>
-    <div class="c-paths-plaque__controls">
-      <div class="c-paths-plaque__buttons">
-        <UiButton ref="toggleBtn" @click="emit('toggle')">
-          <span class="c-paths-plaque__glyph" aria-hidden="true">{{ playing ? '❚❚' : '▶' }}</span>
-          {{ label }}
-        </UiButton>
-        <UiButton v-if="active && !playing" variant="text" @click="restart">
-          <span class="c-paths-plaque__glyph" aria-hidden="true">↺</span>
-          {{ t('incursion.paths.fight.restart') }}
-        </UiButton>
-      </div>
-      <TextLink class="c-paths-plaque__to-rules" :to="{ hash: '#rules' }">{{ t('incursion.paths.fight.toRules') }}</TextLink>
-    </div>
+    <PhaseDemo
+      :caption="caption"
+      :sizers="sizers"
+      :spoken="spoken"
+      :label="label"
+      :restart-label="restartLabel"
+      :playing="playing"
+      :paused="paused"
+      :open="opened"
+      :fading="fading"
+      @toggle="emit('toggle')"
+      @restart="emit('restart')"
+    >
+      <template #caption="{ caption: c, sizer }">
+        {{ c.before }}<b v-if="sizer || c.path">{{ c.path }}</b>{{ c.after }}
+        <span v-if="c.aside" class="c-paths-plaque__aside">{{ c.aside }}</span>
+      </template>
+      <template #readout>
+        <div class="c-paths-plaque__steps" aria-hidden="true">
+          <span v-for="row in readout" :key="row.id" class="c-paths-altar__tab" :class="{ 'is-lit': row.now, 'is-done': row.done }">{{ row.title }}</span>
+        </div>
+      </template>
+      <template #link>
+        <TextLink class="c-paths-plaque__to-rules" :to="{ hash: '#rules' }">{{ t('incursion.paths.fight.toRules') }}</TextLink>
+      </template>
+    </PhaseDemo>
   </PathsAltar>
 </template>
 
@@ -75,46 +67,13 @@ async function restart() {
   padding: clamp(1.25rem, 3vw, 2rem) clamp(1rem, 3vw, 2.5rem);
 }
 
-.c-paths-plaque__captions,
-.c-paths-plaque__steps {
-  display: none;
-}
-
-.c-paths-plaque.is-open .c-paths-plaque__captions,
-.c-paths-plaque.is-open .c-paths-plaque__steps {
-  display: grid;
-}
-
-.c-paths-plaque__caption {
-  grid-area: 1 / 1;
-  font-size: var(--size-body-2xl);
-  line-height: 1.45;
-  text-align: center;
-  text-wrap: balance;
-  color: var(--color-ink);
-  transition: opacity var(--dur-4);
-}
-
-@starting-style {
-  .c-paths-plaque__caption {
-    opacity: 0;
-  }
-}
-
-.c-paths-plaque__caption--sizer {
-  visibility: hidden;
-}
-
-.c-paths-plaque__caption.is-fading {
-  opacity: 0;
-}
-
 .c-paths-plaque__aside {
   color: var(--color-ink-muted);
 }
 
 /* A read-out, not controls: it shows only while a phase is under way. */
 .c-paths-plaque__steps {
+  display: grid;
   grid-template-columns: repeat(6, 1fr);
   padding: 0 0.5rem;
   opacity: 0;
@@ -146,26 +105,6 @@ async function restart() {
 
 .c-paths-plaque__steps > span.is-lit {
   color: var(--color-ink);
-}
-
-.c-paths-plaque__controls {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.c-paths-plaque__buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: center;
-  gap: var(--space-2) var(--space-5);
-}
-
-.c-paths-plaque__glyph {
-  margin-right: 0.55rem;
-  font-size: 0.8em;
 }
 
 /* The way to the rules is offered whenever a phase is not playing, paused included. */
