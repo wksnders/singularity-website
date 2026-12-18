@@ -102,8 +102,8 @@ const builder = calebrenaHeroArt.painting?.src
 
 /** Stage px: its width, its height in each arrangement, and where the Hands move away from on hover. */
 const STAGE = { width: 628, height: { wide: 440, stacked: 520 }, pullFromX: 314, pullFromShareOfHeight: 0.57 };
-/* Back Hands paint under the window, front ones over it, each layer in table order. */
-const LAYER = { back: 1, window: 20, front: 21 };
+/* Back Hands paint under the window and front ones over it, each layer in table order, and a Hand marked overSpine paints over the spine as well. */
+const LAYER = { back: 1, window: 20, front: 21, spine: 40, overSpine: 41 };
 
 interface HandPlace {
   key: HandKey;
@@ -114,6 +114,7 @@ interface HandPlace {
   front: boolean;
   /** Mirrored left to right; the turn applies after the mirror. */
   flip?: boolean;
+  overSpine?: boolean;
 }
 
 // TODO: these places are provisional and will be reworked.
@@ -140,7 +141,7 @@ const HANDS_STACKED: HandPlace[] = [
   { key: 'TI-075X', x: 91.7, y: 364.8, width: 171.5, turn: -14, front: true },
   { key: 'TI-074X', x: 562.5, y: 221.5, width: 161.7, turn: 5, front: true, flip: true },
   { key: 'TI-076X', x: 574.9, y: 379.1, width: 183.6, turn: 16, front: true },
-  { key: 'TI-071X', x: 550.1, y: 509.5, width: 183, turn: -30, front: true, flip: true },
+  { key: 'TI-071X', x: 550.1, y: 509.5, width: 183, turn: -30, front: true, flip: true, overSpine: true },
 ];
 
 function placeVars(arrangement: 'wide' | 'stacked', table: HandPlace[], key: HandKey) {
@@ -158,7 +159,7 @@ function placeVars(arrangement: 'wide' | 'stacked', table: HandPlace[], key: Han
     [`--${arrangement}-flip`]: place.flip ? -1 : 1,
     [`--${arrangement}-pull-x`]: (dx / distance).toFixed(3),
     [`--${arrangement}-pull-y`]: (dy / distance).toFixed(3),
-    [`--${arrangement}-z`]: (place.front ? LAYER.front : LAYER.back) + index,
+    [`--${arrangement}-z`]: place.overSpine ? LAYER.overSpine : (place.front ? LAYER.front : LAYER.back) + index,
   };
 }
 
@@ -173,6 +174,7 @@ const stageVars = {
   '--stage-h-wide': STAGE.height.wide,
   '--stage-h-stacked': STAGE.height.stacked,
   '--window-z': LAYER.window,
+  '--spine-z': LAYER.spine,
 };
 
 const POINTER: Record<string, { move: (event: PointerEvent) => void; leave?: () => void }> = {
@@ -544,7 +546,7 @@ const POINTER: Record<string, { move: (event: PointerEvent) => void; leave?: () 
 
 /* Starts under the badge's centre, as the badge's column paints over the art, so the two meet with no gap. */
 .c-enc__art .c-enc__spine {
-  z-index: 40;
+  z-index: var(--spine-z);
   top: auto;
   bottom: 0;
   left: 3.75rem;
