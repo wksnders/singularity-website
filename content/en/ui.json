@@ -750,6 +750,7 @@
       "bastion": {
         "heading": "She cannot be destroyed, only sealed.",
         "headingBreaker": "World Breaker.",
+        "arsenal": "Calebrena’s arsenal of world restructuring Hands",
         "rackLabel": "Calebrena’s Hands: choose one to crash",
         "caption": "Crash a Hand to break off one of her bastion tokens.",
         "crash": "Crash {name}, {health} health",
@@ -768,7 +769,8 @@
         "liveCrash": "{name} crashed. {left} bastion left.",
         "liveTurn": "Her last bastion token is gone. At the end of that phase, Calebrena turns to her World Breaker side.",
         "resetOne": "Reset for {players} player.",
-        "resetMany": "Reset for {players} players."
+        "resetMany": "Reset for {players} players.",
+        "liveAgain": "Started again. {left} bastion tokens left."
       },
       "setup": {
         "heading": "Clear the ground. She builds from the centre.",

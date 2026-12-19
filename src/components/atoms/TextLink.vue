@@ -96,6 +96,9 @@ withDefaults(
     transition: background var(--dur-2) var(--ease-out);
   }
 
+  /* base.css underlines a:hover, so the pill clears the underline on hover too. */
+  .c-text-link--pill-phone,
+  .c-text-link--pill-phone:hover,
   .c-text-link--pill-phone .c-text-link__words {
     text-decoration: none;
   }

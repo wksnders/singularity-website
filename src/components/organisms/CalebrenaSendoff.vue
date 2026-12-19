@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import UiButton from '@/components/atoms/UiButton.vue';
 import TextLink from '@/components/atoms/TextLink.vue';
 import GodRays from '@/components/molecules/GodRays.vue';
@@ -7,7 +8,8 @@ import { useScrollFrame } from '@/composables/useScrollFrame';
 import { viewHeight } from '@/composables/useMediaQuery';
 import { t } from '@/content';
 import { BOSS_PAINTING_HEIGHT_AT_960, bosses, calebrena, game, rogueAIs } from '@/data/universe';
-import { asset, outbound, pictureSources, to } from '@/site/links';
+import { RAY_STRENGTH } from '@/site/calebrena';
+import { outbound, pictureSources, to } from '@/site/links';
 
 const props = defineProps<{ aiId: string; mark: string }>();
 
@@ -15,7 +17,7 @@ const others = rogueAIs.filter((ai) => ai.id !== props.aiId);
 const painting = bosses.find((b) => b.id === 'calebrena-world-builder')?.art.src ?? null;
 const sources = pictureSources(painting);
 
-/* The seal's six corners, in its 1000 × 1000 viewBox. */
+/* In the seal's 1000 × 1000 viewBox. */
 const CORNERS: [number, number][] = [[500, 40], [898, 270], [898, 730], [500, 960], [102, 730], [102, 270]];
 const FIRST_BLOCK_AT = 0.58;
 const BLOCK_STEP = 0.045;
@@ -26,6 +28,7 @@ const facts = computed(() => [
 ]);
 
 const blocks = CORNERS.map(([x, y], i) => ({ x, y, at: FIRST_BLOCK_AT + i * BLOCK_STEP }));
+const hexagon = `M${CORNERS.map((c) => c.join(' ')).join(' ')}Z`;
 
 /* The seal is closed once its centre has risen this fraction of the view height. */
 const CLOSED_AT = 0.42;
@@ -40,31 +43,38 @@ useScrollFrame(() => [root.value], () => {
   const vh = viewHeight();
   const atEnd = window.scrollY + vh >= document.documentElement.scrollHeight - 2;
   const s = atEnd ? 1 : Math.min(1, Math.max(0, (vh - (box.top + box.height / 2)) / (vh * CLOSED_AT)));
-  el.style.setProperty('--sealed', s.toFixed(3));
+  el.style.setProperty('--sealed-live', s.toFixed(3));
   el.toggleAttribute('data-sealed', s >= 1);
 });
 </script>
 
 <template>
   <section id="sendoff" ref="root" class="c-cal-sendoff" tabindex="-1" aria-labelledby="sendoff-title">
-    <picture v-if="painting" class="c-cal-sendoff__art" aria-hidden="true">
-      <source v-for="source in sources" :key="source.type" :type="source.type" :srcset="source.srcset" sizes="100vw" />
-      <img :src="asset(painting)" alt="" width="960" :height="BOSS_PAINTING_HEIGHT_AT_960" loading="lazy" decoding="async" />
-    </picture>
+    <ArtFrame
+      v-if="painting"
+      class="c-cal-sendoff__art"
+      :art="{ src: painting, alt: '' }"
+      ratio="auto"
+      :focal="{ x: 0.5, y: 0.22 }"
+      :size="{ width: 960, height: BOSS_PAINTING_HEIGHT_AT_960 }"
+      :sources="sources"
+      sizes="100vw"
+      aria-hidden="true"
+    />
     <div class="c-cal-sendoff__rays">
-      <GodRays :strength="0.1" />
+      <GodRays :strength="RAY_STRENGTH.sendoff" />
     </div>
     <div class="l-wrap c-cal-sendoff__wrap">
       <div ref="stage" class="c-cal-sendoff__seal" aria-hidden="true">
         <svg viewBox="0 0 1000 1000">
           <defs>
-            <clipPath id="cal-seal-hex"><path d="M500 40 898 270 898 730 500 960 102 730 102 270Z" /></clipPath>
-            <pattern id="cal-seal-grid" width="69.28" height="120" patternUnits="userSpaceOnUse" x="500" y="40">
+            <clipPath id="cal-seal-hex"><path :d="hexagon" /></clipPath>
+            <pattern id="cal-seal-grid" width="69.28" height="120" patternUnits="userSpaceOnUse" :x="CORNERS[0][0]" :y="CORNERS[0][1]">
               <path class="c-cal-sendoff__grid-line" d="M0 20 34.64 0 69.28 20M0 20v40l34.64 20 34.64-20V20M34.64 40v40M0 20l34.64 20 34.64-20M0 60v40l34.64 20 34.64-20V60" />
             </pattern>
           </defs>
           <rect class="c-cal-sendoff__grid" width="1000" height="1000" fill="url(#cal-seal-grid)" clip-path="url(#cal-seal-hex)" />
-          <path class="c-cal-sendoff__line" pathLength="1" style="--from: 0; --over: 0.35; stroke-width: 3" d="M500 40 898 270 898 730 500 960 102 730 102 270Z" />
+          <path class="c-cal-sendoff__line" pathLength="1" style="--from: 0; --over: 0.35; stroke-width: 3" :d="hexagon" />
           <path class="c-cal-sendoff__line" pathLength="1" style="--from: 0.28; --over: 0.25; stroke-width: 2.5" d="M500 300V40" />
           <path class="c-cal-sendoff__line" pathLength="1" style="--from: 0.32; --over: 0.25; stroke-width: 2.5" d="M673 600 898 730" />
           <path class="c-cal-sendoff__line" pathLength="1" style="--from: 0.36; --over: 0.25; stroke-width: 2.5" d="M327 600 102 730" />
@@ -101,9 +111,9 @@ useScrollFrame(() => [root.value], () => {
 </template>
 
 <style>
-/* The seal's parts and the painting are drawn from --sealed, which runs from 0 (open) to 1 (sealed). */
+/* --sealed runs from 0 (open) to 1 (sealed), following the scroll's --sealed-live. */
 .c-cal-sendoff {
-  --sealed: 0;
+  --sealed: var(--sealed-live, 0);
 
   position: relative;
   overflow: hidden;
@@ -111,13 +121,15 @@ useScrollFrame(() => [root.value], () => {
   text-align: center;
 }
 
-.c-cal-sendoff__art img {
+/* Scoped under the section so it wins over ArtFrame's own frame whatever order their CSS loads in; the painting's scale reaches past its box. */
+.c-cal-sendoff .c-cal-sendoff__art {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 22%;
+  overflow: visible;
+  background: none;
+}
+
+.c-cal-sendoff__art img {
   filter: saturate(calc(1 - var(--sealed) * 0.75)) brightness(calc(1 - var(--sealed) * 0.45));
   scale: calc(1.08 - var(--sealed) * 0.08);
 }
@@ -282,14 +294,14 @@ useScrollFrame(() => [root.value], () => {
     flex-direction: column;
     align-items: stretch;
     gap: 0.6rem;
-    max-width: 22rem;
+    max-width: var(--width-phone-stack);
     margin-inline: auto;
   }
 }
 
 @media (prefers-reduced-motion: reduce), print {
   .c-cal-sendoff {
-    --sealed: 1 !important;
+    --sealed: 1;
   }
 
   .c-cal-sendoff[data-sealed] .c-cal-sendoff__seal {

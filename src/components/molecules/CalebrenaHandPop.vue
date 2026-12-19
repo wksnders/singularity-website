@@ -14,12 +14,20 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ close: []; flip: [] }>();
 
-/* In px: the rollover stays this far inside the pop-up's edges, and this far from its term. */
+/* In px: from the pop-up's edges, and from the term. */
 const TIP_MARGIN = 8;
 const TIP_GAP = 9;
 
 const k = (key: string) => `incursion.calebrena.readAHand.${key}`;
 const root = ref<HTMLElement | null>(null);
+const titleEl = ref<HTMLElement | null>(null);
+/* Each term button by its place in the text, and each rollover by its term's id. */
+const termEls: Record<number, HTMLElement> = {};
+const tipEls: Record<string, HTMLElement> = {};
+const keep = <K extends string | number>(map: Record<K, HTMLElement>, key: K) => (el: unknown) => {
+  if (el instanceof HTMLElement) map[key] = el;
+  else delete map[key];
+};
 /* In px, the room the sheet keeps under its text for a rollover from its last lines, set before a tap so the text does not move under the finger. */
 const room = ref(0);
 const tip = ref<{ key: string; left: number; top: number; arrow: number; above: boolean } | null>(null);
@@ -34,9 +42,9 @@ async function showTip(key: string, el: HTMLElement) {
   tip.value = { key, left: 0, top: 0, arrow: 0, above: false };
   await nextTick();
   const box = root.value;
-  const tipEl = box?.querySelector<HTMLElement>(`#${tipId(key)}`);
-  const titleEl = box?.querySelector<HTMLElement>('.c-cal-hand-pop__title');
-  if (!box || !tipEl || !titleEl || tip.value?.key !== key) return;
+  const tipEl = tipEls[key];
+  const heading = titleEl.value;
+  if (!box || !tipEl || !heading || tip.value?.key !== key) return;
   const term = el.getBoundingClientRect();
   const frame = box.getBoundingClientRect();
   const centre = term.left + term.width / 2 - frame.left;
@@ -45,7 +53,7 @@ async function showTip(key: string, el: HTMLElement) {
   const aboveTop = term.top - frame.top + box.scrollTop - TIP_GAP - tipEl.offsetHeight;
   /* The sheet clips its own content, so a rollover that would pass its foot opens above the term if that clears the title. */
   const clipped = props.place === 'sheet' && below + tipEl.offsetHeight + TIP_MARGIN > box.scrollTop + box.clientHeight;
-  const above = clipped && Math.round(aboveTop) >= Math.round(titleEl.offsetTop + titleEl.offsetHeight);
+  const above = clipped && Math.round(aboveTop) >= Math.round(heading.offsetTop + heading.offsetHeight);
   tip.value = { key, left, top: above ? aboveTop : below, arrow: centre - left, above };
   if (!clipped || above) return;
   await nextTick();
@@ -63,14 +71,16 @@ async function fit() {
   if (!box) return;
   const top = box.getBoundingClientRect().top - box.scrollTop;
   let need = 0;
-  for (const term of box.querySelectorAll<HTMLElement>('.c-cal-hand-pop__term')) {
-    const tipEl = document.getElementById(term.getAttribute('aria-describedby') ?? '');
-    if (tipEl) need = Math.max(need, term.getBoundingClientRect().bottom - top + TIP_GAP + tipEl.offsetHeight + TIP_MARGIN - box.scrollHeight);
-  }
+  segments.value.forEach((seg, i) => {
+    const term = termEls[i];
+    const tipEl = seg.kind === 'term' ? tipEls[seg.id] : undefined;
+    if (term && tipEl) need = Math.max(need, term.getBoundingClientRect().bottom - top + TIP_GAP + tipEl.offsetHeight + TIP_MARGIN - box.scrollHeight);
+  });
   room.value = Math.ceil(need);
 }
-const isTerm = (el: EventTarget | null) => el instanceof Element && Boolean(el.closest('.c-cal-hand-pop__term'));
-const isTip = (el: EventTarget | null) => el instanceof Element && Boolean(el.closest('.c-cal-hand-pop__tip'));
+const within = (els: Record<string | number, HTMLElement>, el: EventTarget | null) => el instanceof Node && Object.values(els).some((part) => part.contains(el));
+const isTerm = (el: EventTarget | null) => within(termEls, el);
+const isTip = (el: EventTarget | null) => within(tipEls, el);
 /* The rollover stays while the pointer is on its term or on it, or while the term has focus, so a tap, which focuses the term, leaves it showing. */
 function leaveTip(event: MouseEvent) {
   if (isTerm(event.relatedTarget) || isTip(event.relatedTarget) || isTerm(document.activeElement)) return;
@@ -108,11 +118,12 @@ onBeforeUnmount(() => {
 <template>
   <div :id="id" ref="root" class="c-cal-hand-pop" :class="`c-cal-hand-pop--${place}`" role="region" tabindex="-1" :aria-labelledby="`${id}-title`" :style="room > 0 ? { '--tip-room': `${room}px` } : undefined">
     <button type="button" class="c-cal-hand-pop__close" :aria-label="t(k('close'))" @click="emit('close')"><span aria-hidden="true">&times;</span></button>
-    <h3 :id="`${id}-title`" class="c-cal-hand-pop__title">{{ title }}</h3>
+    <h3 :id="`${id}-title`" ref="titleEl" class="c-cal-hand-pop__title">{{ title }}</h3>
     <p class="c-cal-hand-pop__text">
       <template v-for="(seg, i) in segments" :key="i">
         <button
           v-if="seg.kind === 'term'"
+          :ref="keep(termEls, i)"
           type="button"
           class="c-cal-hand-pop__term"
           :aria-describedby="tipId(seg.id)"
@@ -130,6 +141,7 @@ onBeforeUnmount(() => {
       v-for="key in terms"
       :id="tipId(key)"
       :key="key"
+      :ref="keep(tipEls, key)"
       role="tooltip"
       class="c-cal-hand-pop__tip"
       :class="{ 'is-on': tip?.key === key, 'is-above': tip?.key === key && tip.above }"
@@ -257,7 +269,7 @@ onBeforeUnmount(() => {
   color: var(--color-ink);
 }
 
-/* Only the underline takes the threat colour, as the site sets no text in it. */
+/* The underline takes the threat colour and the term keeps ink, as the site does not set text in the threat colour. */
 .c-cal-hand-pop__term {
   position: relative;
   padding: 0;

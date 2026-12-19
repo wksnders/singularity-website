@@ -10,7 +10,6 @@ const props = defineProps<{ aiId: string }>();
 
 const doc = computed(() => getDoc(`universe/incursions/${props.aiId}`));
 
-/* One plate per paragraph of the markdown, then its challenge. */
 const plates = computed(() => {
   const paragraphs = docParagraphs(doc.value).map((html) => ({ html, dare: '' }));
   const dare = metaString(doc.value, 'challenge');
@@ -52,7 +51,6 @@ const show = (i: number) => (shown.value = new Set(shown.value).add(i));
   list-style: none;
 }
 
-/* Cut corners clip the plate and its wire alike. */
 .c-cal-story__plate {
   --wire-ground: var(--color-bg-alt);
 
@@ -61,7 +59,7 @@ const show = (i: number) => (shown.value = new Set(shown.value).add(i));
   gap: var(--space-5);
   padding: clamp(1.4rem, 3vw, 2rem);
   background: rgba(var(--rgb-surface), 0.82);
-  clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  clip-path: polygon(var(--cal-plate-cut) 0, 100% 0, 100% calc(100% - var(--cal-plate-cut)), calc(100% - var(--cal-plate-cut)) 100%, 0 100%, 0 var(--cal-plate-cut));
   box-shadow: inset 0 0 0 1px var(--color-line-strong);
   opacity: 0;
   transform: translateX(calc(var(--from) * 3rem));
@@ -93,7 +91,7 @@ const show = (i: number) => (shown.value = new Set(shown.value).add(i));
 @media (max-width: 47.99em) {
   .c-cal-story__plate {
     grid-template-columns: minmax(0, 1fr);
-    gap: 0.75rem;
+    gap: var(--space-3);
   }
 }
 

@@ -3,7 +3,7 @@ import { t } from '@/content';
 
 defineProps<{
   modelValue: number;
-  /** On phones the control fills its column, up to 22rem, as four equal buttons, each at the 44px floor. */
+  /** On phones the control fills its column as four equal buttons. */
   stretch?: boolean;
 }>();
 defineEmits<{ 'update:modelValue': [players: number] }>();
@@ -68,7 +68,7 @@ const PLAYERS = [1, 2, 3, 4];
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     width: 100%;
-    max-width: 22rem;
+    max-width: var(--width-phone-stack);
   }
 
   .c-players--stretch .c-players__count {
@@ -77,7 +77,7 @@ const PLAYERS = [1, 2, 3, 4];
     font-size: 0.95rem;
   }
 
-  /* The buttons are full size here, so the enlarged hit area would only overlap the next one. */
+  /* At 2.75rem tall these buttons meet the 44px floor themselves, so they drop the enlarged hit area. */
   .c-players--stretch .c-players__count::after {
     content: none;
   }

@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { ComponentPublicInstance } from 'vue';
+import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import CalebrenaBand from '@/components/molecules/CalebrenaBand.vue';
 import CalebrenaHandPop from '@/components/molecules/CalebrenaHandPop.vue';
 import IncursionHead from '@/components/molecules/IncursionHead.vue';
-import { useMediaQuery } from '@/composables/useMediaQuery';
+import { UNDER_48EM, useMediaQuery } from '@/composables/useMediaQuery';
 import { getCollection, t } from '@/content';
 import { cardFace } from '@/data/programs';
 import { bossCardFace } from '@/data/universe';
-import { tokenMs } from '@/site/calebrena';
-import { asset, pictureSources } from '@/site/links';
+import { elOf, tokenMs } from '@/site/calebrena';
+import { pictureSources } from '@/site/links';
 
 type PartId = 'cost' | 'target' | 'gripping' | 'health' | 'owner' | 'state';
 type Mode = 'own' | 'grip';
@@ -38,7 +39,7 @@ const PLACES: Record<PartId, { side: Side; x: number; y: number; whileGripping: 
 };
 /* While gripping, the state part points at Yama Uba, as fractions of her card. */
 const STATE_ON_CHARACTER = { x: 0.55, y: 0.02 };
-/* In px: labels on one side stay this far apart, a pop-up hangs this far below its label's centre and this far inside the window, and its 12px notch stays this far from its corner. */
+/* In px: POP_BELOW is measured from the label's centre, and NOTCH_HALF is half of CalebrenaHandPop's 12px notch. */
 const LABEL_STEP = 52;
 const POP_BELOW = 32;
 const WINDOW_MARGIN = 16;
@@ -46,7 +47,7 @@ const NOTCH_HALF = 6;
 const NOTCH_MIN = 14;
 const HAND_FACE = { width: 480, height: 671 };
 const CHARACTER_FACE = { width: 840, height: 1173 };
-const CARD_SIZES = '(max-width: 47.99em) min(78vw, 20rem), 27rem';
+const CARD_SIZES = `${UNDER_48EM} min(78vw, 20rem), 27rem`;
 
 const k = (key: string) => `incursion.calebrena.readAHand.${key}`;
 /* A record whose id has no place in PLACES is left out rather than breaking the figure. */
@@ -56,7 +57,7 @@ const handSources = pictureSources(handSrc);
 const characterSrc = cardFace('SC-010C-EN');
 const characterSources = pictureSources(characterSrc);
 
-const phone = useMediaQuery('(max-width: 47.99em)');
+const phone = useMediaQuery(UNDER_48EM);
 const reduce = useMediaQuery('(prefers-reduced-motion: reduce)');
 const mode = ref<Mode>('own');
 /* The switch's choice, which the cards take once a move under way has ended: cut short, a move would jump. */
@@ -66,7 +67,7 @@ let moving: ReturnType<typeof setTimeout> | undefined;
 const armed = ref(false);
 /* Reduced motion turned on mid-move drops the move at once, as every leg of it hangs on is-armed. */
 const moves = computed(() => armed.value && !reduce.value);
-/* Cleared as Yama Uba starts to appear, and set again when her appear animation ends. */
+
 const landed = ref(true);
 const open = ref<PartId | null>(null);
 const infoOpen = ref(false);
@@ -80,16 +81,18 @@ const spot = ref<HTMLElement | null>(null);
 const info = ref<HTMLElement | null>(null);
 const infoButton = ref<HTMLButtonElement | null>(null);
 const labelEls: Partial<Record<PartId, HTMLElement>> = {};
+const modeEls: Partial<Record<Mode, HTMLElement>> = {};
 const lineEls: Partial<Record<PartId, SVGPathElement>> = {};
 const dotEls: Partial<Record<PartId, SVGCircleElement>> = {};
-const into = <T,>(map: Partial<Record<PartId, T>>, id: PartId) => (el: unknown) => {
+const into = <K extends string, T>(map: Partial<Record<K, T>>, id: K) => (el: unknown) => {
   if (el) map[id] = el as T;
 };
 
 /* Crossing the breakpoint mounts the new pop-up before the old one's ref clears, so the last one set is kept and a detached one counts as none. */
 let pop: HTMLElement | null = null;
 const setPop = (c: Element | ComponentPublicInstance | null) => {
-  if (c) pop = (c as ComponentPublicInstance).$el as HTMLElement;
+  const el = elOf(c);
+  if (el) pop = el;
 };
 const popEl = () => (pop?.isConnected ? pop : null);
 const stateTitle = () => t(k(mode.value === 'grip' ? 'stateGrip' : 'stateOwn'));
@@ -135,13 +138,14 @@ function place() {
   if (stateLine) stateLine.style.visibility = waiting ? 'hidden' : '';
 
   for (const s of ['left', 'right'] as const) {
-    const points = new Map(side(s).map((part) => [part.id, point(part.id, hand, character)]));
-    const ids = [...points.keys()].sort((a, b) => points.get(a)![1] - points.get(b)![1]);
+    const points = side(s)
+      .map((part) => ({ id: part.id, at: point(part.id, hand, character) }))
+      .sort((a, b) => a.at[1] - b.at[1]);
     let last = -Infinity;
-    for (const id of ids) {
+    for (const { id, at } of points) {
       const label = labelEls[id];
       if (!label) continue;
-      const [x, y] = points.get(id)!;
+      const [x, y] = at;
       const ly = Math.max(y - fig.top, last + LABEL_STEP);
       last = ly;
       label.style.setProperty('--ly', `${ly}px`);
@@ -196,7 +200,10 @@ function choose(next: Mode) {
 
 function apply() {
   if (chosen.value === mode.value) return;
+  const focused = (Object.keys(labelEls) as PartId[]).find((id) => labelEls[id] === document.activeElement);
   mode.value = chosen.value;
+  /* A label the new mode dims goes disabled, which would drop the focus it holds to the page. */
+  if (focused && dimmed(focused)) modeEls[mode.value]?.focus({ preventScroll: true });
   armed.value = true;
   landed.value = mode.value !== 'grip';
   if (open.value && dimmed(open.value)) open.value = null;
@@ -252,6 +259,18 @@ function onKeydown(event: KeyboardEvent) {
   if (event.key !== 'Escape' || event.defaultPrevented) return;
   if (infoOpen.value) closeInfo(focusHere());
   else if (open.value) closePop(focusHere());
+}
+
+/* The sheet sits at the end of the page, so Tab past its last control or Shift+Tab before its first closes it and returns to its label. */
+function onSheetKey(event: KeyboardEvent) {
+  const sheet = popEl();
+  if (event.key !== 'Tab' || !sheet) return;
+  const stops = Array.from(sheet.querySelectorAll<HTMLElement>('button, a[href], [tabindex]:not([tabindex="-1"])'));
+  const active = document.activeElement;
+  const leaving = event.shiftKey ? active === sheet || active === stops[0] : active === (stops.at(-1) ?? sheet);
+  if (!leaving) return;
+  event.preventDefault();
+  closePop(true);
 }
 
 /* On phones the sheet covers the foot of the window, so it closes once focus moves on past it and its labels. */
@@ -336,8 +355,8 @@ onBeforeUnmount(() => {
         <div class="c-cal-read__mode" :class="modeClass">
           <div class="c-cal-read__switch-row">
             <div class="c-cal-read__switch" role="group" :aria-label="t(k('modesLabel'))">
-              <button type="button" class="c-cal-read__mode-button" :aria-current="chosen === 'own' ? 'true' : undefined" @click="choose('own')">{{ t(k('modeOwn')) }}</button>
-              <button type="button" class="c-cal-read__mode-button" :aria-current="chosen === 'grip' ? 'true' : undefined" @click="choose('grip')">{{ t(k('modeGrip')) }}</button>
+              <button :ref="into(modeEls, 'own')" type="button" class="c-cal-read__mode-button" :aria-current="chosen === 'own' ? 'true' : undefined" @click="choose('own')">{{ t(k('modeOwn')) }}</button>
+              <button :ref="into(modeEls, 'grip')" type="button" class="c-cal-read__mode-button" :aria-current="chosen === 'grip' ? 'true' : undefined" @click="choose('grip')">{{ t(k('modeGrip')) }}</button>
             </div>
             <div ref="info" class="c-cal-read__info">
               <button ref="infoButton" type="button" class="c-cal-read__info-button" :aria-expanded="infoOpen" aria-controls="cal-read-info" :aria-label="t(k('infoLabel'))" @click="toggleInfo">
@@ -355,16 +374,10 @@ onBeforeUnmount(() => {
 
         <div ref="stage" class="c-cal-read__stage" :class="modeClass">
           <div ref="handCard" class="c-cal-read__card c-cal-read__card--hand">
-            <picture>
-              <source v-for="source in handSources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="CARD_SIZES" />
-              <img :src="asset(handSrc)" :alt="t(k('handAlt'))" :width="HAND_FACE.width" :height="HAND_FACE.height" loading="lazy" decoding="async" />
-            </picture>
+            <ArtFrame :art="{ src: handSrc, alt: t(k('handAlt')) }" natural :size="HAND_FACE" :sources="handSources" :sizes="CARD_SIZES" />
           </div>
           <div ref="characterCard" class="c-cal-read__card c-cal-read__card--character" aria-hidden="true" @animationend.self="onLanded">
-            <picture v-if="characterSrc">
-              <source v-for="source in characterSources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="CARD_SIZES" />
-              <img :src="asset(characterSrc)" alt="" :width="CHARACTER_FACE.width" :height="CHARACTER_FACE.height" loading="lazy" decoding="async" />
-            </picture>
+            <ArtFrame v-if="characterSrc" :art="{ src: characterSrc, alt: '' }" natural :size="CHARACTER_FACE" :sources="characterSources" :sizes="CARD_SIZES" />
           </div>
           <span v-if="phone && open" ref="spot" class="c-cal-read__spot" aria-hidden="true"></span>
         </div>
@@ -431,12 +444,13 @@ onBeforeUnmount(() => {
       :flip="flipLabel"
       @close="closePop(true)"
       @flip="choose(chosen === 'grip' ? 'own' : 'grip')"
+      @keydown="onSheetKey"
     />
   </Teleport>
 </template>
 
 <style>
-/* A mask reads only alpha, so --color-bg here stands for any opaque colour. */
+/* A mask reads alpha, so --color-bg here stands for any opaque colour. */
 .c-cal-read__hex {
   position: absolute;
   inset: 0;
@@ -458,7 +472,7 @@ onBeforeUnmount(() => {
   text-wrap: balance;
 }
 
-/* Its layers, bottom to top, with the lines over Yama Uba, as the state part's dot is on her card. */
+/* The lines lie over Yama Uba, as the state part's dot is on her card. */
 .c-cal-read {
   --layer-hand: var(--z-raised);
   --layer-character: var(--z-above);
@@ -584,11 +598,19 @@ onBeforeUnmount(() => {
   cursor: default;
 }
 
-/* Only the pill fades, as faded label text falls below AA contrast. */
+/* The pill fades and its text stays at muted ink, as faded label text falls below AA contrast. */
 .c-cal-read.is-open .c-cal-read__col .c-cal-read__label:not([aria-expanded='true'], :disabled) {
   background: rgba(var(--rgb-surface), 0.35);
   box-shadow: inset 0 0 0 1px var(--color-line);
   color: var(--color-ink-muted);
+}
+
+/* The site's focus ring, restated here as each state above draws its own box-shadow over it. */
+.c-cal-read__label:focus-visible,
+.c-cal-read.is-open .c-cal-read__col .c-cal-read__label:focus-visible {
+  box-shadow:
+    0 0 0 0.125rem var(--color-bg),
+    0 0 0 0.25rem var(--color-accent);
 }
 
 .c-cal-read__mode {
@@ -701,7 +723,7 @@ onBeforeUnmount(() => {
   padding-top: var(--frame-grip);
 }
 
-/* Only a move eases the frame, so with reduced motion, which drops is-armed, it changes size with the cards. */
+/* The frame eases under is-armed, which reduced motion drops, so there it changes size with the cards. */
 .c-cal-read__stage.is-armed::before {
   transition: padding-top var(--dur-cal-frame-shrink) var(--ease-in-out) var(--dur-cal-frame-wait);
 }
@@ -715,6 +737,12 @@ onBeforeUnmount(() => {
   left: 0;
   top: 0;
   width: 100%;
+}
+
+/* Scoped under the card so it wins over ArtFrame's own frame whatever order their CSS loads in: the card's shadow reaches past its box. */
+.c-cal-read__card .c-art {
+  overflow: visible;
+  background: none;
 }
 
 .c-cal-read__card img {

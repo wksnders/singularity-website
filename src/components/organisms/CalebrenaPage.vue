@@ -15,13 +15,12 @@ const props = defineProps<{ aiId: string; mark: string | null }>();
 
 const markSrc = computed(() => (props.mark ? asset(props.mark) : ''));
 
-/* One count for the page: the bastion sets it, and setup reads it. */
 const players = ref(2);
 const phase = ref<RulesPhase>('world-builder');
 
 const rules = ref<InstanceType<typeof CalebrenaRules> | null>(null);
 
-/* The calling link's own hash does the scrolling, so this only opens the named phase in the rules. */
+/* The calling link's own hash does the scrolling, and this opens the named phase in the rules. */
 async function showRules(to: RulesPhase) {
   await nextTick();
   void rules.value?.showPhase(to);
@@ -46,5 +45,11 @@ async function showRules(to: RulesPhase) {
 .c-cal-page {
   position: relative;
   isolation: isolate;
+}
+
+@media (max-width: 47.99em) {
+  .c-cal-page .l-wrap {
+    padding-left: var(--gutter-cal-start-phone);
+  }
 }
 </style>

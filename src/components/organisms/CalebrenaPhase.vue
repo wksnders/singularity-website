@@ -46,12 +46,19 @@ function restart() {
   void intoView();
 }
 
-/* Her card opening in the card detail covers the table, so the demo pauses until the reader comes back. */
+/* Her card opening in the card detail covers the table, so the demo pauses, and closing the card resumes a demo this pause stopped. */
 const route = useRoute();
+let pausedForCard = false;
 watch(
   () => route.query[CARD_PARAM],
   (card) => {
-    if (card && playing.value) demo.toggle();
+    if (card && playing.value) {
+      demo.toggle();
+      pausedForCard = true;
+    } else if (!card && pausedForCard) {
+      pausedForCard = false;
+      if (paused.value) demo.toggle();
+    }
   },
 );
 </script>

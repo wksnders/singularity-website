@@ -1,67 +1,73 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { ComponentPublicInstance } from 'vue';
+import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import TextLink from '@/components/atoms/TextLink.vue';
 import CalebrenaBand from '@/components/molecules/CalebrenaBand.vue';
+import CalebrenaToken from '@/components/molecules/CalebrenaToken.vue';
 import HandSeat from '@/components/molecules/HandSeat.vue';
 import MissingCardNote from '@/components/molecules/MissingCardNote.vue';
 import PlayerCount from '@/components/molecules/PlayerCount.vue';
 import CardDetail from '@/components/organisms/CardDetail.vue';
 import { useCardParam } from '@/composables/useCardParam';
 import { useCalebrenaRow } from '@/composables/useCalebrenaRow';
+import { UNDER_48EM, useMediaQuery, viewHeight } from '@/composables/useMediaQuery';
 import { t } from '@/content';
-import { BOSS_PAINTING_HEIGHT_AT_960, bossCardFace, bosses, calebrena, calebrenaTableArt } from '@/data/universe';
-import { tokenMs } from '@/site/calebrena';
-import { RACK_SEAT_SIZES, SEATED_HANDS, ringSeat } from '@/site/calebrenaRow';
+import { BOSS_PAINTING_HEIGHT_AT_960, bossCardFace, bosses, calebrena } from '@/data/universe';
+import { RAY_STRENGTH, elOf, tokenMs, tokenRows } from '@/site/calebrena';
+import { RACK_SEAT_SIZES, RING_SEAT, SEATED_HANDS, isRing, ringSeat } from '@/site/calebrenaRow';
 import { cardBySlug } from '@/site/cards';
-import { plainClick } from '@/site/glide';
-import { asset, pictureSources } from '@/site/links';
+import { glideToElement, plainClick } from '@/site/glide';
+import { pictureSources } from '@/site/links';
 import { slotted } from '@/site/paths';
 
 const players = defineModel<number>('players', { required: true });
 const emit = defineEmits<{ 'to-breaker': [] }>();
 
-/* Her tokens' distance from the altar's centre, in % of its width. */
-const TOKEN_RADIUS = 44;
-/* On phones her tokens sit on her card's picture in rows of up to CARD_ROW, CARD_ACROSS and CARD_DOWN apart, in % of the square altar. */
-const CARD_ROW = 4;
-const CARD_ACROSS = 7.6;
-const CARD_DOWN = 8.6;
-
 const hands = SEATED_HANDS;
-/* Each seat's place in her ring of Hands, which only phones lay out, and its order in the ring's leaving. */
+/* --seat-i is a seat's turn in the ring's leaving. */
 const seatSpots = hands.map((_, i) => {
   const at = ringSeat(i);
-  return { '--seat-x': `${at.x}%`, '--seat-y': `${at.y}%`, '--seat-i': i };
+  return { '--seat-x': `${at.x}%`, '--seat-y': `${at.y}%`, '--seat-w': `${RING_SEAT}%`, '--seat-i': i };
 });
-/* Her two faces by printed card ID, World Builder first, with the card-detail slug each opens. */
+/* World Builder first: `sides` and SIDE_SLUGS share their order. */
 const sides = (['TI-007X-EN', 'TI-008X-EN'] as const).map((id) => bossCardFace(id, 480));
 const SIDE_SLUGS = ['calebrena-world-builder', 'calebrena-world-breaker'] as const;
+/* Her card faces' shape at 480 wide, which the ⤢'s frame copies to sit on the card's corner. */
+const CARD_FACE = { width: 480, height: 670 };
 const cardSources = sides.map((src) => pictureSources(src));
+const CARD_SIZES = `${UNDER_48EM} 12rem, 11.5rem`;
 const breakerArt = bosses.find((b) => b.id === 'calebrena-world-breaker')?.art.src ?? null;
 const breakerSources = pictureSources(breakerArt);
-const tokenSrc = asset(calebrenaTableArt.bastionToken);
-const tokenSources = pictureSources(calebrenaTableArt.bastionToken);
 
 const total = computed(() => players.value * calebrena.bastionPerPlayer);
 const health = computed(() => players.value * calebrena.healthPerPlayer);
-const left = ref(total.value);
 const hits = ref(new Set<number>());
 const { crashed, turned: breaker, rack: rackEnd } = useCalebrenaRow();
+const left = computed(() => total.value - crashed.value.size);
 const flashing = ref(false);
+/* Set once her ring has left, at once where she turned in a row, so a later switch to a phone's ring finds it gone. */
+const ringGone = ref(false);
 const changed = ref(false);
 const live = ref('');
-/* The last crash's line, which the phone caption shows because a ring seat hides the Hand's name. */
+/* Shown in the phone caption, as a ring seat hides the Hand's name. */
 const crashLine = ref('');
-/* Her card opens in the site's card detail, by `?card=`, on whichever side she shows. */
+
 const cardParam = useCardParam({ isKnown: (slug) => Boolean(cardBySlug(slug)) });
 const zoomedRow = computed(() => (cardParam.slug.value ? cardBySlug(cardParam.slug.value) : null));
+const openSide = () => cardParam.openCard(SIDE_SLUGS[breaker.value ? 1 : 0]);
+const openButton = ref<HTMLElement | null>(null);
+/* A tap on the ⤢ focuses her card's button first, as a tap on the card does, so closing the card returns focus there. */
+function zoomIn() {
+  openButton.value?.focus({ preventScroll: true });
+  openSide();
+}
 
 /* A modified click opens the rules in a new tab, so this tab's rules stay as they are. */
 function toBreaker(event: MouseEvent) {
   if (plainClick(event)) emit('to-breaker');
 }
-/* Her World Breaker art mounts once this is true, after the first Hand is hit. */
+/* Her World Breaker art mounts at the first hit. */
 const primed = ref(false);
 
 const healthLine = computed(() => slotted(t('incursion.calebrena.bastion.health', { perPlayer: calebrena.healthPerPlayer }), 'label'));
@@ -70,36 +76,42 @@ const stats = computed(() =>
   t(left.value === 1 ? 'incursion.calebrena.bastion.statsOne' : 'incursion.calebrena.bastion.statsMany', { left: left.value, hp: health.value, perPlayer: calebrena.healthPerPlayer }),
 );
 
-/* Each token carries both places, round the altar and on her card, and the stylesheet picks one for the screen. */
+/* Keeps 1 / |cos| and 1 / |sin| finite for a token straight across from her middle. */
+const MIN_SHARE = 1e-6;
+/* Each token carries both places, round the altar as a direction from its middle and on her card as steps from the middle of its row and from the middle row, and the stylesheet picks one for the screen. */
 const tokens = computed(() => {
-  const rows = Math.ceil(total.value / CARD_ROW);
-  return Array.from({ length: total.value }, (_, i) => {
-    const a = -Math.PI / 2 + ((i + 0.5) * 2 * Math.PI) / total.value;
-    const row = Math.floor(i / CARD_ROW);
-    const inRow = Math.min(CARD_ROW, total.value - row * CARD_ROW);
-    return {
-      style: {
-        '--round-x': `${50 + TOKEN_RADIUS * Math.cos(a)}%`,
-        '--round-y': `${50 + TOKEN_RADIUS * Math.sin(a)}%`,
-        '--card-x': `${50 + ((i % CARD_ROW) - (inRow - 1) / 2) * CARD_ACROSS}%`,
-        '--card-dy': `${(row - (rows - 1) / 2) * CARD_DOWN}%`,
-      },
-      gone: i >= left.value,
-    };
-  });
+  const rows = tokenRows(total.value);
+  return rows.flatMap((row, r) =>
+    row.map((i, j) => {
+      const a = -Math.PI / 2 + ((i + 0.5) * 2 * Math.PI) / total.value;
+      return {
+        i,
+        style: {
+          '--round-x': Math.cos(a),
+          '--round-y': Math.sin(a),
+          '--round-1-x': 1 / Math.max(Math.abs(Math.cos(a)), MIN_SHARE),
+          '--round-1-y': 1 / Math.max(Math.abs(Math.sin(a)), MIN_SHARE),
+          '--card-x': j - (row.length - 1) / 2,
+          '--card-y': r - (rows.length - 1) / 2,
+        },
+        gone: i >= left.value,
+      };
+    }),
+  );
 });
 
-const root = ref<{ $el: HTMLElement } | null>(null);
+const root = ref<ComponentPublicInstance | null>(null);
 const rack = ref<HTMLElement | null>(null);
 const seats: HTMLElement[] = [];
-const seatRef = (i: number) => (c: unknown) => {
-  seats[i] = (c as ComponentPublicInstance | null)?.$el as HTMLElement;
+const seatRef = (i: number) => (c: Element | ComponentPublicInstance | null) => {
+  const seat = elOf(c);
+  if (seat) seats[i] = seat;
 };
 const again = ref<HTMLElement | null>(null);
 const away = ref(false);
 const timers = new Set<ReturnType<typeof setTimeout>>();
 
-const el = () => root.value?.$el ?? document.documentElement;
+const el = () => elOf(root.value) ?? document.documentElement;
 
 function later(token: string, fn: () => void) {
   const id = setTimeout(() => {
@@ -112,19 +124,29 @@ function later(token: string, fn: () => void) {
 function reset() {
   timers.forEach(clearTimeout);
   timers.clear();
-  left.value = total.value;
   hits.value = new Set();
   crashed.value = new Set();
   breaker.value = false;
   flashing.value = false;
+  ringGone.value = false;
   crashLine.value = '';
+}
+
+/* Focus moves without the browser's jump, and a keyboard reader's focus that lands off screen (a short phone) glides into view. */
+function focusInView(target: HTMLElement | undefined | null) {
+  if (!target) return;
+  target.focus({ preventScroll: true });
+  if (!target.matches(':focus-visible')) return;
+  const box = target.getBoundingClientRect();
+  if (box.top < (parseFloat(getComputedStyle(target).scrollMarginTop) || 0)) void glideToElement(target, false, { focus: false });
+  else if (box.bottom > viewHeight()) void glideToElement(target, false, { focus: false, align: 'end' });
 }
 
 /* The ring hides its seats as she turns, which would drop the focus of a reader inside it to the page. */
 function keepFocus() {
   const el = rack.value;
-  if (!el || !el.contains(document.activeElement) || getComputedStyle(el).getPropertyValue('--cal-rack-ring').trim() !== '1') return;
-  void nextTick(() => again.value?.focus({ preventScroll: true }));
+  if (!el || !el.contains(document.activeElement) || !isRing(el)) return;
+  void nextTick(() => focusInView(again.value));
 }
 
 function turn() {
@@ -133,13 +155,21 @@ function turn() {
     breaker.value = true;
     live.value = t('incursion.calebrena.bastion.liveTurn');
     keepFocus();
+    const box = rack.value;
+    const leaving = box && isRing(box) ? tokenMs(box, '--dur-cal-ring-leave') + (hands.length - 1) * tokenMs(box, '--dur-cal-ring-step') : 0;
+    const id = setTimeout(() => {
+      timers.delete(id);
+      ringGone.value = true;
+    }, leaving);
+    timers.add(id);
   });
   later('--dur-cal-reveal', () => (flashing.value = false));
 }
 
 function crash(i: number) {
   const hand = hands[i];
-  if (breaker.value || left.value <= 0 || crashed.value.has(hand.key) || hits.value.has(i)) return;
+  /* A Hand mid-hit has already claimed a token, so a quick second tap finds none left for it. */
+  if (breaker.value || left.value - hits.value.size <= 0 || crashed.value.has(hand.key) || hits.value.has(i)) return;
   primed.value = true;
   hits.value = new Set(hits.value).add(i);
   later('--dur-cal-hit', () => {
@@ -147,7 +177,6 @@ function crash(i: number) {
     rest.delete(i);
     hits.value = rest;
     crashed.value = new Set(crashed.value).add(hand.key);
-    left.value -= 1;
     changed.value = true;
     live.value = t('incursion.calebrena.bastion.liveCrash', { name: hand.name, left: left.value });
     crashLine.value = live.value;
@@ -157,15 +186,30 @@ function crash(i: number) {
     }
     const next = hands.findIndex((h, j) => j > i && !crashed.value.has(h.key));
     const wrap = hands.findIndex((h) => !crashed.value.has(h.key));
-    seats[next >= 0 ? next : wrap]?.focus({ preventScroll: true });
+    focusInView(seats[next >= 0 ? next : wrap]);
   });
 }
 
 async function restart() {
   reset();
+  live.value = t('incursion.calebrena.bastion.liveAgain', { left: left.value });
   await nextTick();
-  seats[0]?.focus({ preventScroll: true });
+  focusInView(seats[0]);
 }
+
+/* On a ring each li gives its seat's landing box, as the seat in it shrinks while the ring leaves, and the flight ends at the ring's top, as seat 0 sits near its bottom. */
+function landing() {
+  const el = rack.value;
+  const ring = el ? isRing(el) : false;
+  const boxes = seats.map((s) => (ring ? (s.parentElement ?? s) : s).getBoundingClientRect());
+  return { seats: boxes, top: el && ring ? el.getBoundingClientRect().top : (boxes[0]?.top ?? 0) };
+}
+
+/* A turned bastion that becomes a phone's ring has no seats to show, so focus inside them moves on. */
+const phone = useMediaQuery(UNDER_48EM);
+watch(phone, (on) => {
+  if (on && breaker.value) keepFocus();
+});
 
 watch(players, (n) => {
   reset();
@@ -174,7 +218,7 @@ watch(players, (n) => {
 });
 
 onMounted(() => {
-  if (rack.value) rackEnd.value = { root: rack.value, seats, setAway: (on) => (away.value = on) };
+  if (rack.value) rackEnd.value = { root: rack.value, seats, setAway: (on) => (away.value = on), landing };
 });
 
 onBeforeUnmount(() => {
@@ -192,20 +236,28 @@ onBeforeUnmount(() => {
     labelledby="bastion-title"
     ground="lattice"
     rays
-    :ray-strength="breaker ? 0.12 : undefined"
+    :ray-strength="breaker ? RAY_STRENGTH.breaker : undefined"
     :edge-seed="0"
     class="c-cal-bastion"
     :class="{ 'is-breaker': breaker, 'is-flashing': flashing }"
   >
     <template #behind>
-      <picture v-if="breakerArt && primed" class="c-cal-bastion__painting" aria-hidden="true">
-        <source v-for="source in breakerSources" :key="source.type" :type="source.type" :srcset="source.srcset" sizes="100vw" />
-        <img :src="asset(breakerArt)" alt="" width="960" :height="BOSS_PAINTING_HEIGHT_AT_960" loading="lazy" decoding="async" />
-      </picture>
+      <ArtFrame
+        v-if="breakerArt && primed"
+        class="c-cal-bastion__painting"
+        :art="{ src: breakerArt, alt: '' }"
+        ratio="auto"
+        :focal="{ x: 0.5, y: 0.3 }"
+        :size="{ width: 960, height: BOSS_PAINTING_HEIGHT_AT_960 }"
+        :sources="breakerSources"
+        sizes="100vw"
+        aria-hidden="true"
+      />
     </template>
 
     <div class="c-cal-bastion__body">
-      <ul ref="rack" class="c-cal-bastion__rack" :style="{ '--seat-last': hands.length - 1 }" :data-away="away || undefined" :aria-label="t('incursion.calebrena.bastion.rackLabel')" aria-describedby="bastion-caption">
+      <p class="c-cal-bastion__arsenal">{{ t('incursion.calebrena.bastion.arsenal') }}</p>
+      <ul ref="rack" class="c-cal-bastion__rack" :style="{ '--seats': hands.length }" :data-away="away || undefined" :data-gone="ringGone || undefined" :aria-label="t('incursion.calebrena.bastion.rackLabel')" aria-describedby="bastion-invite">
         <li v-for="(hand, i) in hands" :key="hand.key" :style="seatSpots[i]">
           <HandSeat
             :ref="seatRef(i)"
@@ -220,15 +272,17 @@ onBeforeUnmount(() => {
             ring
             :crashed="crashed.has(hand.key)"
             :hit="hits.has(i)"
+            :armed="!breaker && !crashed.has(hand.key)"
             :aria-label="t(crashed.has(hand.key) ? 'incursion.calebrena.bastion.crashed' : 'incursion.calebrena.bastion.crash', { name: hand.name, health: hand.health })"
             :aria-disabled="breaker || crashed.has(hand.key) ? 'true' : undefined"
             @click="crash(i)"
           />
         </li>
       </ul>
-      <p id="bastion-caption" class="c-cal-bastion__caption" :class="{ 'has-crash': crashLine }">
-        <span class="c-cal-bastion__invite">{{ t('incursion.calebrena.bastion.caption') }}</span>
-        <span v-if="crashLine" class="c-cal-bastion__crashed">{{ crashLine }}</span>
+      <p class="c-cal-bastion__caption" :class="{ 'has-crash': crashLine }">
+        <span id="bastion-invite" class="c-cal-bastion__invite">{{ t('incursion.calebrena.bastion.caption') }}</span>
+        <!-- aria-hidden: the live region has already spoken this line, and the rack stays described by the invitation. -->
+        <span v-if="crashLine" class="c-cal-bastion__crashed" aria-hidden="true">{{ crashLine }}</span>
       </p>
 
       <MissingCardNote class="c-cal-bastion__missing" :slug="cardParam.missing.value" @dismiss="cardParam.dismissMissing()" />
@@ -236,21 +290,20 @@ onBeforeUnmount(() => {
       <div class="c-cal-bastion__group">
         <div class="c-cal-bastion__altar">
           <div class="c-cal-bastion__tokens" aria-hidden="true">
-            <picture v-for="(tok, i) in tokens" :key="`${total}-${i}`" class="c-cal-bastion__token" :class="{ 'is-gone': tok.gone }" :style="tok.style">
-              <source v-for="source in tokenSources" :key="source.type" :type="source.type" :srcset="source.srcset" sizes="3rem" />
-              <img :src="tokenSrc" alt="" width="240" height="255" loading="lazy" decoding="async" />
-            </picture>
+            <CalebrenaToken v-for="tok in tokens" :key="`${total}-${tok.i}`" class="c-cal-bastion__token" :class="{ 'is-gone': tok.gone }" :style="tok.style" sizes="3rem" />
           </div>
           <div class="c-cal-bastion__card">
-            <button type="button" class="c-cal-bastion__open" aria-haspopup="dialog" :aria-label="t('incursion.calebrena.bastion.cardOpen')" @click="cardParam.openCard(SIDE_SLUGS[breaker ? 1 : 0])">
+            <button ref="openButton" type="button" class="c-cal-bastion__open" aria-haspopup="dialog" :aria-label="t('incursion.calebrena.bastion.cardOpen')" @click="openSide">
               <span class="c-cal-bastion__flip">
-                <picture v-for="(src, i) in sides.slice(0, primed ? 2 : 1)" :key="src" class="c-cal-bastion__side" :class="`c-cal-bastion__side--${i ? 'back' : 'front'}`">
-                  <source v-for="source in cardSources[i]" :key="source.type" :type="source.type" :srcset="source.srcset" sizes="(max-width: 47.99em) 12rem, 11.5rem" />
-                  <img :src="asset(src)" alt="" width="480" height="670" loading="lazy" decoding="async" />
-                </picture>
+                <span v-for="(src, i) in sides.slice(0, primed ? 2 : 1)" :key="src" class="c-cal-bastion__side" :class="`c-cal-bastion__side--${i ? 'back' : 'front'}`">
+                  <ArtFrame :art="{ src, alt: '' }" natural :size="CARD_FACE" :sources="cardSources[i]" :sizes="CARD_SIZES" />
+                </span>
               </span>
-              <span class="c-cal-bastion__zoom" aria-hidden="true">⤢</span>
             </button>
+          </div>
+          <!-- Over the ring's seats, which reach her card's corner on phones, so a tap on the ⤢ opens her card; a keyboard reader has the card's own button. -->
+          <div class="c-cal-bastion__card c-cal-bastion__card--zoom" aria-hidden="true" :style="{ aspectRatio: `${CARD_FACE.width} / ${CARD_FACE.height}` }">
+            <span class="c-cal-bastion__zoom" @click="zoomIn">⤢</span>
           </div>
           <div class="c-cal-bastion__flash" aria-hidden="true"></div>
         </div>
@@ -279,10 +332,7 @@ onBeforeUnmount(() => {
           </div>
           <div class="c-cal-bastion__vital">
             <span class="c-cal-bastion__count" aria-hidden="true">
-              <picture>
-                <source v-for="source in tokenSources" :key="source.type" :type="source.type" :srcset="source.srcset" sizes="3.5rem" />
-                <img :src="tokenSrc" alt="" width="240" height="255" loading="lazy" decoding="async" />
-              </picture>
+              <CalebrenaToken sizes="3.5rem" />
               <b :key="left" :class="{ 'is-pop': changed }">{{ left }}</b>
             </span>
             <p class="c-cal-bastion__words">{{ bastionLine[0] }}<b>{{ t('incursion.calebrena.bastion.bastionLabel') }}</b>{{ bastionLine[1] }}</p>
@@ -313,13 +363,14 @@ onBeforeUnmount(() => {
     linear-gradient(var(--color-bg), transparent 22%, transparent 78%, var(--color-bg));
 }
 
-.c-cal-bastion__painting img {
+/* Scoped under the band so it wins over ArtFrame's own frame whatever order their CSS loads in. */
+.c-cal-bastion .c-cal-bastion__painting {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 30%;
+  background: none;
+}
+
+.c-cal-bastion__painting img {
   opacity: 0;
   filter: saturate(0.8);
   mask: radial-gradient(70% 70% at 50% 60%, var(--color-bg) 30%, transparent 85%);
@@ -330,11 +381,27 @@ onBeforeUnmount(() => {
   opacity: 0.24;
 }
 
+.c-cal-bastion__body {
+  position: relative;
+}
+
+/* Wider screens hang the line in the band's top padding, so the rack stays where the flight lands it. */
+.c-cal-bastion__arsenal {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(100% + clamp(0.5rem, 1.5vw, 1.25rem));
+  margin: 0;
+  font: 600 var(--size-cal-arsenal) / 1.25 var(--font-label);
+  text-align: center;
+  color: var(--color-ink-muted);
+}
+
 .c-cal-bastion__rack {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--seats), minmax(0, 1fr));
   gap: clamp(0.4rem, 1vw, 0.9rem);
-  margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
+  margin: 0 0 calc(clamp(1.5rem, 3vw, 2.5rem) - clamp(0.5rem, 1.5vw, 1.25rem));
   padding: 0;
   list-style: none;
 }
@@ -356,16 +423,8 @@ onBeforeUnmount(() => {
   cursor: default;
 }
 
-.c-cal-bastion__seat:not([aria-disabled='true']):hover .c-hand-seat__back,
-.c-cal-bastion__seat:focus-visible .c-hand-seat__back {
-  box-shadow:
-    inset 0 1px 0 rgba(var(--rgb-ink), 0.16),
-    0 0 0 2px var(--color-ink),
-    0 0 1.4rem rgba(var(--rgb-threat), 0.5);
-}
-
 .c-cal-bastion__caption {
-  margin: calc(-1 * clamp(0.5rem, 1.5vw, 1.25rem)) 0 clamp(1.5rem, 3vw, 2.5rem);
+  margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
   font: 600 var(--size-body) var(--font-label);
   text-align: center;
   color: var(--color-ink-muted);
@@ -413,9 +472,16 @@ onBeforeUnmount(() => {
 
 .c-cal-bastion__token {
   position: absolute;
-  left: var(--round-x);
-  top: var(--round-y);
-  width: 12%;
+  /* A token whose place on the ring falls on her card moves out along its line until its box clears the card by --cal-altar-token-gap; --round-1-x and --round-1-y are 1 / |cos| and 1 / |sin| of its angle. */
+  --clear: calc(var(--cal-altar-token) / 2 + var(--cal-altar-token-gap));
+  --reach: max(
+    var(--cal-altar-token-radius),
+    min((var(--cal-altar-card) / 2 + var(--clear)) * var(--round-1-x), (var(--cal-altar-card) * var(--cal-card-tall) / 2 + var(--clear)) * var(--round-1-y))
+  );
+
+  left: calc(50% + var(--reach) * var(--round-x));
+  top: calc(50% + var(--reach) * var(--round-y));
+  width: var(--cal-altar-token);
   translate: -50% -50%;
   transition:
     transform var(--dur-cal-settle) var(--ease-out),
@@ -423,9 +489,6 @@ onBeforeUnmount(() => {
 }
 
 .c-cal-bastion__token img {
-  display: block;
-  width: 100%;
-  height: auto;
   filter: drop-shadow(0 0.4rem 0.6rem rgba(var(--rgb-shade), 0.6));
 }
 
@@ -438,9 +501,14 @@ onBeforeUnmount(() => {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 54%;
+  width: var(--cal-altar-card);
   translate: -50% -50%;
   perspective: 1400px;
+}
+
+.c-cal-bastion__card--zoom {
+  z-index: var(--z-top);
+  pointer-events: none;
 }
 
 .c-cal-bastion__open {
@@ -469,11 +537,17 @@ onBeforeUnmount(() => {
   backface-visibility: hidden;
 }
 
+/* Scoped under the face so it wins over ArtFrame's own frame whatever order their CSS loads in: the card's shadow reaches past its box. */
+.c-cal-bastion__side .c-art {
+  overflow: visible;
+  background: none;
+}
+
 .c-cal-bastion__side img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 4.5% / 3.2%;
+  border-radius: var(--radius-cal-card);
   box-shadow:
     0 1rem 2.4rem rgba(var(--rgb-shade), 0.7),
     0 0 3rem rgba(var(--rgb-threat), 0.35);
@@ -485,21 +559,31 @@ onBeforeUnmount(() => {
   transform: rotateY(180deg);
 }
 
-.c-cal-bastion__side--back img {
+/* Her back face fills the front face's box, which sets the card's height. */
+.c-cal-bastion__side--back .c-art,
+.c-cal-bastion__side--back .c-art img {
   height: 100%;
 }
 
-.c-cal-bastion__open:hover .c-cal-bastion__side img,
-.c-cal-bastion__open:focus-visible .c-cal-bastion__side img {
-  box-shadow:
+.c-cal-bastion__altar {
+  --card-lit:
     0 0 0 2px var(--color-ink),
     0 1rem 2.4rem rgba(var(--rgb-shade), 0.7),
     0 0 3rem rgba(var(--rgb-threat), 0.55);
 }
 
+.c-cal-bastion__open:hover .c-cal-bastion__side img,
+.c-cal-bastion__open:focus-visible .c-cal-bastion__side img {
+  box-shadow: var(--card-lit);
+}
+
+/* Apart from the rule above, as a browser without :has() drops a whole selector list that holds it. */
+.c-cal-bastion__altar:has(.c-cal-bastion__zoom:hover) .c-cal-bastion__side img {
+  box-shadow: var(--card-lit);
+}
+
 .c-cal-bastion__zoom {
   position: absolute;
-  z-index: var(--z-raised);
   right: 0.4rem;
   top: 0.4rem;
   display: grid;
@@ -512,11 +596,16 @@ onBeforeUnmount(() => {
   color: var(--color-ink);
   font-size: 1rem;
   opacity: 0.85;
+  pointer-events: auto;
+  cursor: zoom-in;
   transition: opacity var(--dur-2);
 }
 
-.c-cal-bastion__open:hover .c-cal-bastion__zoom,
-.c-cal-bastion__open:focus-visible .c-cal-bastion__zoom {
+.c-cal-bastion__zoom:hover {
+  opacity: 1;
+}
+
+.c-cal-bastion__altar:has(.c-cal-bastion__open:hover, .c-cal-bastion__open:focus-visible) .c-cal-bastion__zoom {
   opacity: 1;
 }
 
@@ -615,6 +704,12 @@ onBeforeUnmount(() => {
   text-wrap: pretty;
 }
 
+/* focusInView() glides a focused control that sits above the window to just under the nav. */
+.c-cal-bastion__seat,
+.c-cal-bastion__again {
+  scroll-margin-top: var(--scroll-offset);
+}
+
 .c-cal-bastion__again {
   min-height: 2.75rem;
   padding: 0;
@@ -666,9 +761,6 @@ onBeforeUnmount(() => {
 }
 
 .c-cal-bastion__count img {
-  display: block;
-  width: 100%;
-  height: auto;
   filter: drop-shadow(0 0.3rem 0.5rem rgba(var(--rgb-shade), 0.6));
 }
 
@@ -717,12 +809,16 @@ onBeforeUnmount(() => {
   margin-top: 0.45rem;
 }
 
-/* On phones the group's parts join the body's one column, with the rack laid over the altar in its first cell. */
 @media (max-width: 47.99em) {
   .c-cal-bastion__body {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    row-gap: var(--space-7);
+  }
+
+  .c-cal-bastion__missing,
+  .c-cal-bastion__text,
+  .c-cal-bastion__side-col {
+    margin-top: var(--space-7);
   }
 
   .c-cal-bastion__group {
@@ -735,16 +831,23 @@ onBeforeUnmount(() => {
     grid-area: auto;
   }
 
+  /* Here it can run to two lines, more than the band's top padding holds, so it takes the first row and the ring the second. */
+  .c-cal-bastion__arsenal {
+    position: static;
+    grid-area: 1 / 1;
+    margin-bottom: var(--space-4);
+  }
+
   .c-cal-bastion__rack,
   .c-cal-bastion__altar {
-    grid-area: 1 / 1;
+    grid-area: 2 / 1;
     width: 100%;
     max-width: var(--width-cal-ring);
     aspect-ratio: 1;
     margin: 0 auto;
   }
 
-  /* CalebrenaFlight and keepFocus() read --cal-rack-ring as 1 for the ring. */
+  /* isRing() in site/calebrenaRow.ts reads --cal-rack-ring: 1 as the ring. */
   .c-cal-bastion__rack {
     --cal-rack-ring: 1;
 
@@ -759,22 +862,21 @@ onBeforeUnmount(() => {
     position: absolute;
     left: var(--seat-x);
     top: var(--seat-y);
-    width: var(--cal-ring-seat);
+    width: var(--seat-w);
     translate: -50% -50%;
   }
 
   .c-cal-bastion__seat {
     max-width: none;
-    pointer-events: auto;
     transition:
       opacity var(--dur-cal-ring-leave) var(--ease-out),
       scale var(--dur-cal-ring-leave) var(--ease-out),
       visibility 0s;
   }
 
-  /* The seats under the flying copies take no clicks until the flight lands. */
-  .c-cal-bastion__rack[data-away] .c-cal-bastion__seat {
-    pointer-events: none;
+  /* The seats take clicks while the row is home and she has not turned, which leaves the seats under the flying copies and a leaving ring to her card. */
+  .c-cal-bastion:not(.is-breaker) .c-cal-bastion__rack:not([data-away]) .c-cal-bastion__seat {
+    pointer-events: auto;
   }
 
   /* As she turns, the ring leaves one Hand after another, then drops out of the accessibility tree. */
@@ -784,7 +886,6 @@ onBeforeUnmount(() => {
     opacity: 0;
     scale: var(--cal-ring-leave-scale);
     visibility: hidden;
-    pointer-events: none;
     transition:
       opacity var(--dur-cal-ring-leave) var(--ease-out) var(--after),
       scale var(--dur-cal-ring-leave) var(--ease-out) var(--after),
@@ -792,9 +893,8 @@ onBeforeUnmount(() => {
   }
 
   /* Hidden once the last seat has gone, so the emptied list leaves the accessibility tree too. */
-  .c-cal-bastion.is-breaker .c-cal-bastion__rack {
+  .c-cal-bastion__rack[data-gone] {
     visibility: hidden;
-    transition: visibility 0s linear calc(var(--dur-cal-ring-leave) + var(--seat-last) * var(--dur-cal-ring-step));
   }
 
   .c-cal-bastion__card {
@@ -804,6 +904,15 @@ onBeforeUnmount(() => {
 
   .c-cal-bastion.is-breaker .c-cal-bastion__card {
     width: var(--cal-ring-card-breaker);
+  }
+
+  /* Her ring leaves as she turns, and its line with it. */
+  .c-cal-bastion__arsenal {
+    transition: opacity var(--dur-4);
+  }
+
+  .c-cal-bastion.is-breaker .c-cal-bastion__arsenal {
+    opacity: 0;
   }
 
   /* Her tokens lie on her card's picture here, so clicks pass through them to it. */
@@ -822,35 +931,41 @@ onBeforeUnmount(() => {
   }
 
   .c-cal-bastion__token {
-    left: var(--card-x);
-    top: calc(var(--cal-ring-picture-y) + var(--card-dy));
+    left: calc(50% + var(--cal-ring-token-across) * var(--card-x));
+    top: calc(var(--cal-ring-picture-y) + var(--cal-ring-token-down) * var(--card-y));
     width: var(--cal-ring-token);
   }
 
-  /* Two lines tall, so a crash's longer line leaves the text below in place. */
   .c-cal-bastion__caption {
     display: grid;
     place-items: center;
     min-height: 2lh;
-    /* Takes back the body's --space-7 row gap, leaving --space-2 under the ring. */
-    margin: calc(var(--space-2) - var(--space-7)) 0 0;
+    margin: var(--space-2) 0 0;
+  }
+
+  /* Both lines share one cell, so the taller sets the caption's height and a crash leaves the text below in place. */
+  .c-cal-bastion__invite,
+  .c-cal-bastion__crashed {
+    grid-area: 1 / 1;
   }
 
   .c-cal-bastion__caption.has-crash .c-cal-bastion__invite {
-    display: none;
+    visibility: hidden;
   }
 
   .c-cal-bastion__crashed {
-    display: inline;
+    display: block;
   }
 
-  /* Her health row spans the column, so the player count beside it can fill the rest. */
+  /* Her health row spans the column, so the player count beside her health number can fill the rest. */
   .c-cal-bastion__vital--health {
+    flex-wrap: wrap;
     justify-self: stretch;
   }
 
+  /* With less than 11rem beside her health number (large text), the words and the player count take a row of their own. */
   .c-cal-bastion__vital-text {
-    flex: 1;
+    flex: 1 1 11rem;
     min-width: 0;
   }
 
@@ -865,7 +980,6 @@ onBeforeUnmount(() => {
   .c-cal-bastion__token,
   .c-cal-bastion__seat,
   .c-cal-bastion.is-breaker .c-cal-bastion__seat,
-  .c-cal-bastion.is-breaker .c-cal-bastion__rack,
   .c-cal-bastion__card {
     transition: none;
   }
@@ -875,6 +989,20 @@ onBeforeUnmount(() => {
   .c-cal-bastion__hp.is-pop,
   .c-cal-bastion__count b.is-pop {
     animation: none;
+  }
+}
+
+/* Forced colours drop box-shadows and fills, so her health number keeps its ring as an outline and the token count's badge takes the system highlight. */
+@media (forced-colors: active) {
+  .c-cal-bastion__hp {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+
+  .c-cal-bastion__count b {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
   }
 }
 

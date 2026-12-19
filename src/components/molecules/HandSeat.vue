@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
+import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import type { HandKey } from '@/data/universe';
 import { HAND_PLACEMENT } from '@/site/calebrenaRow';
-import { asset, pictureSources } from '@/site/links';
+import { pictureSources } from '@/site/links';
 
 const props = withDefaults(
   defineProps<{
@@ -12,12 +13,14 @@ const props = withDefaults(
     letter: string;
     sizes: string;
     plate?: boolean;
-    /** Below 47.99em, hides the letter block so the seat shows only its Hand's art. */
+    /** Below 48em the seat shows its Hand's art without the letter block. */
     ring?: boolean;
-    /** Flying into the ring, the block centres on the hand box at --letter of the seat's width and --letter-show opacity, and the Hand scales by --hand-scale and drops by --hand-dy. */
+    /** For the flight into the ring, where CalebrenaFlight sets --letter, --letter-show, --hand-scale and --hand-dy. */
     curl?: boolean;
     crashed?: boolean;
     hit?: boolean;
+    /** Lit on hover while the seat still takes a tap; keyboard focus lights it either way. */
+    armed?: boolean;
   }>(),
   { as: 'span' },
 );
@@ -32,12 +35,9 @@ const style = computed(() => {
 </script>
 
 <template>
-  <component :is="as" class="c-hand-seat" :class="{ 'c-hand-seat--plate': plate, 'c-hand-seat--ring': ring, 'c-hand-seat--curl': curl, 'is-crashed': crashed, 'is-hit': hit }" :style="style">
+  <component :is="as" class="c-hand-seat" :class="{ 'c-hand-seat--plate': plate, 'c-hand-seat--ring': ring, 'c-hand-seat--curl': curl, 'c-hand-seat--armed': armed, 'is-crashed': crashed, 'is-hit': hit }" :style="style">
     <span class="c-hand-seat__hand" aria-hidden="true">
-      <picture>
-        <source v-for="source in sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="sizes" />
-        <img :src="asset(art.src)" alt="" :width="ART_WIDTH" :height="art.height" loading="lazy" decoding="async" />
-      </picture>
+      <ArtFrame :art="{ src: art.src, alt: '' }" natural :size="{ width: ART_WIDTH, height: art.height }" :sources="sources" :sizes="sizes" />
     </span>
     <span class="c-hand-seat__block" aria-hidden="true">
       <span class="c-hand-seat__face">{{ letter }}</span>
@@ -73,11 +73,20 @@ const style = computed(() => {
   --flip: 180deg;
 }
 
+/* CalebrenaFlight fades a flying Hand in or out by --hand-show. */
 .c-hand-seat__hand {
   position: relative;
   display: block;
   height: calc((var(--seat-box) + var(--seat-gap)) * var(--seat-unit));
+  opacity: var(--hand-show, 1);
   transition: filter var(--dur-4);
+}
+
+/* Scoped under the Hand so it wins over ArtFrame's own frame whatever order their CSS loads in: the art is a cut-out placed from the Hand's own box. */
+.c-hand-seat__hand .c-art {
+  position: static;
+  overflow: visible;
+  background: none;
 }
 
 .c-hand-seat__hand img {
@@ -147,6 +156,14 @@ const style = computed(() => {
   overflow-wrap: anywhere;
 }
 
+.c-hand-seat--armed:hover .c-hand-seat__back,
+.c-hand-seat:focus-visible .c-hand-seat__back {
+  box-shadow:
+    inset 0 1px 0 rgba(var(--rgb-ink), 0.16),
+    0 0 0 2px var(--color-ink),
+    0 0 1.4rem rgba(var(--rgb-threat), 0.5);
+}
+
 .c-hand-seat.is-crashed .c-hand-seat__hand {
   filter: var(--cal-crashed-filter);
 }
@@ -199,7 +216,7 @@ const style = computed(() => {
     display: none;
   }
 
-  .c-hand-seat--ring:not([aria-disabled='true']):hover .c-hand-seat__hand img,
+  .c-hand-seat--ring.c-hand-seat--armed:hover .c-hand-seat__hand img,
   .c-hand-seat--ring:focus-visible .c-hand-seat__hand img {
     filter: var(--filter-cal-ring-hover);
   }

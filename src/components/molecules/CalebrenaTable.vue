@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
+import type { ComponentPublicInstance } from 'vue';
+import ArtFrame from '@/components/atoms/ArtFrame.vue';
+import CalebrenaToken from '@/components/molecules/CalebrenaToken.vue';
 import WireBuild from '@/components/molecules/WireBuild.vue';
 import { useScrollFrame } from '@/composables/useScrollFrame';
-import { prefersReducedMotion, viewHeight } from '@/composables/useMediaQuery';
+import { UNDER_48EM, prefersReducedMotion, viewHeight } from '@/composables/useMediaQuery';
 import { t } from '@/content';
 import { bossCardFace, calebrena, calebrenaTableArt } from '@/data/universe';
 import { cardFace } from '@/data/programs';
-import { asset, pictureSources } from '@/site/links';
+import { elOf } from '@/site/calebrena';
+import { pictureSources } from '@/site/links';
 
 const props = defineProps<{
   players: number;
@@ -31,7 +35,7 @@ const BOARD = {
 } as const;
 type Area = keyof typeof BOARD;
 
-/* The box her bastion tokens fill, in % of the board. */
+/* In % of the board. */
 const TOKENS_AT = { left: 36, top: 40.5, width: 30 };
 /* In px: the slate's most growth a side, and how far it stays from the text and the screen edge. */
 const MAX_GROWTH = 10;
@@ -65,12 +69,13 @@ const cards = computed(() =>
   (Object.keys(BOARD) as Area[]).map((key) => {
     const [x, y, w] = BOARD[key];
     const src = ART[key];
-    return { key, src: src ? asset(src) : '', sources: pictureSources(src), label: t(LABELS[key]), style: { left: `${x}%`, top: `${y}%`, width: `${w}%` } };
+    return { key, art: { src, alt: '' }, sources: pictureSources(src), label: t(LABELS[key]), style: { left: `${x}%`, top: `${y}%`, width: `${w}%` } };
   }),
 );
 
-const tokenSrc = asset(calebrenaTableArt.bastionToken);
-const tokenSources = pictureSources(calebrenaTableArt.bastionToken);
+const CARD_SIZES = `${UNDER_48EM} 6rem, 9rem`;
+/* The card faces' shape, as a 480-wide face's size in px; the Malfactor stack's 840-wide face has the same shape. */
+const CARD_FACE = { width: 480, height: 670 };
 const tokenCount = computed(() => props.players * calebrena.bastionPerPlayer);
 const tokensStyle = { left: `${TOKENS_AT.left}%`, top: `${TOKENS_AT.top}%`, width: `${TOKENS_AT.width}%` };
 
@@ -79,9 +84,9 @@ const HARDER_RIGHT = 3;
 const notchFromRight = `${100 - HARDER_RIGHT - (BOARD.mutation[0] + BOARD.mutation[2] / 2)}cqw`;
 
 const frame = ref<HTMLElement | null>(null);
-const table = ref<{ $el: HTMLElement } | null>(null);
+const table = ref<ComponentPublicInstance | null>(null);
 const width = ref<HTMLElement | null>(null);
-const tableEl = () => table.value?.$el ?? null;
+const tableEl = () => elOf(table.value);
 
 let growth = 0;
 let maxGrowth = 0;
@@ -146,17 +151,11 @@ onMounted(() => {
       <div class="c-cal-table__board">
         <div class="c-cal-table__etch"></div>
         <div v-for="card in cards" :key="card.key" class="c-cal-table__card" :class="{ 'is-lit': armed && lit.includes(card.key) }" :style="card.style">
-          <picture>
-            <source v-for="source in card.sources" :key="source.type" :type="source.type" :srcset="source.srcset" sizes="(max-width: 47.99em) 6rem, 9rem" />
-            <img :src="card.src" alt="" width="480" height="670" loading="lazy" decoding="async" />
-          </picture>
+          <ArtFrame :art="card.art" natural :ratio="`${CARD_FACE.width} / ${CARD_FACE.height}`" :size="CARD_FACE" :sources="card.sources" :sizes="CARD_SIZES" />
           <span class="c-cal-table__label">{{ card.label }}</span>
         </div>
         <div :key="players" class="c-cal-table__tokens" :class="{ 'is-lit': armed && lit.includes('tokens') }" :style="tokensStyle">
-          <picture v-for="i in tokenCount" :key="i" :style="{ '--i': i }">
-            <source v-for="source in tokenSources" :key="source.type" :type="source.type" :srcset="source.srcset" sizes="2rem" />
-            <img :src="tokenSrc" alt="" width="240" height="255" loading="lazy" decoding="async" />
-          </picture>
+          <CalebrenaToken v-for="i in tokenCount" :key="i" :style="{ '--i': i }" sizes="2rem" />
         </div>
         <p class="c-cal-table__note c-cal-table__note--easier">
           <b>{{ t('incursion.common.difficulty.easier') }}</b>
@@ -300,11 +299,17 @@ onMounted(() => {
     opacity var(--dur-4);
 }
 
+/* Scoped under the card so it wins over ArtFrame's own frame whatever order their CSS loads in: the faces' corners are transparent and their shadow reaches past the box. */
+.c-cal-table__card .c-art {
+  overflow: visible;
+  background: none;
+}
+
 .c-cal-table__card img {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 5% / 3.6%;
+  border-radius: var(--radius-cal-phase-card);
   box-shadow: 0 0.6rem 1rem rgba(var(--rgb-shade), 0.6);
 }
 
@@ -355,16 +360,13 @@ onMounted(() => {
   transition: filter var(--dur-4);
 }
 
-.c-cal-table__tokens picture {
+.c-cal-table__tokens .c-cal-token {
   width: 22%;
   animation: c-cal-table-token var(--dur-3) var(--ease-out) both;
   animation-delay: calc(var(--i) * var(--dur-cal-token-step));
 }
 
 .c-cal-table__tokens img {
-  display: block;
-  width: 100%;
-  height: auto;
   filter: drop-shadow(0 0.25rem 0.4rem rgba(var(--rgb-shade), 0.6));
 }
 
@@ -383,7 +385,6 @@ onMounted(() => {
   filter: drop-shadow(0 0 0.5rem rgba(var(--rgb-threat), 1));
 }
 
-/* Ink and muted ink, as on the Paths page. */
 .c-cal-table__note {
   position: absolute;
   z-index: var(--z-top);
@@ -450,7 +451,7 @@ onMounted(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .c-cal-table__tokens picture {
+  .c-cal-table__tokens .c-cal-token {
     animation: none;
   }
 }

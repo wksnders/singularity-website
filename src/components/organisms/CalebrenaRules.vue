@@ -16,7 +16,7 @@ const TABS = ['phase', 'term', 'hand', 'case'] as const;
 
 const phase = defineModel<CalebrenaPhase>('phase', { required: true });
 
-const { open, tabRef, onKey } = useTabs(TABS, 'phase');
+const { open, tabRef, onKey } = useTabs(TABS, 'phase', { upDown: true });
 const steps = computed(() => calebrenaRules('phase').filter((row) => row.phase === phase.value));
 const note = computed(() => calebrenaRules('note').find((row) => row.phase === phase.value));
 const cases = computed(() => calebrenaRules('case'));
@@ -24,7 +24,7 @@ const { openIds, allOpen, onToggle, toggleAll } = useAllOpen(() => cases.value.m
 
 const phaseEls: HTMLElement[] = [];
 
-/** Opens "Her phases" on `to`, then puts focus on its phase button once the calling link's glide has landed, as landing focuses the section; a glide the reader interrupts leaves focus alone. */
+/** Focus moves to the phase button once the calling link's glide has landed, as landing focuses the section; a glide the reader interrupts leaves focus alone. */
 async function showPhase(to: CalebrenaPhase) {
   open.value = 'phase';
   phase.value = to;
@@ -42,7 +42,7 @@ defineExpose({ showPhase });
     </IncursionHead>
 
     <div class="c-cal-rules">
-      <div class="c-cal-rules__tabs" role="tablist" :aria-label="t('incursion.calebrena.rules.tabsLabel')">
+      <div class="c-cal-rules__tabs" role="tablist" :style="{ '--tab-columns': TABS.length / 2 }" :aria-label="t('incursion.calebrena.rules.tabsLabel')">
         <button
           v-for="(tab, i) in TABS"
           :id="`cal-rules-tab-${tab}`"
@@ -62,7 +62,7 @@ defineExpose({ showPhase });
       </div>
 
       <div v-show="open === 'phase'" id="cal-rules-phase" role="tabpanel" aria-labelledby="cal-rules-tab-phase" tabindex="0" class="c-cal-rules__panel">
-        <div class="c-cal-rules__phases" role="group" :aria-label="t('incursion.calebrena.rules.phasesLabel')">
+        <div class="c-cal-rules__phases" role="group" :style="{ '--phases': CALEBRENA_PHASES.length }" :aria-label="t('incursion.calebrena.rules.phasesLabel')">
           <button
             v-for="(p, i) in CALEBRENA_PHASES"
             :key="p"
@@ -144,14 +144,22 @@ defineExpose({ showPhase });
 }
 
 .c-cal-rules__tab {
+  position: relative;
   min-height: 2.75rem;
   padding: var(--space-2) 0;
   border: 0;
   background: none;
   font: 600 var(--size-body) var(--font-body);
   color: var(--color-ink-muted);
-  box-shadow: inset 0 -2px 0 transparent;
   cursor: pointer;
+}
+
+/* The open tab's underline sits on this layer, which leaves the tab's own box-shadow to the site's focus ring. */
+.c-cal-rules__tab::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
 }
 
 .c-cal-rules__tab:hover {
@@ -160,6 +168,9 @@ defineExpose({ showPhase });
 
 .c-cal-rules__tab[aria-selected='true'] {
   color: var(--color-ink);
+}
+
+.c-cal-rules__tab[aria-selected='true']::after {
   box-shadow:
     inset 0 -2px 0 var(--color-threat),
     0 6px 12px -8px rgba(var(--rgb-threat), 0.9);
@@ -363,10 +374,9 @@ defineExpose({ showPhase });
     left: calc(2.2rem - 3px);
   }
 
-  /* Its four tabs sit two by two, so none wraps onto a line of its own. */
   .c-cal-rules__tabs {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--tab-columns), minmax(0, 1fr));
     gap: 0;
   }
 
@@ -376,16 +386,17 @@ defineExpose({ showPhase });
 
   .c-cal-rules__phases {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--phases), minmax(0, 1fr));
     width: 100%;
-    container-type: inline-size;
   }
 
-  /* 4.5cqi fits "Transformation", the longest label at 6.8em, in its third of the switch at any text size. */
   .c-cal-rules__phase {
     padding-inline: 0;
-    font-size: min(0.85rem, 4.5cqi);
-    white-space: nowrap;
+    font-size: var(--size-label-s);
+    line-height: 1.15;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    hyphens: auto;
   }
 }
 

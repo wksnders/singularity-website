@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
+import type { ComponentPublicInstance } from 'vue';
 import CountingHand from '@/components/atoms/CountingHand.vue';
 import TextLink from '@/components/atoms/TextLink.vue';
 import UiButton from '@/components/atoms/UiButton.vue';
@@ -8,7 +9,7 @@ import CalebrenaTable from '@/components/molecules/CalebrenaTable.vue';
 import { useSeen } from '@/composables/useSeen';
 import { t } from '@/content';
 import { calebrena } from '@/data/universe';
-import { calebrenaRules } from '@/site/calebrena';
+import { calebrenaRules, elOf } from '@/site/calebrena';
 
 const props = defineProps<{ players: number }>();
 
@@ -36,10 +37,10 @@ const advice = computed(() => [
   t('incursion.common.difficulty.recSpoken', { area: t('incursion.calebrena.setup.areas.mutation'), effect: t('incursion.common.difficulty.harderSpoken'), advice: t('incursion.common.difficulty.leaveOut') }),
 ].join(' '));
 
+/* Filled from the start, so a reader hears a step when it changes and not when the section scrolls into view. */
 const spoken = computed(() => {
-  if (!armed.value || !step.value) return '';
-  const extra = step.value.id === FIRST_STEP ? countLine.value : step.value.id === DIFFICULTY_STEP ? advice.value : '';
-  return [step.value.title, step.value.body, extra].filter(Boolean).join(' ');
+  if (!step.value) return '';
+  return [step.value.title, step.value.body, step.value.id === FIRST_STEP ? countLine.value : ''].filter(Boolean).join(' ');
 });
 
 function show(i: number) {
@@ -52,7 +53,7 @@ const layout = ref<HTMLElement | null>(null);
 const text = ref<HTMLElement | null>(null);
 const bodies = ref<HTMLElement | null>(null);
 const nav = ref<HTMLElement | null>(null);
-const table = ref<{ $el: HTMLElement } | null>(null);
+const table = ref<ComponentPublicInstance | null>(null);
 const navFits = ref(false);
 
 useSeen(bodies, () => (armed.value = true), 0.9);
@@ -62,7 +63,7 @@ async function fitNav() {
   navFits.value = true;
   await nextTick();
   const navBox = nav.value?.getBoundingClientRect();
-  const tableBox = table.value?.$el.getBoundingClientRect();
+  const tableBox = elOf(table.value)?.getBoundingClientRect();
   const textBox = text.value?.getBoundingClientRect();
   const stacked = Boolean(textBox && tableBox && textBox.top >= tableBox.bottom - 1);
   navFits.value = Boolean(navBox && tableBox && !stacked && navBox.bottom <= tableBox.bottom + 1);
@@ -116,14 +117,12 @@ onBeforeUnmount(() => resize?.disconnect());
         </ol>
 
         <div ref="bodies" class="c-cal-setup__bodies">
-          <div v-for="(s, i) in steps" :key="s.id" class="c-cal-setup__body" :class="{ 'is-on': i === index }" :aria-hidden="i !== index">
-            <h3 class="c-cal-setup__step">{{ s.title }}</h3>
+          <div v-for="(s, i) in steps" :key="s.id" class="c-cal-setup__body" :class="{ 'is-on': i === index }" :inert="i !== index">
+            <!-- aria-hidden: the live region below speaks the open step's title and text. -->
+            <h3 class="c-cal-setup__step" aria-hidden="true">{{ s.title }}</h3>
             <p class="c-cal-setup__copy">
-              {{ s.body }}
-              <template v-if="s.id === FIRST_STEP">
-                {{ countLine }}
-                <TextLink class="c-cal-setup__back" :to="{ hash: '#bastion' }" :tabindex="i === index ? undefined : -1">{{ t('incursion.calebrena.setup.toBastion') }}</TextLink>
-              </template>
+              <span aria-hidden="true">{{ s.id === FIRST_STEP ? `${s.body} ${countLine}` : s.body }}</span> <TextLink v-if="s.id === FIRST_STEP" class="c-cal-setup__back" :to="{ hash: '#bastion' }">{{ t('incursion.calebrena.setup.toBastion') }}</TextLink>
+              <span v-if="s.id === DIFFICULTY_STEP" class="l-sr-only">{{ advice }}</span>
             </p>
           </div>
         </div>

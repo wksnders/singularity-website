@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import { calebrenaHeroArt, type HandKey } from '@/data/universe';
 import { useCalebrenaRow } from '@/composables/useCalebrenaRow';
 import { HAND_PLACEMENT } from '@/site/calebrenaRow';
@@ -33,7 +34,11 @@ const HANDS: Record<HandKey, { move: string; aboveLetters?: true; echo?: true; g
 const picture = (path: string) => ({ src: asset(path), sources: pictureSources(path) });
 
 const painting = calebrenaHeroArt.painting?.src
-  ? { ...picture(calebrenaHeroArt.painting.src), alt: calebrenaHeroArt.painting.alt, height: calebrenaHeroArt.painting.height }
+  ? {
+      art: { src: calebrenaHeroArt.painting.src, alt: calebrenaHeroArt.painting.alt },
+      sources: pictureSources(calebrenaHeroArt.painting.src),
+      size: { width: ART_WIDTH, height: calebrenaHeroArt.painting.height },
+    }
   : null;
 
 const heroStyle = { '--first-row-seats': FIRST_ROW_SEATS };
@@ -104,10 +109,7 @@ onBeforeUnmount(() => {
 <template>
   <section ref="root" class="c-cal-hero" :class="{ 'is-ready': ready }" :style="heroStyle" :data-away="away || undefined">
     <div class="c-cal-hero__frame">
-      <picture v-if="painting" class="c-cal-hero__painting">
-        <source v-for="source in painting.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="SIZES.painting" />
-        <img :src="painting.src" :alt="painting.alt" :width="ART_WIDTH" :height="painting.height" fetchpriority="high" decoding="async" />
-      </picture>
+      <ArtFrame v-if="painting" class="c-cal-hero__painting" :art="painting.art" natural eager :size="painting.size" :sources="painting.sources" :sizes="SIZES.painting" />
       <span class="c-cal-hero__scrim" aria-hidden="true"></span>
       <span class="c-cal-hero__shade" aria-hidden="true"></span>
 
@@ -119,6 +121,7 @@ onBeforeUnmount(() => {
           :class="[`c-cal-hero__hand--${seat.move}`, `c-cal-hero__hand--${seat.row}-row`, { 'is-crashed': crashed.has(seat.key) }]"
           :style="seat.style"
         >
+          <!-- Raw pictures: ArtFrame would load these lazily, which can hold back the intro that waits for them to decode. -->
           <picture v-for="copy in seat.copies" :key="copy" class="c-cal-hero__art" :class="copy && `c-cal-hero__art--${copy}`">
             <source v-for="source in seat.art.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="SIZES.hand" />
             <img :src="seat.art.src" alt="" :width="ART_WIDTH" :height="seat.art.height" decoding="async" />
@@ -206,6 +209,13 @@ onBeforeUnmount(() => {
   height: calc(var(--frame-height) * var(--u));
 }
 
+/* Scoped under the frame so it wins over ArtFrame's own frame whatever order their CSS loads in: the painting is placed from the hero's frame. */
+.c-cal-hero__frame .c-cal-hero__painting {
+  position: static;
+  overflow: visible;
+  background: none;
+}
+
 .c-cal-hero__painting img {
   --placed-width: calc(var(--painting-width) * var(--u));
   --drawn-width: max(var(--placed-width), min(100cqw, var(--painting-max-growth) * var(--placed-width)));
@@ -215,8 +225,8 @@ onBeforeUnmount(() => {
   left: calc(var(--painting-left) * var(--u) + (var(--placed-width) - var(--drawn-width)) / 2);
   top: calc(var(--painting-grows-from-y) * var(--u) - (var(--painting-grows-from-y) - var(--painting-top)) / var(--painting-width) * var(--drawn-width));
   width: var(--drawn-width);
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--side-fade), #000 calc(100% - var(--side-fade)), transparent);
-  mask-image: linear-gradient(to right, transparent, #000 var(--side-fade), #000 calc(100% - var(--side-fade)), transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, var(--color-bg) var(--side-fade), var(--color-bg) calc(100% - var(--side-fade)), transparent);
+  mask-image: linear-gradient(to right, transparent, var(--color-bg) var(--side-fade), var(--color-bg) calc(100% - var(--side-fade)), transparent);
   max-width: none;
   height: auto;
 }

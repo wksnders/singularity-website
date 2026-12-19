@@ -1,5 +1,5 @@
 <script lang="ts">
-/** What a plaque reaches through a ref on PhaseDemo: the box holding the caption box and the read-out. */
+/** `story` is the box holding the caption box and the read-out. */
 export interface PhaseDemoExposed {
   story: HTMLElement | null;
 }
@@ -61,11 +61,11 @@ async function restart() {
   </div>
   <div class="c-phase-demo__controls">
     <div class="c-phase-demo__buttons">
-      <UiButton ref="toggleBtn" @click="emit('toggle')">
+      <UiButton ref="toggleBtn" class="c-phase-demo__button" @click="emit('toggle')">
         <span class="c-phase-demo__glyph" aria-hidden="true">{{ playing ? '❚❚' : '▶' }}</span>
         {{ label }}
       </UiButton>
-      <UiButton v-if="paused" variant="text" @click="restart">
+      <UiButton v-if="paused" variant="text" class="c-phase-demo__button" @click="restart">
         <span class="c-phase-demo__glyph" aria-hidden="true">↺</span>
         {{ restartLabel }}
       </UiButton>
@@ -75,7 +75,7 @@ async function restart() {
 </template>
 
 <style>
-/* A plaque tunes these parts through --phase-demo-caption-size, --phase-demo-caption-align and --phase-demo-inset (its side padding, which the waiting box keeps to), and lays them out itself, as the story box adds no box of its own. */
+/* A plaque tunes these parts by --phase-demo-caption-size, --phase-demo-caption-align, --phase-demo-label-wrap and --phase-demo-inset (its side padding), and lays them out itself, as the story box is display: contents. */
 .c-phase-demo__story {
   display: contents;
 }
@@ -137,6 +137,11 @@ async function restart() {
   justify-content: center;
   align-items: center;
   gap: var(--space-2) var(--space-5);
+}
+
+.c-phase-demo__buttons .c-phase-demo__button {
+  text-align: center;
+  white-space: var(--phase-demo-label-wrap, nowrap);
 }
 
 .c-phase-demo__glyph {

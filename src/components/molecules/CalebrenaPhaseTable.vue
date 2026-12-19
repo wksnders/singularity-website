@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import ArtFrame from '@/components/atoms/ArtFrame.vue';
-import { useMediaQuery } from '@/composables/useMediaQuery';
+import CalebrenaToken from '@/components/molecules/CalebrenaToken.vue';
+import { UNDER_48EM, useMediaQuery } from '@/composables/useMediaQuery';
 import { t } from '@/content';
 import { cardFace } from '@/data/programs';
 import { bossCardFace, calebrena, calebrenaTableArt } from '@/data/universe';
-import { DRAW_ORDER, PHASE_HAND, PHASE_SQUAD } from '@/site/calebrena';
+import { DRAW_ORDER, PHASE_HAND, PHASE_SQUAD, tokenRows } from '@/site/calebrena';
 import type { Draw, PhaseStepKey } from '@/site/calebrena';
 import { pictureSources } from '@/site/links';
+import { scaledSizes } from '@/site/pageScale';
 import { tokenDesignPx } from '@/site/tokens';
 
 const props = defineProps<{ players: number; stepKey: PhaseStepKey; beat: number; draw: Draw }>();
@@ -15,8 +17,8 @@ const props = defineProps<{ players: number; stepKey: PhaseStepKey; beat: number
 type Key = 'evo' | 'hstack' | 'cal' | 'dis' | 'mal' | 'hx' | 's0' | 's1' | 's2';
 type Spot = readonly [x: number, y: number, width: number];
 
-/* Each card's [x, y, width] and each row label's [x, y], in a frame 1000 wide and `height` high that ends at the middle of your squad's cards, belong to these images and this cast. */
-const LAYOUTS: Record<'wide' | 'tall', { height: number; spots: Record<Key, Spot>; rows: Record<'hands' | 'squad', readonly [number, number]> }> = {
+/* Each card's [x, y, width] and each row label's [x, y, room], room being the length its line may take, in a frame 1000 wide and `height` high that ends at the middle of your squad's cards, belong to these images and this cast. */
+const LAYOUTS: Record<'wide' | 'tall', { height: number; spots: Record<Key, Spot>; rows: Record<'hands' | 'squad', readonly [number, number, number]> }> = {
   wide: {
     height: 535,
     spots: {
@@ -30,28 +32,24 @@ const LAYOUTS: Record<'wide' | 'tall', { height: number; spots: Record<Key, Spot
       s1: [425, 430, 150],
       s2: [585, 430, 150],
     },
-    rows: { hands: [250, 305], squad: [250, 482] },
+    rows: { hands: [250, 305, 250], squad: [250, 482, 250] },
   },
   tall: {
-    height: 942,
+    height: 954,
     spots: {
       evo: [40, 10, 210],
       hstack: [275, 10, 210],
       dis: [510, 10, 210],
       mal: [745, 10, 210],
-      hx: [65, 370, 260],
-      cal: [665, 360, 270],
-      s0: [65, 760, 260],
-      s1: [370, 760, 260],
-      s2: [675, 760, 260],
+      hx: [65, 382, 260],
+      cal: [665, 372, 270],
+      s0: [65, 772, 260],
+      s1: [370, 772, 260],
+      s2: [675, 772, 260],
     },
-    rows: { hands: [32, 551], squad: [32, 851] },
+    rows: { hands: [32, 563, 363], squad: [32, 863, 182] },
   },
 };
-/* The bastion token file's size in px, which gives its ratio. */
-const TOKEN_FACE = { width: 480, height: 511 };
-const TOKENS_PER_ROW = 4;
-
 /* What each step acts on pulses, except at Assembly, whose draw moves instead. */
 const PULSES: Partial<Record<PhaseStepKey, (Key | 'drawn' | 'tokens')[]>> = {
   initialize: ['cal'],
@@ -75,15 +73,15 @@ const FACES: Record<Face, string | null> = {
 };
 const LABELS: Partial<Record<Key, string>> = { evo: 'evocation', hstack: 'handStack', dis: 'disassembly', mal: 'malfactor' };
 
-const tall = useMediaQuery('(max-width: 47.99em)');
+const tall = useMediaQuery(UNDER_48EM);
 const layout = computed(() => LAYOUTS[tall.value ? 'tall' : 'wide']);
 
 const place = ([x, y, w]: Spot) => ({ left: `${x / 10}%`, top: `${(y / layout.value.height) * 100}%`, width: `${w / 10}%` });
-/* The wide sizes hint reads the table's cap from --width-cal-phase-table, in design px, and falls back to the window's width without it. */
+
 const capPx = tokenDesignPx('--width-cal-phase-table');
 if (import.meta.env.DEV && !capPx) console.warn('[calebrena phase] --width-cal-phase-table is not set');
 const wideWidth = (w: number) => (capPx ? `${Math.round((w * capPx) / 1000)}px` : `${w / 10}vw`);
-const sizes = (key: Key) => `(max-width: 47.99em) ${LAYOUTS.tall.spots[key][2] / 10}vw, ${wideWidth(LAYOUTS.wide.spots[key][2])}`;
+const sizes = (key: Key) => `${UNDER_48EM} ${LAYOUTS.tall.spots[key][2] / 10}vw, ${wideWidth(LAYOUTS.wide.spots[key][2])}`;
 const face = (key: Face) => {
   const src = FACES[key];
   return { art: { src, alt: '' }, sources: pictureSources(src) };
@@ -110,16 +108,13 @@ const drawnStyle = computed(() => place(layout.value.spots[away.value ? 'hx' : '
 
 const rows = computed(() =>
   (['hands', 'squad'] as const).map((key) => {
-    const [x, y] = layout.value.rows[key];
-    return { key, text: t(`incursion.calebrena.phase.rows.${key}`), style: { '--x': `${x / 10}%`, top: `${(y / layout.value.height) * 100}%` } };
+    const [x, y, room] = layout.value.rows[key];
+    return { key, text: t(`incursion.calebrena.phase.rows.${key}`), style: { '--x': `${x / 10}%`, '--room': `${room / 10}%`, top: `${(y / layout.value.height) * 100}%` } };
   }),
 );
 
-const token = { art: { src: calebrenaTableArt.bastionToken, alt: '' }, sources: pictureSources(calebrenaTableArt.bastionToken), ratio: `${TOKEN_FACE.width} / ${TOKEN_FACE.height}` };
-const tokenRows = computed(() => {
-  const count = props.players * calebrena.bastionPerPlayer;
-  return Array.from({ length: Math.ceil(count / TOKENS_PER_ROW) }, (_, row) => Math.min(TOKENS_PER_ROW, count - row * TOKENS_PER_ROW));
-});
+const tokenSizes = scaledSizes('4rem');
+const tokens = computed(() => tokenRows(props.players * calebrena.bastionPerPlayer));
 
 /* A card that changes place without a move, across the breakpoint or back to the start, jumps there: transitions are off for that frame and the next. */
 const snap = ref(false);
@@ -159,10 +154,8 @@ watch(
         <ArtFrame :art="card.art" ratio="var(--ratio-card)" fit="contain" :sources="card.sources" :sizes="card.sizes" />
       </div>
       <div v-if="card.key === 'cal'" class="c-cal-phase-table__tokens">
-        <div v-for="(count, row) in tokenRows" :key="row" class="c-cal-phase-table__token-row">
-          <span v-for="n in count" :key="n" class="c-cal-phase-table__token" :class="pulse('tokens')">
-            <ArtFrame :art="token.art" :ratio="token.ratio" fit="contain" :sources="token.sources" sizes="4rem" />
-          </span>
+        <div v-for="(row, r) in tokens" :key="r" class="c-cal-phase-table__token-row">
+          <CalebrenaToken v-for="i in row" :key="i" class="c-cal-phase-table__token" :class="pulse('tokens')" :sizes="tokenSizes" />
         </div>
       </div>
       <span v-if="card.label" class="c-cal-phase-table__label">{{ card.label }}</span>
@@ -184,6 +177,7 @@ watch(
 /* The height term leaves room for the nav and the plaque (--plaque-h, set by CalebrenaPhase), so table and plaque fit one screen down to --floor, below which the stage is taller than the screen. */
 .c-cal-phase-table {
   --label-size: var(--size-cal-phase-label);
+  --row-size: var(--label-size);
   --floor: var(--width-cal-phase-table-floor);
 
   position: relative;
@@ -196,10 +190,11 @@ watch(
 
 .c-cal-phase-table.is-tall {
   --label-size: var(--size-cal-phase-label-tall);
+  --row-size: var(--size-cal-phase-row-tall);
   --floor: var(--width-cal-phase-table-floor-tall);
 }
 
-/* A window this short (a phone on its side, or a zoomed page) can't hold table and plaque, so the table takes the height below the nav alone and the plaque follows it. */
+/* A window this short (a phone on its side, or a zoomed page) fits the table alone under the nav, and the plaque follows below it. */
 @media (max-height: 30rem) {
   .c-cal-phase-table {
     width: min(100%, var(--width-cal-phase-table), calc((100svh - var(--scroll-offset)) * 1000 / var(--frame-h)));
@@ -232,8 +227,7 @@ watch(
 }
 
 /* The faces' own corners are transparent: the frame's ground would show in them. */
-.c-cal-phase-table__face .c-art,
-.c-cal-phase-table__token .c-art {
+.c-cal-phase-table__face .c-art {
   background: transparent;
 }
 
@@ -266,10 +260,13 @@ watch(
   position: absolute;
   left: 50%;
   top: calc(100% + 0.4em);
+  width: max-content;
+  max-width: 100%;
   translate: -50% 0;
   font: 600 var(--label-size) / 1.25 var(--font-label);
   color: var(--color-ink-faint);
-  white-space: nowrap;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .c-cal-phase-table__slot {
@@ -289,10 +286,13 @@ watch(
 .c-cal-phase-table__row {
   position: absolute;
   right: calc(100% - var(--x));
+  width: max-content;
+  max-width: var(--room);
   translate: 0 -50%;
-  font: 600 var(--label-size) / 1.25 var(--font-label);
+  font: 600 var(--row-size) / 1.25 var(--font-label);
   color: var(--color-ink-faint);
-  white-space: nowrap;
+  text-align: right;
+  text-wrap: balance;
 }
 
 .c-cal-phase-table.is-tall .c-cal-phase-table__row {
@@ -300,9 +300,10 @@ watch(
   left: var(--x);
   translate: -50% -50%;
   rotate: -90deg;
+  text-align: center;
 }
 
-/* The height belongs to this face (TI-007X-EN): it is her picture, above her name band, and both rows of four sit centred on it. */
+/* The height is her picture on this face (TI-007X-EN), above her name band. */
 .c-cal-phase-table__tokens {
   position: absolute;
   top: 0;

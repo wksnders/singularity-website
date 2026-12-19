@@ -5,7 +5,7 @@ import { prefersReducedMotion } from '@/composables/useMediaQuery';
 
 const props = defineProps<{ seed: number }>();
 
-/* A block's side in px, and the geometry of an isometric row of them. */
+/* A block's side, in px. */
 const SIDE = 18;
 const COLUMN = SIDE * Math.sqrt(3);
 const ROW = SIDE * 1.5;

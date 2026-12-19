@@ -24,6 +24,8 @@ const props = withDefaults(
     sources?: ArtSource[];
     sizes?: string;
     focal?: { x: number; y: number };
+    /** The file's size in px, which holds a natural frame's shape before its image loads. */
+    size?: { width: number; height: number };
   }>(),
   {
     ratio: '3 / 4',
@@ -69,6 +71,8 @@ const loose = () => props.natural && Boolean(props.art?.src);
         class="c-art__img"
         :src="src(art)!"
         :alt="art.alt"
+        :width="size?.width"
+        :height="size?.height"
         :loading="eager || warm ? 'eager' : 'lazy'"
         :fetchpriority="eager ? 'high' : warm ? 'low' : 'auto'"
         decoding="async"

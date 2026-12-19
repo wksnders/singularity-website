@@ -1,7 +1,7 @@
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { useStepDemo } from '@/composables/useStepDemo';
 import { t } from '@/content';
-import { PHASE_STEPS, phaseHandName, phaseStepTitle, phaseStrongest, tokenMs } from '@/site/calebrena';
+import { PHASE_STEPS, phaseHandName, phaseStepTitle, phaseGripped, tokenMs } from '@/site/calebrena';
 import type { Draw, PhaseStepKey } from '@/site/calebrena';
 
 const STEP_MS = 2600;
@@ -19,7 +19,7 @@ export interface PhaseStep {
   id: string;
   title: string;
   now: boolean;
-  /** "Next turn" shows only at the end. */
+  /** False for "Next turn" until the end. */
   shown: boolean;
 }
 
@@ -66,7 +66,7 @@ export function useCalebrenaPhaseDemo(root: () => Element | null) {
 
   const captionAt = (step: number): PhaseCaption => {
     const key = keyAt(step);
-    return { key, text: t(k(`captions.${key}`), { hand: phaseHandName, character: phaseStrongest?.name ?? '' }) };
+    return { key, text: t(k(`captions.${key}`), { hand: phaseHandName, character: phaseGripped?.name ?? '' }) };
   };
 
   const stepKey = computed(() => keyAt(demo.step.value));

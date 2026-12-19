@@ -1613,6 +1613,8 @@ export const calebrena = {
 /** The setup table's art: the `calebrena-table/` files are crops of her printed setup diagram, and a clean file uploaded under its canonical name replaces one line here. */
 export const calebrenaTableArt = {
   bastionToken: '/incursions/calebrena-table/token-bastion-480.webp',
+  /** The bastion token file's size in px. */
+  bastionTokenSize: { width: 480, height: 511 },
   evocationTop: '/incursions/calebrena-table/card-TI-062X-EN-480.webp',
   disassemblyTop: '/incursions/calebrena-table/card-TI-055X-EN-480.webp',
   handBack: '/incursions/calebrena-table/back-calebrena-hand-EN-480.webp',

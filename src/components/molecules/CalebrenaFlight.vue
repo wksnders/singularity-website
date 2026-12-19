@@ -1,19 +1,20 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { ComponentPublicInstance } from 'vue';
 import HandSeat from '@/components/molecules/HandSeat.vue';
 import { useCalebrenaRow } from '@/composables/useCalebrenaRow';
 import { useMediaQuery, viewHeight } from '@/composables/useMediaQuery';
 import { useScrollFrame } from '@/composables/useScrollFrame';
-import { RACK_SEAT_SIZES, SEATED_HANDS } from '@/site/calebrenaRow';
+import { elOf } from '@/site/calebrena';
+import { RACK_SEAT_SIZES, SEATED_HANDS, isRing } from '@/site/calebrenaRow';
 
 const { crashed, turned, hero, rack } = useCalebrenaRow();
 
-/* Fractions of the flight: where the first block starts turning, each next seat's delay, and one turn's length. */
+/* In fractions of the flight. */
 const TURN_FROM = 0.06;
 const TURN_STAGGER = 0.03;
 const TURN_SPAN = 0.3;
-/* Into a phone's ring, in fractions of the flight: when each Hand grows, when each letter fades, and each next seat's delay. */
+/* Into a phone's ring, in fractions of the flight. */
 const GROW_FROM = 0.55;
 const GROW_TO = 0.95;
 const FADE_FROM = 0.62;
@@ -29,12 +30,14 @@ const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
 const layer = ref<HTMLElement | null>(null);
 const curling = ref(false);
 const flying: HTMLElement[] = [];
-const flyRef = (i: number) => (c: unknown) => {
-  flying[i] = (c as ComponentPublicInstance | null)?.$el as HTMLElement;
+const flyRef = (i: number) => (c: Element | ComponentPublicInstance | null) => {
+  const seat = elOf(c);
+  if (seat) flying[i] = seat;
 };
-/* Read from the page's CSS on each change of width: in block units the block's width, a seat's hand box with its gap and the gap under a Hand at each end, then the share of the hero's Hands that show at rest, and whether the rack is a phone's ring. */
+/* Read from the page's CSS after each resize, as the hero's layout follows its height too; block, hand and the two gaps are in block units. */
 let geometry = { block: 0, hand: 0, heroGap: 0, rackGap: 0, handsAtRest: 1, ring: false };
-let lastWidth = 0;
+let stale = true;
+const markStale = () => (stale = true);
 
 const num = (style: CSSStyleDeclaration, name: string) => Number(style.getPropertyValue(name)) || 0;
 
@@ -53,8 +56,8 @@ function frame() {
   const end = rack.value;
   if (reduced.value || !start || !end || start.seats.length < hands.length || end.seats.length < hands.length) return land();
 
-  if (window.innerWidth !== lastWidth) {
-    lastWidth = window.innerWidth;
+  if (stale) {
+    stale = false;
     const heroStyle = getComputedStyle(start.root);
     const seatStyle = getComputedStyle(end.seats[0]);
     const rackGap = num(seatStyle, '--seat-gap');
@@ -64,25 +67,26 @@ function frame() {
       heroGap: num(heroStyle, '--hand-gap'),
       rackGap,
       handsAtRest: num(heroStyle, '--hands-at-rest'),
-      ring: num(getComputedStyle(end.root), '--cal-rack-ring') === 1,
+      ring: isRing(end.root),
     };
+    curling.value = geometry.ring;
   }
   if (!geometry.block) return land();
 
   const from = start.seats.map((b) => b.getBoundingClientRect());
-  /* A ring seat shrinks as the ring leaves, so its li, which keeps its size, gives its place. */
-  const to = end.seats.map((s) => (geometry.ring ? (s.parentElement ?? s) : s).getBoundingClientRect());
+  const landing = end.landing();
+  const to = landing.seats;
   const top = (box: DOMRect) => box.top - (geometry.hand * box.width) / geometry.block;
   const rackBox = end.root.getBoundingClientRect();
-  /* Seat 0 sits near the ring's bottom, so the flight ends when the ring's top reaches the hero row instead. */
-  const distance = (geometry.ring ? rackBox.top : to[0].top) - top(from[0]);
-  const focused = end.root.contains(document.activeElement) && rackBox.bottom > 0 && rackBox.top < viewHeight();
+  const distance = landing.top - top(from[0]);
+  /* Keyboard focus in a rack on screen lands the row, so the seats a reader tabs through are the real ones, and a tap leaves the flight to the scroll. */
+  const active = document.activeElement;
+  const focused = !!active && end.root.contains(active) && active.matches(':focus-visible') && rackBox.bottom > 0 && rackBox.top < viewHeight();
   const p = distance <= 0 || focused ? 1 : clamp01(window.scrollY / distance);
 
   start.setAway(p > 0);
   end.setAway(p < 1);
   layer.value?.toggleAttribute('data-on', p > 0 && p < 1);
-  curling.value = geometry.ring;
   if (p <= 0 || p >= 1) return;
 
   const e = ease(p);
@@ -100,7 +104,7 @@ function frame() {
   });
 }
 
-/* Her name curls into the ring: each letter keeps its face, its centre travels to its seat's, and its Hand lands at the ring seat's exact size and place. */
+/* Into the ring, each letter keeps its face and its Hand lands at the ring seat's exact size and place. */
 function curl(p: number, e: number, from: DOMRect[], to: DOMRect[]) {
   /* A hero that shows its Hands at rest (a phone on its side) starts each Hand above its letter at the hero's size. */
   const rest = geometry.handsAtRest;
@@ -132,9 +136,23 @@ function curl(p: number, e: number, from: DOMRect[], to: DOMRect[]) {
 
 const { request } = useScrollFrame(() => [hero.value?.root, rack.value?.root], frame);
 
-onMounted(() => addEventListener('focusin', request));
+/* Reduced motion turned on mid-flight lands the row at once, with no scroll to run the frame. */
+watch(reduced, () => request());
+
+/* Focus entering or leaving the rack can land or free the row. */
+const onFocus = (event: FocusEvent) => {
+  if (event.target instanceof Node && rack.value?.root.contains(event.target)) request();
+};
+
+onMounted(() => {
+  addEventListener('focusin', onFocus);
+  addEventListener('focusout', onFocus);
+  addEventListener('resize', markStale);
+});
 onBeforeUnmount(() => {
-  removeEventListener('focusin', request);
+  removeEventListener('focusin', onFocus);
+  removeEventListener('focusout', onFocus);
+  removeEventListener('resize', markStale);
   land();
 });
 </script>
@@ -161,7 +179,8 @@ onBeforeUnmount(() => {
 .c-cal-flight {
   position: fixed;
   inset: 0;
-  z-index: var(--z-stage);
+  /* One over a lifted band's wrap (--z-top + 1 in CalebrenaBand), inside the page's own stacking context. */
+  z-index: calc(var(--z-top) + 2);
   visibility: hidden;
   pointer-events: none;
 }
@@ -178,10 +197,6 @@ onBeforeUnmount(() => {
   transform-origin: 0 0;
   translate: var(--x) var(--y);
   scale: var(--scale);
-}
-
-.c-cal-flight__seat .c-hand-seat__hand {
-  opacity: var(--hand-show, 1);
 }
 
 /* Printed, the row shows at both ends instead, so the fixed layer stays out of the printout. */

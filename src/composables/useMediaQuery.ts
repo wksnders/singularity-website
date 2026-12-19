@@ -2,8 +2,8 @@ import { onBeforeUnmount, onMounted, readonly, ref } from 'vue';
 
 /** A mouse or trackpad that can hover. HomeHero's strip hover @media repeats it. */
 export const FINE_HOVER = '(hover: hover) and (pointer: fine)';
-/** The stylesheets' phone breakpoint, for script and image sizes that follow their `max-width: 47.99em` rules. */
-export const PHONE = '(max-width: 47.99em)';
+/** The stylesheets' `max-width: 47.99em` phone breakpoint, for script and image sizes that follow those rules. */
+export const UNDER_48EM = '(max-width: 47.99em)';
 
 /* For behaviour CSS cannot express, not styling: `useChrome` owns the shared `wide`, this is per-component. */
 export function useMediaQuery(query: string) {

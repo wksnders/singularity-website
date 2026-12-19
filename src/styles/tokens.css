@@ -109,7 +109,7 @@
   --color-block-right: #1f111e;
   /* The light in her god rays: a pale pink, with the threat text colour as its second band. */
   --rgb-ray: 255, 226, 240;
-  /* Her counting hands: the pale plating, its outline and creases, and the gold cuff. */
+  /* Her counting hands. */
   --color-plating: #ece4f2;
   --color-plating-shade: #e2d8ea;
   --color-plating-line: #3a2338;
@@ -124,21 +124,32 @@
   /* A crashed Hand: darkened, and slumped off its block. */
   --cal-crashed-filter: grayscale(1) brightness(0.3);
   --cal-crashed-fall: translateY(12%) rotate(8deg) scale(0.9);
-  /* Her bastion's ring on phones: its widest, then her card, her turned card, a seat and a token as shares of it, then a Hand's glow under the pointer or focus. */
+  /* Her bastion's ring on phones: the percentages are shares of its width. */
   --width-cal-ring: 23rem;
   --cal-ring-card: 38%;
   /* 12rem at the widest ring, the phone width in her card's image sizes. */
   --cal-ring-card-breaker: 52%;
-  --cal-ring-seat: 19%;
+  /* Her bastion tokens on phones, in rows on her card's picture: their width and the steps between their centres across and down. */
   --cal-ring-token: 9.5%;
+  --cal-ring-token-across: 7.6%;
+  --cal-ring-token-down: 8.6%;
+  /* The line above her Hands in the bastion. */
+  --size-cal-arsenal: clamp(var(--size-h3), 1.8vw, 1.75rem);
+  /* Her bastion tokens round the altar on wider screens, in % of its width: their width, their centres' distance from its middle and their gap from her card. */
+  --cal-altar-token: 12%;
+  --cal-altar-token-radius: 44%;
+  --cal-altar-token-gap: 1%;
+  /* Her card on the altar on wider screens, in % of the altar's width, and her card face's height over its width (the 480 × 670 face CalebrenaBastion draws). */
+  --cal-altar-card: 54%;
+  --cal-card-tall: calc(670 / 480);
   --filter-cal-ring-hover: drop-shadow(0 0 0.9rem rgba(var(--rgb-threat), 0.95)) brightness(1.15);
-  /* The middle of her picture, in % of the square ring: 34% down her card, which is --cal-ring-card wide, 670 / 480 as tall, and centred on the ring. */
-  --cal-ring-picture-y: calc(50% - var(--cal-ring-card) * 670 / 480 * 0.16);
+  /* The middle of her picture, in % of the square ring: 34% down her card, which is --cal-ring-card wide and --cal-card-tall times as tall, and centred on the ring. */
+  --cal-ring-picture-y: calc(50% - var(--cal-ring-card) * var(--cal-card-tall) * 0.16);
   /* A Hand's scale at the end of the ring's leaving. */
   --cal-ring-leave-scale: 0.55;
-  /* Her bands' extra top on phones when one has an edge cube, so its heading clears that cube's dashed satellites and the wire edge above by 1rem. */
+  /* Her bands' extra top on phones when one has an edge cube, so its heading clears that cube and the wire edge above by at least 1rem. */
   --band-y-cal-cube-phone: 3rem;
-  /* Her cards in "How to read a Hand", with the gripped ring on the character a Hand grips. */
+  /* Her cards in "How to read a Hand"; the radius rounds her bastion card too. */
   --radius-cal-card: 4.4% / 3.2%;
   --shadow-cal-card: 0 0 0 1px rgba(255, 255, 255, 0.55), 0 0 1.25rem rgba(255, 255, 255, 0.22), 0 0 3rem rgba(255, 255, 255, 0.1), 0 1rem 2rem rgba(var(--rgb-shade), 0.55);
   --shadow-cal-card-gripped: 0 0 0 2px rgba(var(--rgb-threat), 0.9), 0 0 2rem rgba(var(--rgb-threat), 0.55), 0 1.4rem 2.6rem rgba(var(--rgb-shade), 0.7);
@@ -148,6 +159,8 @@
   --shadow-cal-popover: inset 0 0 0 1px rgba(var(--rgb-ink), 0.22), 0 0 0 1px rgba(var(--rgb-shade), 0.4), 0 1.4rem 3rem rgba(var(--rgb-shade), 0.7);
   --glow-cal-popover: 0 0 2rem rgba(var(--rgb-threat), 0.18);
   --shadow-cal-tooltip: inset 0 0 0 1px rgba(var(--rgb-ink), 0.25), 0 0.6rem 1.4rem rgba(var(--rgb-shade), 0.6);
+  /* The cut corners of her phase plaque and her story's plates. */
+  --cal-plate-cut: 14px;
   /* Her phase demo ("Every turn ends in her Hands."). */
   --glow-cal-phase-table: radial-gradient(50% 45% at 50% 22%, rgba(var(--rgb-threat), 0.22), transparent 70%), radial-gradient(50% 40% at 50% 85%, rgba(var(--rgb-ink), 0.05), transparent 70%);
   --width-cal-phase-table: 72rem;
@@ -163,14 +176,14 @@
   --cal-phase-lift: translateY(-14%) scale(1.25);
   --filter-cal-phase-token: drop-shadow(0 0.3rem 0.4rem rgba(var(--rgb-shade), 0.7));
   --filter-cal-phase-token-pulse: drop-shadow(0 0 0.7rem rgba(var(--rgb-threat), 1)) brightness(1.35);
-  /* Its table's labels scale with the table, in container units, and stay readable on a small one; on the tall table 3.4cqw keeps a top-row label clear of her card below it. */
+  /* Its table's labels scale with the table, in container units, and stay readable on a small one; on the tall table 4.1cqw keeps a top-row card label, its 0.4em gap and 1.25 line, inside the 68.7 units above the next row, and 3.4cqw keeps a turned row label in the margin beside the cards. */
   --size-cal-phase-label: max(1.25cqw, var(--size-label-2xs));
-  --size-cal-phase-label-tall: max(3cqw, min(var(--size-label-2xs), 3.4cqw));
+  --size-cal-phase-label-tall: min(var(--size-label-xs), 4.1cqw);
+  --size-cal-phase-row-tall: max(3cqw, min(var(--size-label-2xs), 3.4cqw));
   /* Its plaque. */
   --size-cal-phase-caption: clamp(1rem, 2.4vw, 1.1875rem);
   --size-cal-phase-step-phone: 0.72rem;
   --shadow-cal-phase-plaque: inset 0 0 0 1px rgba(var(--rgb-threat), 0.45);
-  --cal-phase-plaque-cut: 14px;
   --glow-cal-phase-step: 0 0 0.8rem rgba(var(--rgb-threat), 0.9);
   --color-palm-core: #ffd6e4;
 
@@ -233,7 +246,11 @@
 
   --width-content: 70rem;
   --width-reading: 42.5rem;
+  /* A phone's stack of full-width controls stops growing here on a wide phone. */
+  --width-phone-stack: 22rem;
   --gutter: 1.25rem;
+  /* Calebrena's page on phones starts its lines this far in, and its right side keeps --gutter. */
+  --gutter-cal-start-phone: 1.75rem;
   --nav-height: 4rem;
   /* Set by src/site/pageScale.ts; base.css sizes the root font by it, so every rem length grows with it and viewport units stay the real window's. */
   --page-scale: 1;

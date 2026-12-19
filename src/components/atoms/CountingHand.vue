@@ -3,7 +3,7 @@ import { computed } from 'vue';
 
 const props = defineProps<{ n: number }>();
 
-/* Index, middle, ring and little finger: x and fingertip y in the hand's own 42 × 54 units, with a folded finger stopping at FOLDED_TIP. */
+/* Index to little finger: x and fingertip y in the hand's own 42 × 54 units. */
 const FINGERS: [x: number, tip: number][] = [[10.2, 9], [16.4, 5], [22.6, 8], [28.6, 13]];
 const FOLDED_TIP = 22;
 const KNUCKLE = 30;

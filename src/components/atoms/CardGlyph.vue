@@ -1,12 +1,15 @@
 <script setup lang="ts">
 // Decorative: the caller supplies the spoken word beside it.
-import { computed } from 'vue';
+import { computed, useId } from 'vue';
 import { glyphs } from '@/site/glyphs';
 import type { Glyph, GlyphName } from '@/site/glyphs';
 
 const props = defineProps<{ name: GlyphName }>();
 
 const glyph = computed<Glyph>(() => glyphs[props.name]);
+/* Inlining puts every copy in one document, so each copy prefixes its ids and its url(#…) references to them. */
+const uid = useId();
+const body = computed(() => glyph.value.body.replace(/ id="|url\(#/g, (start) => `${start}${uid}-`));
 </script>
 
 <template>
@@ -18,7 +21,7 @@ const glyph = computed<Glyph>(() => glyphs[props.name]);
     fill="currentColor"
     aria-hidden="true"
     focusable="false"
-    v-html="glyph.body"
+    v-html="body"
   ></svg>
 </template>
 

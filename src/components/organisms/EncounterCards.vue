@@ -115,6 +115,8 @@ interface HandPlace {
   /** Mirrored left to right; the turn applies after the mirror. */
   flip?: boolean;
   overSpine?: boolean;
+  /** Below 48em in place of `y`, to tuck a Hand's cut wrist behind the brand badge, which keeps its size as the stage scales. */
+  phoneY?: number;
 }
 
 // TODO: these places are provisional and will be reworked.
@@ -138,7 +140,7 @@ const HANDS_STACKED: HandPlace[] = [
   { key: 'TI-073X', x: 319.3, y: 61.9, width: 189.5, turn: 2, front: false },
   { key: 'TI-070X', x: 488.7, y: 69.3, width: 151, turn: 14, front: true },
   { key: 'TI-069X', x: 77.1, y: 220.1, width: 186.1, turn: -44, front: false },
-  { key: 'TI-075X', x: 91.7, y: 364.8, width: 171.5, turn: -14, front: true },
+  { key: 'TI-075X', x: 91.7, y: 364.8, width: 171.5, turn: -14, front: true, phoneY: 392 },
   { key: 'TI-074X', x: 562.5, y: 221.5, width: 161.7, turn: 5, front: true, flip: true },
   { key: 'TI-076X', x: 574.9, y: 379.1, width: 183.6, turn: 16, front: true },
   { key: 'TI-071X', x: 550.1, y: 509.5, width: 183, turn: -30, front: true, flip: true, overSpine: true },
@@ -154,6 +156,7 @@ function placeVars(arrangement: 'wide' | 'stacked', table: HandPlace[], key: Han
   return {
     [`--${arrangement}-x`]: place.x,
     [`--${arrangement}-y`]: place.y,
+    ...(place.phoneY === undefined ? {} : { [`--${arrangement}-phone-y`]: place.phoneY }),
     [`--${arrangement}-width`]: place.width,
     [`--${arrangement}-turn`]: `${place.turn}deg`,
     [`--${arrangement}-flip`]: place.flip ? -1 : 1,
@@ -626,6 +629,17 @@ const POINTER: Record<string, { move: (event: PointerEvent) => void; leave?: () 
 .c-enc__hand img {
   width: 100%;
   height: auto;
+}
+
+@media (max-width: 47.99em) {
+  .c-enc__hand {
+    --y: var(--stacked-phone-y, var(--stacked-y));
+  }
+
+  /* Opaque behind its halftone, so a Hand tucked behind it does not show through. */
+  .c-enc__slot--calebrena .c-enc__badge {
+    background: var(--color-surface);
+  }
 }
 
 /* The pile stands above its slot, so the anchor clears the pile's top as well as the nav. */

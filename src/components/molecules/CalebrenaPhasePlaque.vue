@@ -93,7 +93,7 @@ onBeforeUnmount(() => observer?.disconnect());
   --phase-demo-inset: var(--pad-x);
   --phase-demo-caption-size: var(--size-cal-phase-caption);
   --phase-demo-caption-align: center;
-  --cut: var(--cal-phase-plaque-cut);
+  --cut: var(--cal-plate-cut);
 
   position: relative;
   z-index: var(--z-raised);
@@ -139,7 +139,20 @@ onBeforeUnmount(() => observer?.disconnect());
   visibility: hidden;
 }
 
+/* Forced colours drop the lit step's ink and glow, so it takes the system highlight. */
+@media (forced-colors: active) {
+  .c-cal-phase-plaque__step-row .is-lit {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
 @media (max-width: 47.99em) {
+  .c-cal-phase-plaque {
+    --phase-demo-label-wrap: normal;
+  }
+
   .c-cal-phase-plaque__steps {
     font-size: var(--size-cal-phase-step-phone);
     line-height: 1.4;
