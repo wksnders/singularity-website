@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue';
 import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import UiButton from '@/components/atoms/UiButton.vue';
-import TextLink from '@/components/atoms/TextLink.vue';
 import GodRays from '@/components/molecules/GodRays.vue';
 import { useScrollFrame } from '@/composables/useScrollFrame';
 import { viewHeight } from '@/composables/useMediaQuery';
@@ -101,9 +100,9 @@ useScrollFrame(() => [root.value], () => {
         </dl>
         <div class="c-cal-sendoff__ways">
           <UiButton variant="primary" :link="outbound('buy')">{{ t('chrome.buy') }}</UiButton>
-          <TextLink v-for="ai in others" :key="ai.id" :to="to('incursion', { aiId: ai.id })" pill-on-phone>
+          <UiButton v-for="ai in others" :key="ai.id" :to="to('incursion', { aiId: ai.id })">
             {{ t(`incursion.calebrena.sendoff.face.${ai.id}`) }}
-          </TextLink>
+          </UiButton>
         </div>
       </div>
     </div>
@@ -285,7 +284,7 @@ useScrollFrame(() => [root.value], () => {
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  gap: var(--space-3) var(--space-6);
+  gap: var(--space-3);
   margin-top: var(--space-8);
 }
 
