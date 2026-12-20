@@ -133,8 +133,14 @@ const style = computed(() => {
 }
 
 .c-hand-seat__back {
+  --name-size: 12.5cqw;
+  --name-leading: 1.15;
+
   transform: rotateX(180deg);
+  /* Room for two lines of name, so every seat's number sits at the same height. */
+  grid-template-rows: auto minmax(calc(2 * var(--name-size) * var(--name-leading)), auto);
   align-content: center;
+  align-items: start;
   gap: 7cqw;
   padding: 6cqw;
 }
@@ -151,7 +157,7 @@ const style = computed(() => {
 }
 
 .c-hand-seat__back em {
-  font: normal 600 12.5cqw / 1.15 var(--font-label);
+  font: normal 600 var(--name-size) / var(--name-leading) var(--font-label);
   color: var(--color-ink-muted);
   overflow-wrap: anywhere;
 }
