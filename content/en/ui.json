@@ -959,35 +959,206 @@
         "face": "Face {name}"
       }
     },
+    "invader": {
+      "containment": {
+        "heading": "Containment failure.",
+        "introPhone": "Subnet and Hana Mori research notes remain inside. Recover what you can. If Invader is spotted, shut it down before the node is overwritten.",
+        "retrieval": "Subnet and Hana Mori research note retrieval in progress.",
+        "percent": "{n}%",
+        "warning": "If Invader is spotted, shut it down before the node is overwritten.",
+        "quotes": {
+          "everything": {
+            "text": "“Everything Invader can touch should be considered Invader.”",
+            "by": "Name withheld"
+          },
+          "explosives": {
+            "text": "“They didn’t -bring- any explosives to the Fragment Site… they were the explosives.”",
+            "by": "Kilgore, Analyst B.H.D."
+          },
+          "tactile": {
+            "text": "“Its tactile precision was almost beautiful, if not for the repugnant intent behind it.”",
+            "by": "Name withheld"
+          },
+          "pathogen": {
+            "text": "“A pathogen perfectly engineered to violently reach its inflection point.”",
+            "by": "Name withheld"
+          }
+        }
+      },
+      "research": {
+        "heading": "Preliminary review of the recovered research:",
+        "lines": {
+          "harm": "Damage to an invaded character harms the entire virus.",
+          "disrupt": "A Deconstructor can disrupt the link.",
+          "curious": "Doing so seems to harm the Deconstructor. Curious."
+        },
+        "damage": "3",
+        "loss": "−3",
+        "ally": "your invaded ally",
+        "alt": {
+          "ally": "{name}, invaded",
+          "invade": "Invade, attached to {name}",
+          "invader": "Invader",
+          "deconstructor": "A Deconstructor disrupting the link",
+          "standby": "Another Deconstructor in Invader’s squad, standing by"
+        },
+        "outcome": {
+          "invader": "{name} takes 3 damage, and the link carries it to Invader, who loses 3 health.",
+          "deconstructor": "{name} takes 3 damage. A Deconstructor breaks the link and loses 3 health instead of Invader."
+        }
+      },
+      "setup": {
+        "heading": "Quarantine the table.",
+        "line": "To get to Invader, you must first crash all his Deconstructors.",
+        "guide": "Invader setup",
+        "edge": "Your squads sit along this edge",
+        "stepsLabel": "Invader setup steps",
+        "step": "Setup step {n}: {title}",
+        "count": "Step {n} of {total}",
+        "prev": "‹ Back",
+        "next": "Next ›",
+        "cards": "Cards for this step",
+        "areas": {
+          "stage": "Stage {n}",
+          "architech": "Architech Designs",
+          "mutation": "Mutations",
+          "common": "Common",
+          "invade": "Invade",
+          "overCorruption": "Over-Corruption",
+          "invaderDown": "Invader, face-down",
+          "invader": "Invader",
+          "active": "Active character in Invader’s squad",
+          "down": "Face-down"
+        },
+        "tray": {
+          "invader": "Invader",
+          "invade": "Invade",
+          "overCorruption": "Over-Corruption",
+          "stageBack": "A Stage stack, face-down",
+          "stageOne": "A Stage 1 command: {name}",
+          "deconstructor": "Deconstructor",
+          "deconstructorDown": "A face-down Deconstructor",
+          "architech": "Architech Designs deck",
+          "mutation": "Invader Mutations deck",
+          "architechEasier": "Architech Designs: makes it easier",
+          "mutationHarder": "Invader Mutations: makes it harder"
+        }
+      },
+      "squads": {
+        "headingStart": "Patching others",
+        "headingEnd": "costs more.",
+        "cost": "Cost +1",
+        "scene": "A Deconstructor sits on the lines between two squads, rewriting them where he rests. A patch sent across is held up, costing 1 more"
+      },
+      "alerts": {
+        "alert": "Alert {n}",
+        "correction": "You are safe",
+        "latency": "Node latency critical.",
+        "interference": "Signal interference detected.",
+        "connection": "Connection Deconstructed.",
+        "overwrite": "Warning: node is being overwritten.",
+        "toPhase": "Fight to survive the Incursion phases."
+      },
+      "phase": {
+        "heading": "His Incursion phase",
+        "watch": "Watch his first Incursion phase against you play out.",
+        "play": "Play his Incursion phase",
+        "pause": "Pause",
+        "resume": "Resume",
+        "again": "Play again",
+        "restart": "Restart",
+        "nextStep": "Next step ›",
+        "next": "Next turn",
+        "stepsLabel": "Incursion phase steps",
+        "token": "Resistance token",
+        "chips": {
+          "ram": "+1 max RAM",
+          "invaded": "{name} · invaded",
+          "noneInvaded": "No one invaded",
+          "noToken": "No resistance token",
+          "noneCorrupted": "Nothing corrupted"
+        },
+        "alt": {
+          "lowest": "{name}, lowest health in your squad",
+          "activeDeconstructor": "Deconstructor, his active character",
+          "activeInvader": "Invader, his own active character",
+          "tethers": "Grasping Tethers. Command, Stage 1. Compel. Deal 1 Corruption damage to the right-most uninvaded, then cycle that character. If a patch was cycled, suspend that character."
+        },
+        "text": {
+          "initialize": "Initialize the active character in Invader’s squad. Then refresh Invader’s RAM. He gains an extra RAM whenever it’s the first player’s turn.",
+          "resistance": "Invaded characters attempt to resist the virus, leaning on their patches and commands.",
+          "corruption": "Invaded characters overwrite their own stacks to lash out at unpatched allies’ soul code, searching for and creating the cracks they can seep into.",
+          "spread": "When no character appears to be invaded, Invader will be found in the most frail among you. Invader is everywhere.",
+          "eradication": "Invaded characters turn on their own as Invader spends RAM to **compel** them to strike down their allies.",
+          "update": "The active character in his squad updates."
+        },
+        "captions": {
+          "initialize": {
+            "deconstructor": "The Deconstructor initializes. Invader’s RAM refreshes. You hold the runtime priority token, so his max RAM grows by 1.",
+            "invader": "Invader initializes. His RAM refreshes. You hold the runtime priority token, so his max RAM grows by 1."
+          },
+          "resistance": "Nobody in your squad is invaded yet, so nobody resists. No resistance token this turn.",
+          "corruption": "With nothing invaded, nothing is corrupted. For now.",
+          "spread": "No one in your squad is invaded, so an Invade attaches to your lowest-health active character: {character}.",
+          "eradication": {
+            "deconstructor": "{character} is invaded and Invader has 1 RAM to spend, so he reveals {program} from the Stage 1 stack. He spends the RAM, then the Deconstructor activates it, compelled once for every invaded character.",
+            "invader": "{character} is invaded and Invader has 1 RAM to spend, so he reveals {program} from the Stage 1 stack. He spends the RAM, then activates it himself, compelled once for every invaded character."
+          },
+          "update": {
+            "deconstructor": "The Deconstructor updates.",
+            "invader": "Invader updates."
+          },
+          "next": "Next turn, read the Invade on {character} before you act: while it’s attached, no one in your squad can target Invader or his squad."
+        }
+      },
+      "specimens": {
+        "heading": "Something always gets through.",
+        "line": "Every system has a crack. It finds every one.",
+        "specimen": "Specimen {n}",
+        "damage": "Lowest damage observed: {n}",
+        "types": {
+          "power": "Power",
+          "ai": "AI",
+          "corruption": "Corruption"
+        }
+      },
+      "rules": {
+        "heading": "Invader rules.",
+        "tabsLabel": "Invader rules",
+        "tabs": {
+          "phase": "Incursion phase",
+          "term": "Keywords",
+          "case": "Special cases"
+        }
+      },
+      "story": {
+        "heading": "The story so far.",
+        "appliedOne": "{n} correction applied",
+        "appliedMany": "{n} corrections applied",
+        "removedOne": "{n} correction removed",
+        "removedMany": "{n} corrections removed"
+      },
+      "sendoff": {
+        "heading": "Purge the infection.",
+        "players": "{players} players",
+        "complexity": "High complexity",
+        "face": {
+          "paths-of-terminus": "Face Paths",
+          "calebrena": "Face Calebrena"
+        }
+      },
+      "binary": {
+        "friend": "INVADER IS YOUR FRIEND",
+        "resist": "DO NOT RESIST",
+        "join": "JOIN HIM",
+        "safe": "YOU ARE SAFE",
+        "one": "WE ARE ONE"
+      }
+    },
     "hero": {
-      "position": "Encounter",
-      "playTime": "{minutes} min per player",
-      "kind": "Incursion",
-      "artPlaceholder": "[ encounter art — 21:9 ]",
-      "pending": "[ ENCOUNTER ART — PENDING ]",
-      "taglinePlaceholder": "[PLACEHOLDER — one line on what this encounter is, in the player's words.]"
+      "playTime": "{minutes} min per player"
     },
-    "sections": {
-      "lore": "Where it came from",
-      "challenge": "The challenge",
-      "fights": "How this one fights",
-      "exits": "Where next"
-    },
-    "loreNote": "Lore",
-    "lorePlaceholder": "[PLACEHOLDER — where this one came from. The product narrative intro is written; paste it here once the encounter is announced.]",
-    "challengeNote": "From the narrative intro",
     "challengePlaceholder": "[PLACEHOLDER — what it does to a table, in the narrative's own voice.]",
-    "fightsNote": "At the table",
-    "fightsPlaceholder": "[PLACEHOLDER — how this encounter plays, in mechanical terms, once the owner has worded it.]",
-    "decidesNote": "What it decides for itself",
-    "decidesPlaceholder": "[PLACEHOLDER — the decisions this boss makes from its own deck, with no human running it.]",
-    "mutationsLabel": "Mutations available",
-    "mutationsNote": "Stack as many as you dare.",
-    "exitsOthers": "The other two",
-    "exitsMode": "The mode",
-    "modeTitle": "Incursions",
-    "modeBody": "How an Incursion works, how you turn it up, and what you win by beating all three.",
-    "exitLearn": "Run your first Incursion, in Learn →",
     "missingTitle": "No encounter at that address",
     "missingBody": "Every published Incursion is on the Incursions page."
   },
@@ -1066,8 +1237,7 @@
         "title": "The chapter they arrive in",
         "body": "Where Incursions sits in the story of the server."
       }
-    },
-    "exitHow": "See how a boss takes its turn →"
+    }
   },
   "universal": {
     "hero": {

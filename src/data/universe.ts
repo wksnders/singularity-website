@@ -1389,6 +1389,8 @@ export const rogueAIs: RogueAI[] = [
 export const bossPainting = (printedId: string, width: number, format: 'webp' | 'avif' = 'webp') =>
   `/incursions/${printedId.replace(/-[A-Z]{2}$/, '')}-${width}.${format}`;
 
+export const FIGURE_HEIGHT_AT_960 = 1176;
+
 /** The same width ladder as the painting. */
 export const bossFigure = (printedId: string, width: number, format: 'webp' | 'avif' = 'webp', variant?: string) =>
   `/incursions/figure-${printedId.replace(/-[A-Z]{2}$/, '')}${variant ? `-${variant}` : ''}-${width}.${format}`;
@@ -1622,6 +1624,44 @@ export const calebrenaTableArt = {
   architechBack: '/incursions/calebrena-table/back-architech-design-EN-480.webp',
   mutationBack: '/incursions/back-calebrena-mutation-EN-480.webp',
 };
+
+export const invader = {
+  /** This Incursion's own playing time, as `pathsOfTerminus.minutesPerPlayer`. */
+  minutesPerPlayer: '30\u201345',
+};
+
+const invaderProgram = (name: string, cardId: string) => ({ name, src: `/incursions/art-${unlocalised(cardId)}-960.webp` });
+
+/** Invader's program art, printed cards and card backs, which have no records of their own. */
+export const invaderArt = {
+  programs: {
+    tethers: invaderProgram('Grasping Tethers', 'TI-009X-EN'),
+    fulmination: invaderProgram('Sinister Fulmination', 'TI-013X-EN'),
+    coagulated: invaderProgram('Coagulated Assault', 'TI-017X-EN'),
+    rampant: invaderProgram('Rampant Spread', 'TI-021X-EN'),
+    malignance: invaderProgram('Shaped Malignance', 'TI-016X-EN'),
+    sudden: invaderProgram('Sudden Animation', 'TI-012X-EN'),
+    dissolve: invaderProgram('Dissolve', 'TI-011X-EN'),
+  },
+  figure: bossFigure('TI-002X-EN', 960),
+  programSize: { width: 960, height: 546 },
+  cards: {
+    invader: bossCardFace('TI-001X-EN', 480),
+    deconstructor: bossCardFace('TI-002X-EN', 480),
+    tethers: bossCardFace('TI-009X-EN', 480),
+    invade: bossCardFace('TI-028X-EN', 480),
+    overCorruption: bossCardFace('TI-027X-EN', 480),
+  },
+  backs: {
+    invader: '/incursions/back-invader-EN-480.webp',
+    stages: [1, 2, 3, 4].map((stage) => `/incursions/back-invader-stage-${stage}-EN-480.webp`),
+    architech: calebrenaTableArt.architechBack,
+    mutation: '/incursions/back-invader-mutation-EN-480.webp',
+  },
+  banners: { left: '/incursions/invader-squad-left-960.webp', right: '/incursions/invader-squad-right-960.webp' },
+};
+
+export type InvaderProgramArt = keyof typeof invaderArt.programs;
 
 /** Display order; the first boss is shown on load. */
 export const bossGroups: BossGroup[] = [

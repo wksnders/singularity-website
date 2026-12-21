@@ -4,7 +4,7 @@ import { computed, ref, type ComponentPublicInstance } from 'vue';
 import BrandMark from '@/components/atoms/BrandMark.vue';
 import { FINE_HOVER, useMediaQuery } from '@/composables/useMediaQuery';
 import { t } from '@/content';
-import { bossFigure, bossPainting, bosses } from '@/data/universe';
+import { FIGURE_HEIGHT_AT_960, bossFigure, bossPainting, bosses } from '@/data/universe';
 import { useInvaderEntrance } from '@/site/invaderEntrance/trigger';
 import { asset, pictureSources } from '@/site/links';
 import { scaledSizes } from '@/site/pageScale';
@@ -21,7 +21,6 @@ defineProps<{
 const WIDE_QUERY = '(min-width: 64em)';
 const ART_WIDTH = 960;
 const PAINTING_HEIGHT_AT_960 = 1344;
-const FIGURE_HEIGHT_AT_960 = 1176;
 const POWER_SIZE = 50;
 /* Every painting screen asks for the widest one's size (the eye screens, 620u), so all four share one file. */
 const SIZES = {

@@ -1,0 +1,200 @@
+[
+  {
+    "id": "setup-invader",
+    "kind": "setup",
+    "title": "Place Invader",
+    "body": "Place Invader face-up in the center of the play area."
+  },
+  {
+    "id": "setup-patches",
+    "kind": "setup",
+    "title": "The patches",
+    "body": "Place all Invade patches face-up where every player can reach them, then do the same for the Over-Corruptions."
+  },
+  {
+    "id": "setup-stage-stacks",
+    "kind": "setup",
+    "title": "The Stage stacks",
+    "body": "Shuffle the Stage 1 commands into a face-down stack near Invader, then do the same for Stage 2, 3 and 4."
+  },
+  {
+    "id": "setup-deconstructors",
+    "kind": "setup",
+    "title": "Deconstructors",
+    "body": "Add one Deconstructor to Invader’s squad for each player beyond the first. If his squad has any, turn Invader and all but one Deconstructor face-down: they are inactive."
+  },
+  {
+    "id": "setup-decks",
+    "kind": "setup",
+    "title": "The decks",
+    "body": "Shuffle the Architech Design and Invader Mutation decks and place them nearby."
+  },
+  {
+    "id": "setup-common-programs",
+    "kind": "setup",
+    "title": "Common programs",
+    "body": "Place the common programs Decode, Jab, End Process and Daze Memory where everyone can reach them."
+  },
+  {
+    "id": "setup-difficulty",
+    "kind": "setup",
+    "title": "Set the difficulty",
+    "body": "Each player may draw up to three Architech Designs; each one makes the encounter easier. Together, draw or choose any number of Invader Mutations; each one makes it harder. For your first game: one Architech Design each, and no Mutations."
+  },
+  {
+    "id": "setup-squads",
+    "kind": "setup",
+    "title": "Your squads",
+    "body": "Each player gains a battery, then sets up their squad as normal. Left-to-right order matters here: characters can’t switch positions once the game starts. Choose who goes first; play goes clockwise, and the first player keeps the runtime priority token all game."
+  },
+  {
+    "id": "phase-initialize",
+    "kind": "phase",
+    "title": "Initialize",
+    "body": "Initialize the active character in Invader’s squad. Refresh Invader’s max RAM. If the current player has the runtime priority token, Invader gains 1 max RAM to a maximum of 10."
+  },
+  {
+    "id": "phase-resistance",
+    "kind": "phase",
+    "title": "Resistance",
+    "body": "If an invaded character activated a command, or a patch was attached to an invaded character this turn, gain one resistance token."
+  },
+  {
+    "id": "phase-corruption",
+    "kind": "phase",
+    "title": "Corruption",
+    "body": "For each invaded character in the current squad: corrupt that character, then deal 1 Corruption damage to each character in the current squad with no attached patches."
+  },
+  {
+    "id": "phase-spread",
+    "kind": "phase",
+    "title": "Spread",
+    "body": "If there are no invaded characters in the current squad, attach an Invade patch to the lowest active character in the current squad."
+  },
+  {
+    "id": "phase-eradication",
+    "kind": "phase",
+    "title": "Eradication",
+    "body": "While Invader has RAM remaining and there is at least one invaded character in the current squad, reveal the top program of the Stage stack corresponding to the number of Invader’s remaining unspent RAM. (Use the Stage 4 stack if Invader has 4 or more remaining RAM.) Invader spends RAM equal to the cost of the revealed program, then the active character in Invader’s squad activates it."
+  },
+  {
+    "id": "phase-update",
+    "kind": "phase",
+    "title": "Update",
+    "body": "Update the active character in Invader’s squad."
+  },
+  {
+    "id": "term-invaded",
+    "kind": "term",
+    "title": "Invaded and uninvaded",
+    "body": "A character with an attached Invade patch is invaded. Characters with no attached Invade are uninvaded."
+  },
+  {
+    "id": "term-compel",
+    "kind": "term",
+    "title": "Compel",
+    "body": "Perform all of this program’s effects once for each invaded character in the current squad."
+  },
+  {
+    "id": "term-corrupt",
+    "kind": "term",
+    "title": "Corrupt",
+    "body": "Overwrite the program on the bottom of this character’s stack. If no program was overwritten, overwrite this character."
+  },
+  {
+    "id": "term-overwrite",
+    "kind": "term",
+    "title": "Overwrite",
+    "body": "Remove this character or program from the game. Overwritten characters and programs may not be targeted by any programs or effects that don’t specify overwrite. Overwritten characters count as crashed for victory or loss conditions."
+  },
+  {
+    "id": "term-current",
+    "kind": "term",
+    "title": "Current",
+    "body": "The terms current player or current squad refer to the player or squad currently taking their turn or executing an Incursion phase."
+  },
+  {
+    "id": "term-left-and-right-most",
+    "kind": "term",
+    "title": "Left-most and right-most",
+    "body": "The right-most character is the furthest right active character in the referenced squad. The left-most character is the furthest left active character in the referenced squad."
+  },
+  {
+    "id": "case-cycling",
+    "kind": "case",
+    "title": "Cycling",
+    "body": "If the active character in Invader’s squad is cycled, reveal the top card of any of the Stage stacks. You may move the revealed program to the bottom of its stack."
+  },
+  {
+    "id": "case-suspend",
+    "kind": "case",
+    "title": "Suspend",
+    "body": "If the active character in Invader’s squad is suspended, that character performs a reset with the top program of the Stage 2 stack. If the character cannot pay the cost for the Stage 2 reset, they spend all available RAM to reset instead."
+  },
+  {
+    "id": "case-targeting-stacks",
+    "kind": "case",
+    "title": "Targeting Invader’s stacks",
+    "body": "Whenever an effect references Invader’s stack, the current player chooses any one of Invader’s Stage stacks."
+  },
+  {
+    "id": "case-cost-modification",
+    "kind": "case",
+    "title": "Program cost modification",
+    "body": "If a program activated by Invader or a Deconstructor is modified to have increased cost, activate the program as normal, then that character loses 1 health. Decreasing the cost of a program activated by Invader or a Deconstructor has no further effect."
+  },
+  {
+    "id": "case-damage-modification",
+    "kind": "case",
+    "title": "Program damage modification",
+    "body": "Invader’s programs can’t be modified to deal less than 1 damage of any type."
+  },
+  {
+    "id": "case-activation-prevention",
+    "kind": "case",
+    "title": "Program activation prevention",
+    "body": "If an Invader program is prevented from being activated by cancellation or another ongoing effect, cancel the Invader program, then overwrite any program or character that prevented its activation."
+  },
+  {
+    "id": "case-copying-programs",
+    "kind": "case",
+    "title": "Players copying or activating Invader programs",
+    "body": "Whenever a player would activate or copy an Invader program, they instead activate or copy their choice of Decode, Jab, End Process, or Daze Memory."
+  },
+  {
+    "id": "case-patches-on-incursion-characters",
+    "kind": "case",
+    "title": "Invades and Over-Corruptions on Incursion characters",
+    "body": "Any Invades or Over-Corruptions attached to Invader or Deconstructors are immediately unattached."
+  },
+  {
+    "id": "case-forced-swaps",
+    "kind": "case",
+    "title": "Forced swaps, activations and deactivations",
+    "body": "Invader and Deconstructors will never deactivate once activated. Programs or effects that force Invader or Deconstructors to swap, activate, or deactivate are canceled and have no effect."
+  },
+  {
+    "id": "case-choosing-targets",
+    "kind": "case",
+    "title": "Invader choosing targets",
+    "body": "If a program activated by Invader or a Deconstructor ever allows for a choice of targets, the current player may choose any valid target for that program."
+  },
+  {
+    "id": "case-running-out",
+    "kind": "case",
+    "title": "Running out of components",
+    "body": "If all Incursion components of a particular type are in play, ignore any effects that place more in play."
+  },
+  {
+    "id": "case-program-crashing",
+    "kind": "case",
+    "title": "Program crashing",
+    "body": "If an Incursion program would crash, return it to the bottom of its origin stack instead."
+  },
+  {
+    "id": "case-deconstructor-crashes",
+    "kind": "case",
+    "title": "When a Deconstructor crashes",
+    "body": "The player who crashed it draws one Architech Design or returns an overwritten program to its origin stack. Then the next Deconstructor falls in; if there are no more Deconstructors, Invader falls in. You win the Incursion when all Deconstructors and Invader have been crashed."
+  }
+]

@@ -14,6 +14,7 @@ import IncursionsHero from '@/components/organisms/IncursionsHero.vue';
 import { getDoc, metaString, t } from '@/content';
 import { firstParagraph } from '@/content/excerpt';
 import { dominationPack, incursionsHeroCards, rogueAIs } from '@/data/universe';
+import { realStory } from '@/site/invader';
 import { asset, isHidden, pictureSources, to } from '@/site/links';
 import { patternUrl } from '@/site/patterns';
 import { scaledSizes } from '@/site/pageScale';
@@ -66,8 +67,8 @@ const encounters = computed(() =>
       id: ai.id,
       name: ai.name,
       brand: ai.brand,
-      challenge: metaString(doc, 'challenge'),
-      lore: firstParagraph(doc?.body ?? ''),
+      challenge: realStory(metaString(doc, 'challenge')),
+      lore: realStory(firstParagraph(doc?.body ?? '')),
     };
   }),
 );

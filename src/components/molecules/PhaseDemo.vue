@@ -2,6 +2,8 @@
 /** `story` is the box holding the caption box and the read-out. */
 export interface PhaseDemoExposed {
   story: HTMLElement | null;
+  /** With preventScroll, so it doesn't fight the stage scrolling into view. */
+  focusToggle: () => void;
 }
 </script>
 
@@ -38,15 +40,16 @@ defineSlots<{
 }>();
 
 const story = ref<HTMLElement | null>(null);
-/* Exposed refs reach the parent unwrapped, as PhaseDemoExposed describes. */
-defineExpose({ story });
-
-/* Restart unmounts when pressed, so focus moves to the toggle beside it, with preventScroll so it doesn't fight the stage scrolling into view. */
 const toggleBtn = ref<InstanceType<typeof UiButton> | null>(null);
+const focusToggle = () => (toggleBtn.value?.$el as HTMLElement | undefined)?.focus({ preventScroll: true });
+/* Exposed refs reach the parent unwrapped, as PhaseDemoExposed describes. */
+defineExpose({ story, focusToggle });
+
+/* Restart unmounts when pressed, so focus moves to the toggle beside it. */
 async function restart() {
   emit('restart');
   await nextTick();
-  (toggleBtn.value?.$el as HTMLElement | undefined)?.focus({ preventScroll: true });
+  focusToggle();
 }
 </script>
 

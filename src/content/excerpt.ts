@@ -1,15 +1,18 @@
-/** The first prose paragraph of a markdown body as plain text: headings and blockquotes are skipped, links keep their label, emphasis marks go. Empty when there is none. */
-export function firstParagraph(body: string): string {
-  const first = body
+/** The prose paragraphs of a markdown body as plain text: headings and blockquotes are skipped, links keep their label, emphasis marks go. */
+export function plainParagraphs(body: string): string[] {
+  return body
     /* Docs are CRLF: normalise line endings before splitting paragraphs. */
     .replace(/\r\n?/g, '\n')
     .split(/\n{2,}/)
     .map((block) => block.trim())
-    .find((block) => block && !block.startsWith('#') && !block.startsWith('>'));
-  if (!first) return '';
-  return first
-    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-    .replace(/[*_`]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
+    .filter((block) => block && !block.startsWith('#') && !block.startsWith('>'))
+    .map((block) =>
+      block
+        .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+        .replace(/[*_`]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    );
 }
+
+export const firstParagraph = (body: string): string => plainParagraphs(body)[0] ?? '';

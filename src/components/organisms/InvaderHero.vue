@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, type ComponentPublicInstance } from 'vue';
 import BrandMark from '@/components/atoms/BrandMark.vue';
-import { BOSS_PAINTING_HEIGHT_AT_960, bossFigure, bossPainting, bosses } from '@/data/universe';
+import { BOSS_PAINTING_HEIGHT_AT_960, FIGURE_HEIGHT_AT_960, bossFigure, bossPainting, bosses } from '@/data/universe';
+import { useScrollFrame } from '@/composables/useScrollFrame';
+import { prefersReducedMotion } from '@/composables/useMediaQuery';
+import { heroShadeAt } from '@/site/invaderScroll';
 import { heroBoxes, heroOnStage } from '@/site/invaderEntrance/state';
 import { asset, pictureSources } from '@/site/links';
 
 defineProps<{ title: string; mark: string | null; lede: string; facts: string[] }>();
 
 const ART_WIDTH = 960;
-const FIGURE_HEIGHT_AT_960 = 1176;
 const SIZES = {
   painting: '(min-width: 45em) 70vw, 100vw',
   figure: '(max-width: 44.99em) 1px, min(53vh, 28rem)',
@@ -32,6 +34,25 @@ const keepFigure = (i: number) => (el: Element | ComponentPublicInstance | null)
   figureImgs[i] = el as HTMLImageElement | null;
 };
 
+const shade = ref<HTMLElement | null>(null);
+let slid = 0;
+
+/* Must stay its parent's first child: its distance from the parent's top is how far the page has slid over it. */
+useScrollFrame(() => [root.value], () => {
+  const el = root.value;
+  if (!el?.parentElement || !shade.value) return;
+  const box = el.getBoundingClientRect();
+  slid = Math.max(0, box.top - el.parentElement.getBoundingClientRect().top);
+  el.style.setProperty('--hero-height', `${box.height}px`);
+  el.style.opacity = slid >= box.height ? '0' : '';
+  shade.value.style.opacity = prefersReducedMotion() ? '0' : heroShadeAt(slid, box.height).toFixed(3);
+});
+
+/** The keyboard can reach a link the page has slid over; a press must not scroll out from under itself. */
+function uncover(event: FocusEvent) {
+  if (slid > 0 && event.target instanceof Element && event.target.matches(':focus-visible')) root.value?.parentElement?.scrollIntoView();
+}
+
 onMounted(() => {
   const el = root.value;
   if (!el || !scene.value) return;
@@ -44,7 +65,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <section ref="root" class="c-inv-hero" :class="{ 'c-inv-hero--staged': heroOnStage }">
+  <section ref="root" class="c-inv-hero" :class="{ 'c-inv-hero--staged': heroOnStage }" @focusin="uncover">
     <picture v-if="painting" ref="scene" class="c-inv-hero__scene">
       <source v-for="source in painting.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="SIZES.painting" />
       <img :src="painting.src" alt="" :width="ART_WIDTH" :height="BOSS_PAINTING_HEIGHT_AT_960" fetchpriority="high" decoding="async" />
@@ -70,6 +91,8 @@ onBeforeUnmount(() => {
         <span v-for="fact in facts" :key="fact">{{ fact }}</span>
       </p>
     </div>
+
+    <div ref="shade" class="c-inv-hero__shade" aria-hidden="true"></div>
   </section>
 </template>
 
@@ -91,6 +114,7 @@ onBeforeUnmount(() => {
   --layer-horde: calc(var(--z-raised) + 1);
   --layer-scrim: calc(var(--z-raised) + 2);
   --layer-copy: calc(var(--z-raised) + 3);
+  --layer-shade: calc(var(--z-raised) + 4);
 
   position: relative;
   isolation: isolate;
@@ -230,6 +254,23 @@ onBeforeUnmount(() => {
   font-weight: 500;
   font-size: var(--size-s);
   color: var(--color-ink-soft);
+}
+
+.c-inv-hero__shade {
+  position: absolute;
+  inset: 0;
+  z-index: var(--layer-shade);
+  background: var(--color-bg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Taller than the window, it sticks once its foot is in view. */
+@media (min-height: 35em) {
+  .c-inv-hero {
+    position: sticky;
+    top: min(0px, 100svh - var(--hero-height, 100svh));
+  }
 }
 
 @media (max-width: 44.99em) {

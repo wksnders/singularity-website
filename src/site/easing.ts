@@ -19,6 +19,7 @@ function cubicBezier(x1: number, y1: number, x2: number, y2: number): (t: number
 export const easeOutCubic = (input: number): number => 1 - (1 - Math.min(1, Math.max(0, input))) ** 3;
 
 export const easeCamera = cubicBezier(0.65, 0, 0.25, 1);
+export const easeInOut = cubicBezier(0.42, 0, 0.58, 1);
 export const easeEmphasis = cubicBezier(0.2, 0.9, 0.1, 1);
 
 export const smoothstep = (t: number): number => {
