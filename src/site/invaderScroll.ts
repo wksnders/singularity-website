@@ -59,6 +59,10 @@ const RESEARCH_OVER = 0.62;
 /** 0 to 1 as the row of cards rises through the window, from its middle low in it to its middle in the upper third. */
 export const researchProgressAt = (middle: number, viewHeight: number): number => clamp((viewHeight * RESEARCH_FROM - middle) / (viewHeight * RESEARCH_OVER));
 
+const WRITE_FROM = 0.8;
+/** The research notes type out once their heading's top rises past WRITE_FROM of the window, and stop only once it drops back below the window. */
+export const researchWritingAt = (headingTop: number, viewHeight: number, was: boolean): boolean => headingTop < viewHeight * (was ? 1 : WRITE_FROM);
+
 export function researchOutcomeAt(progress: number, deconstructorCount: number, allyWasHit = false): ResearchOutcome {
   const guarded = deconstructorCount > 0;
   const trip = share(progress, TRAVEL_FROM, guarded ? BROKEN_FROM : INVADER_FROM);

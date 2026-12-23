@@ -18,7 +18,7 @@ import sparks from '@/data/invaderSparks.json';
 import strand from '@/data/strands/research.json';
 import { FIGURE_HEIGHT_AT_960, characterById, invaderArt } from '@/data/universe';
 import { deconstructorCountFor } from '@/site/invader';
-import { researchOutcomeAt, researchProgressAt } from '@/site/invaderScroll';
+import { researchOutcomeAt, researchProgressAt, researchWritingAt } from '@/site/invaderScroll';
 import { pictureSources } from '@/site/links';
 
 const props = defineProps<{ playerCount: number }>();
@@ -57,6 +57,7 @@ const pulse = ref<SVGCircleElement | null>(null);
 const players = ref<HTMLElement | null>(null);
 
 const heading = ref<HTMLElement | null>(null);
+const writing = ref(false);
 const headingDone = ref(false);
 const state = ref(researchOutcomeAt(0, 0));
 const glinting = ref(false);
@@ -74,9 +75,11 @@ const { request } = useScrollFrame(() => [root.value], () => {
     last = key;
     state.value = { travel: null, ...next };
   }
+  const head = heading.value?.getBoundingClientRect();
+  writing.value = head ? researchWritingAt(head.top, viewHeight(), writing.value) : false;
   /* The heading stops typing off screen, and the lines must not wait for it there. */
-  if (!next.allyHit) headingDone.value = false;
-  else if ((heading.value?.getBoundingClientRect().bottom ?? 0) < 0) headingDone.value = true;
+  if (!writing.value) headingDone.value = false;
+  else if ((head?.bottom ?? 0) < 0) headingDone.value = true;
   const dot = pulse.value;
   const path = route.value;
   if (!dot || !path) return;
@@ -97,7 +100,7 @@ useSeen(players, () => (glinting.value = true), 1);
   <section ref="root" class="c-inv-research" aria-labelledby="research-title">
     <div class="c-inv-research__wrap">
       <div class="c-inv-research__notes">
-        <h2 id="research-title" ref="heading" class="c-inv-research__title"><RevealingLine :text="k('heading')" :shown="state.allyHit" @done="headingDone = true" /></h2>
+        <h2 id="research-title" ref="heading" class="c-inv-research__title"><RevealingLine :text="k('heading')" :shown="writing" @done="headingDone = true" /></h2>
         <p v-for="line in LINES" :key="line"><RevealingLine :text="k(`lines.${line}`)" :shown="headingDone" /></p>
         <BinaryStrip class="c-inv-research__binary" message="friend" />
       </div>

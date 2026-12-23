@@ -27,6 +27,37 @@ const SPARKLES = [
 const pieces = computed(() => TABLE_PIECES.filter((piece) => props.deconstructors >= (piece.from ?? 0) && (piece.faceDown ?? props.invaderDown) === props.invaderDown));
 const isLit = (group: TableGroup) => props.lit.includes(group);
 
+/* The board's geometry in stage units: the CSS below reads it through the root's style, and standing() projects with it. */
+const TABLE = { width: 1200, height: 760, tilt: 38, depth: 1700, originY: 152, boardTop: -132, boardSide: 34, fieldInset: 46 };
+const geometry = {
+  '--tilt': `${TABLE.tilt}deg`,
+  '--depth': TABLE.depth,
+  '--origin-y': TABLE.originY,
+  '--board-top': TABLE.boardTop,
+  '--board-side': TABLE.boardSide,
+  '--field-inset': TABLE.fieldInset,
+};
+const TILT = (TABLE.tilt * Math.PI) / 180;
+
+/** Where the tipped board shows a point `rise` units up a stand at the field's (x, y), and how far its distance scales it. */
+function standing(x: number, y: number, rise: number) {
+  const back = TABLE.height - (TABLE.boardTop + TABLE.fieldInset + y);
+  const scale = TABLE.depth / (TABLE.depth + back * Math.sin(TILT));
+  const centre = TABLE.width / 2;
+  const sx = centre + (TABLE.boardSide + TABLE.fieldInset + x - centre) * scale;
+  const sy = TABLE.originY + (TABLE.height - back * Math.cos(TILT) - rise - TABLE.originY) * scale;
+  return { '--sx': sx.toFixed(2), '--sy': sy.toFixed(2), '--s': scale.toFixed(4) };
+}
+
+/* A label's foot is 24 units below the top of its piece's box, which is 100 + 1.397 card widths tall in the CSS. */
+const labelAt = (piece: TablePiece) => standing(piece.x, piece.y, 76 + piece.width * 1.397);
+/* Each note is 158 units wide with its foot 416 units down the field. */
+const NOTES = [
+  { key: 'easier', x: 770, advice: 'drawOne' },
+  { key: 'harder', x: 934, advice: 'leaveOut' },
+] as const;
+const noteAt = (x: number) => standing(x, 416, 0);
+
 const LEVELS = 3;
 /** How many lines a phone raises a piece's label, so labels wider than their cards clear their neighbours. */
 function riseOf(piece: TablePiece) {
@@ -37,7 +68,7 @@ function riseOf(piece: TablePiece) {
 </script>
 
 <template>
-  <div class="c-inv-table">
+  <div class="c-inv-table" :style="geometry">
     <div class="c-inv-table__board">
       <div class="c-inv-table__casing" :style="{ backgroundImage: `url(${casing})` }"></div>
       <div class="c-inv-table__lip"></div>
@@ -61,18 +92,25 @@ function riseOf(piece: TablePiece) {
           <span class="c-inv-table__glow"></span>
           <span class="c-inv-table__strand"><DnaStrand :data="strand" /></span>
           <CardImage v-for="i in piece.stack" :key="i" class="c-inv-table__card" :style="{ '--i': i - 1 }" :art="{ src: piece.src, alt: '' }" placeholder="" sizes="100px" />
-          <span class="c-inv-table__label"><span>{{ k(`areas.${piece.label}`, piece.n ? { n: piece.n } : undefined) }}</span></span>
         </div>
-        <p class="c-inv-table__note c-inv-table__note--easier" :class="{ 'is-on': difficulty }">
-          <b>{{ t('incursion.common.difficulty.easier') }}</b>
-          {{ t('incursion.common.difficulty.firstGame', { advice: t('incursion.common.difficulty.drawOne') }) }}
-        </p>
-        <p class="c-inv-table__note c-inv-table__note--harder" :class="{ 'is-on': difficulty }">
-          <b>{{ t('incursion.common.difficulty.harder') }}</b>
-          {{ t('incursion.common.difficulty.firstGame', { advice: t('incursion.common.difficulty.leaveOut') }) }}
-        </p>
         <p class="c-inv-table__edge" :class="{ 'is-lit': isLit('squads') }">{{ k('edge') }}</p>
       </div>
+    </div>
+    <div
+      v-for="piece in pieces"
+      :key="`${piece.key}-label`"
+      class="c-inv-table__stand"
+      :class="{ 'is-hot': piece.hot, 'is-lit': isLit(piece.group) }"
+      :style="{ ...labelAt(piece), '--rise': riseOf(piece) }"
+      aria-hidden="true"
+    >
+      <span class="c-inv-table__label">{{ k(`areas.${piece.label}`, piece.n ? { n: piece.n } : undefined) }}</span>
+    </div>
+    <div v-for="note in NOTES" :key="note.key" class="c-inv-table__stand" :style="noteAt(note.x)" aria-hidden="true">
+      <p class="c-inv-table__note" :class="{ 'is-on': difficulty }">
+        <b>{{ t(`incursion.common.difficulty.${note.key}`) }}</b>
+        {{ t('incursion.common.difficulty.firstGame', { advice: t(`incursion.common.difficulty.${note.advice}`) }) }}
+      </p>
     </div>
     <svg class="c-inv-table__sparkles" viewBox="0 0 1200 760" aria-hidden="true">
       <path v-for="s in SPARKLES" :key="s.x" :class="{ 'is-pink': s.pink }" :d="`M${s.x - s.size / 2} ${s.y}h${s.size}M${s.x} ${s.y - s.size / 2}v${s.size}`" />
@@ -83,18 +121,18 @@ function riseOf(piece: TablePiece) {
 <style>
 /* A 1200 by 760 stage; the board is tipped back, and what stands on it is tipped forward by as much. */
 .c-inv-table {
-  --tilt: 38deg;
+  --stage-u: var(--u);
 
   position: relative;
   width: calc(1200 * var(--u));
   height: calc(760 * var(--u));
-  perspective: calc(1700 * var(--u));
-  perspective-origin: 50% 20%;
+  perspective: calc(var(--depth) * var(--u));
+  perspective-origin: 50% calc(var(--origin-y) * var(--u));
 }
 
 .c-inv-table__board {
   position: absolute;
-  inset: calc(-132 * var(--u)) calc(34 * var(--u)) 0;
+  inset: calc(var(--board-top) * var(--u)) calc(var(--board-side) * var(--u)) 0;
   transform-origin: 50% 100%;
   transform: rotateX(var(--tilt));
   transform-style: preserve-3d;
@@ -125,7 +163,7 @@ function riseOf(piece: TablePiece) {
 .c-inv-table__glass,
 .c-inv-table__field {
   position: absolute;
-  inset: calc(46 * var(--u));
+  inset: calc(var(--field-inset) * var(--u));
 }
 
 .c-inv-table__glass {
@@ -265,13 +303,27 @@ function riseOf(piece: TablePiece) {
     0 0 1.1rem rgba(var(--rgb-invader-lamp-glow), 0.7);
 }
 
-.c-inv-table__label {
+/* Labels and notes stand off the board, flat, with their foot at (--sx, --sy) and their units scaled by --s, so their text is drawn sharp. */
+.c-inv-table__stand {
+  --u: calc(var(--stage-u) * var(--s));
+
   position: absolute;
-  left: 50%;
-  bottom: calc(100% - 24 * var(--u));
-  width: max-content;
+  left: calc(var(--sx) * var(--stage-u));
+  top: calc(var(--sy) * var(--stage-u));
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  width: 0;
+  height: 0;
+}
+
+.c-inv-table__label {
+  flex: none;
   max-width: calc(170 * var(--u));
-  translate: -50% 0;
+  padding: calc(4 * var(--u)) calc(9 * var(--u));
+  border-radius: calc(5 * var(--u));
+  background: rgba(var(--rgb-surface-sunk), 0.82);
+  box-shadow: inset 0 0 0 1px rgba(var(--rgb-ink), 0.14);
   font-size: calc(17 * var(--u));
   font-weight: 600;
   line-height: 1.15;
@@ -279,21 +331,12 @@ function riseOf(piece: TablePiece) {
   color: var(--color-ink);
 }
 
-.c-inv-table__label > span {
-  display: inline-block;
-  padding: calc(4 * var(--u)) calc(9 * var(--u));
-  border-radius: calc(5 * var(--u));
-  background: rgba(var(--rgb-surface-sunk), 0.82);
-  box-shadow: inset 0 0 0 1px rgba(var(--rgb-ink), 0.14);
-}
-
-.is-hot > .c-inv-table__label > span {
+.is-hot > .c-inv-table__label {
   box-shadow: inset 0 0 0 1px rgba(var(--rgb-invader-lock), 0.55);
 }
 
 .c-inv-table__note {
-  position: absolute;
-  top: calc(350 * var(--u));
+  flex: none;
   width: calc(158 * var(--u));
   padding: calc(8 * var(--u)) calc(11 * var(--u));
   border-radius: calc(8 * var(--u));
@@ -305,22 +348,12 @@ function riseOf(piece: TablePiece) {
   font-weight: 500;
   line-height: 1.25;
   color: var(--color-ink-muted);
-  transform-origin: 50% 100%;
-  transform: rotateX(calc(-1 * var(--tilt)));
   opacity: 0;
   transition: opacity var(--dur-3);
 }
 
 .c-inv-table__note.is-on {
   opacity: 1;
-}
-
-.c-inv-table__note--easier {
-  left: calc(691 * var(--u));
-}
-
-.c-inv-table__note--harder {
-  left: calc(855 * var(--u));
 }
 
 .c-inv-table__note b {
@@ -371,13 +404,12 @@ function riseOf(piece: TablePiece) {
 /* At phone scale only the lit step's labels are drawn, at a size that can be read. */
 @media (max-width: 47.99em) {
   .c-inv-table__label {
-    bottom: calc(100% - 24 * var(--u) + var(--rise) * 1.7em);
     max-width: none;
-    font-size: var(--size-label-2xs);
+    margin-bottom: calc(var(--rise) * 1.7em);
+    font-size: calc(var(--size-label-2xs) * var(--s));
   }
 
-  .c-inv-table__piece:not(.is-lit) .c-inv-table__label,
-  .c-inv-table__note {
+  .c-inv-table__stand:not(.is-lit) {
     display: none;
   }
 

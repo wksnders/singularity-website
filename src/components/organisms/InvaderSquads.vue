@@ -294,29 +294,17 @@ const banner = (side: 'left' | 'right') => ({ src: invaderArt.banners[side], alt
   }
 }
 
-/* It is gone before the patch reaches the heading's second half. */
+/* It rides the patch the whole way and swells as the Deconstructor takes hold of it. */
 @keyframes c-inv-squads-cost {
   0%,
-  19% {
-    opacity: 0;
-    transform: translateY(0.5rem) scale(0.7);
+  19%,
+  28%,
+  100% {
+    transform: none;
   }
 
   24% {
-    opacity: 1;
     transform: scale(1.15);
-  }
-
-  28%,
-  71% {
-    opacity: 1;
-    transform: none;
-  }
-
-  75%,
-  100% {
-    opacity: 0;
-    transform: none;
   }
 }
 

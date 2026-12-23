@@ -1090,7 +1090,7 @@
           "corruption": "Invaded characters overwrite their own stacks to lash out at unpatched allies’ soul code, searching for and creating the cracks they can seep into.",
           "spread": "When no character appears to be invaded, Invader will be found in the most frail among you. Invader is everywhere.",
           "eradication": "Invaded characters turn on their own as Invader spends RAM to **compel** them to strike down their allies.",
-          "update": "The active character in his squad updates."
+          "update": "The active character in Invader’s squad updates."
         },
         "captions": {
           "initialize": {
