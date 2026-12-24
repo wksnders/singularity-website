@@ -100,6 +100,8 @@ export interface Character {
   order: number;
   name: string;
   epithet: string;
+  /** 0–1 down `sceneArt`, for a wide, short crop of a character whose face sits lower than most. */
+  wideFocalY?: number;
   factionIds: FactionMembership;
   /** Faction brands they play, in printed order. No limit on how many. */
   brandIds: string[];

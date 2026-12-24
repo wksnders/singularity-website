@@ -62,6 +62,9 @@ const neighbours = computed(() => {
   };
 });
 
+/* The hero's height times the painting's 2.37 to 1 shape: keep in step with `min-height` below. */
+const HERO_SIZES = 'max(100vw, min(190vh, 1707px))';
+
 const heroSources = computed(() =>
   faction.value?.environment ? environmentSources(faction.value.id) : [],
 );
@@ -83,6 +86,7 @@ const HERO_FOCAL = { x: 0.5, y: 0.58 };
       :pending-note="faction.environment ? undefined : t('faction.hero.pending')"
       glow="110% 80% at 76% 8%"
       min-height="min(80dvh, 45rem)"
+      :sizes="HERO_SIZES"
     >
       <Breadcrumbs
         :crumbs="[{ label: t('ia.universe.label'), to: to('universe') }, { label: name }]"

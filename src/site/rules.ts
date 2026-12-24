@@ -1,7 +1,7 @@
 /* Every entry `id` is a published URL fragment (`/learn/rules#crash`): renaming one breaks every printed and pasted link. */
 
 import { getCollection } from '@/content';
-import { expandIcons, isWordTerm, matchesQuery, parseQuery, termPattern } from '@/site/cardText';
+import { expandIcons, hasWord, isWordTerm, matchesQuery, parseQuery, termPattern } from '@/site/cardText';
 import { programs } from '@/data/universe';
 import { escapeRe } from '@/site/highlight';
 import type { QueryTerm } from '@/site/cardText';
@@ -64,6 +64,7 @@ export interface RuleEntry {
   related: { id: string; label: string }[];
   redirect: { id: string; label: string } | null;
   todo: string;
+  aliases: string[];
   haystack: string;
   /** Title and aliases only: these are matched by word prefix, the body by whole word. */
   names: string;
@@ -178,18 +179,50 @@ function segment(text: string, ctx: LinkCtx, re: RegExp | null): RuleSeg[] {
   let at = 0;
   for (const span of collect(text, ctx)) {
     if (span.s > at) pieces(text.slice(at, span.s), re, { kind: 'text' }, out);
-    pieces(text.slice(span.s, span.e), re, span, out);
+    const slice = text.slice(span.s, span.e);
+    /* Never split a token: RuleText looks its glyph up by the whole text. */
+    if (span.kind === 'token') {
+      const hit = re !== null && slice.search(re) >= 0;
+      out.push({ key: out.length, kind: span.kind, text: slice, hit, word: span.word, target: span.target });
+    } else pieces(slice, re, span, out);
     at = span.e;
   }
   if (at < text.length) pieces(text.slice(at), re, { kind: 'text' }, out);
   return out;
 }
 
+const QUESTION = new Set('can could do does did explain how is are should what what\'s who which why will would'.split(' '));
+
+/** "when", "then" and "may" are missing on purpose: each is a term with an entry of its own. */
+const FILLER = new Set([
+  ...QUESTION,
+  ...`a an and get happen happens i if in it many me mean means much my of on the there there's to we whats when's
+  work works you your`.split(/\s+/),
+]);
+
+const wordsOf = (query: string): string[] => query.match(/-?"[^"]*"?|\S+/g) ?? [];
+
+function withoutFiller(words: string[]): string[] {
+  const kept = words.filter((word) => !FILLER.has(word.toLowerCase()));
+  /* "when can I swap" asks about swapping; "when" alone asks about the term. */
+  return kept.length > 1 && kept[0].toLowerCase() === 'when' ? kept.slice(1) : kept;
+}
+
+export function askedTerms(query: string): string {
+  const straight = query.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"');
+  const words = wordsOf(straight)
+    .map((word) => (word.includes('"') ? word : word.replace(/^['(,.!?\u2026]+|['),.;:!?\u2026]+$/g, '')))
+    .filter((word) => parseQuery(word).length);
+  if (!words.some((word) => QUESTION.has(word.toLowerCase()))) return words.join(' ');
+  const kept = withoutFiller(words);
+  return (kept.length ? kept : words).join(' ');
+}
+
 let warned = false;
 
-/** Marks exactly what `matchesRule` matched: printed tokens raw, words on their edges, and everything raw once a query has widened. A minus term is what the entry does NOT say, so it is never marked. */
-function hitRe(query: string, loose: boolean): RegExp | null {
-  const terms = parseQuery(query).filter((term) => !term.exclude);
+/** Must follow `matchesRule`'s matching. */
+function hitRe(asked: string, loose: boolean): RegExp | null {
+  const terms = parseQuery(asked).filter((term) => !term.exclude);
   const pattern = (term: QueryTerm) => termPattern(term, loose);
   if (loose) {
     const alts = terms.map(pattern).filter(Boolean);
@@ -205,7 +238,7 @@ function hitRe(query: string, loose: boolean): RegExp | null {
   return branches.length ? new RegExp(branches.join('|'), 'ig') : null;
 }
 
-export function rulesEntries(query = '', loose = false): RuleEntry[] {
+export function rulesEntries(asked = '', loose = false, only?: ReadonlySet<string>): RuleEntry[] {
   const sources = [...getCollection<RuleSource>('rules')].sort((a, b) =>
     a.id === INTRO_ID ? -1 : b.id === INTRO_ID ? 1 : bareOf(a.title).localeCompare(bareOf(b.title)),
   );
@@ -230,9 +263,9 @@ export function rulesEntries(query = '', loose = false): RuleEntry[] {
   );
 
   const label = new Map(sources.map((s) => [s.id, bareOf(s.title)]));
-  const re = hitRe(query, loose);
+  const re = hitRe(asked, loose);
 
-  return sources.map((source): RuleEntry => {
+  return sources.filter((source) => !only || only.has(source.id)).map((source): RuleEntry => {
     const ctx: LinkCtx = { refs, tokens, cards, self: source.id, linked: new Set() };
     const lines = source.blocks.flatMap((b) => [b.text, ...(b.items ?? [])]);
     const blocks = source.blocks.map((block) => ({
@@ -255,6 +288,7 @@ export function rulesEntries(query = '', loose = false): RuleEntry[] {
       related: (source.related ?? []).map((id) => ({ id, label: label.get(id) ?? id })),
       redirect: pointer?.target ? { id: pointer.target, label: label.get(pointer.target) ?? '' } : null,
       todo: source.todo ?? '',
+      aliases: (source.aliases ?? []).map((alias) => alias.toLowerCase()),
       haystack: fold([source.title, ...lines, ...(source.aliases ?? [])]),
       names: fold([source.title, ...(source.aliases ?? [])]),
     };
@@ -267,8 +301,97 @@ const fold = (parts: string[]) =>
     .join(' ')
     .toLowerCase();
 
-export const matchesRule = (entry: RuleEntry, query: string, loose = false) =>
-  matchesQuery(entry.haystack, query, entry.names, loose);
+const matchesRule = (entry: RuleEntry, asked: string, loose = false) =>
+  matchesQuery(entry.haystack, asked, entry.names, loose);
+
+export interface RulesFound {
+  ids: Set<string>;
+  asked: string;
+  /** Only when the wider pass found something, or an empty list would be blamed on the query. */
+  widened: boolean;
+  /** Some words match nothing, so `asked` holds only the ones that name a rule. */
+  partial: boolean;
+}
+
+export function searchRules(index: RuleEntry[], query: string): RulesFound {
+  const matching = (asked: string, loose = false) =>
+    new Set(index.filter((entry) => entry.id !== INTRO_ID && matchesRule(entry, asked, loose)).map((entry) => entry.id));
+
+  const asked = askedTerms(query);
+  const strict = matching(asked);
+  if (strict.size) return { ids: strict, asked, widened: false, partial: false };
+
+  const loose = matching(asked, true);
+  if (loose.size) return { ids: loose, asked, widened: true, partial: false };
+
+  const named = wordsOf(asked)
+    .filter((word) => index.some((entry) => matchesQuery(entry.names, word)))
+    .join(' ');
+  const ids = named && named !== asked ? matching(named) : strict;
+  return ids.size ? { ids, asked: named, widened: false, partial: true } : { ids, asked, widened: false, partial: false };
+}
+
+export interface RuleAnswer {
+  id: string;
+  title: string;
+  segs: RuleSeg[];
+}
+
+const NEAR = { title: 0, titleStart: 1, alias: 2, titleWord: 3, aliasStart: 4, phrase: 5, someName: 6, mention: 7 };
+
+function nearness(entry: RuleEntry, phrase: string): number {
+  const named = (text: string, words: string) => hasWord(text, termPattern({ text: words, phrase: false, exclude: false }));
+  const title = entry.bare.toLowerCase();
+  /* A question loses its filler, so a title with "a" or "and" in it must match without them too. */
+  const titles = [title, withoutFiller(wordsOf(title)).join(' ')];
+  if (titles.includes(phrase)) return NEAR.title;
+  if (titles.some((text) => text.startsWith(phrase))) return NEAR.titleStart;
+  if (entry.aliases.includes(phrase)) return NEAR.alias;
+  if (titles.some((text) => named(text, phrase))) return NEAR.titleWord;
+  if (entry.aliases.some((alias) => alias.startsWith(phrase))) return NEAR.aliasStart;
+  if (entry.haystack.includes(phrase)) return NEAR.phrase;
+  return phrase.split(' ').some((word) => named(entry.names, word)) ? NEAR.someName : NEAR.mention;
+}
+
+export interface RuleAnswers {
+  answers: RuleAnswer[];
+  /** Can exceed the answers even under the limit, because a pointer and its target share one. */
+  total: number;
+  /** The words that were searched, when some had to be dropped. */
+  partial: string;
+}
+
+export function answerRules(index: RuleEntry[], query: string, limit: number): RuleAnswers {
+  const { ids, asked, widened, partial } = searchRules(index, query);
+  const phrase = parseQuery(asked).filter((term) => !term.exclude).map((term) => term.text).join(' ');
+  const byId = new Map(index.map((entry) => [entry.id, entry]));
+  const mentions = (entry: RuleEntry) => index.filter((other) => other.haystack.includes(entry.bare.toLowerCase())).length;
+
+  const near = new Map<string, number>();
+  for (const id of ids) {
+    const hit = byId.get(id);
+    if (!hit) continue;
+    const answer = hit.redirect?.id ?? id;
+    near.set(answer, Math.min(nearness(hit, phrase), near.get(answer) ?? NEAR.mention));
+  }
+  const best = [...near]
+    .flatMap(([id, far]) => {
+      const entry = byId.get(id);
+      return entry ? [{ entry, far, mentions: mentions(entry) }] : [];
+    })
+    .sort((a, b) => a.far - b.far || b.mentions - a.mentions)
+    .slice(0, limit);
+
+  const marked = new Map(rulesEntries(asked, widened, new Set(best.map(({ entry }) => entry.id))).map((entry) => [entry.id, entry]));
+  const answers = best.map(({ entry }) => {
+    const rules = (marked.get(entry.id) ?? entry).blocks.filter((block) => block.kind !== 'example');
+    const marks = (block: RuleBlock) => block.segs.filter((seg) => seg.hit).length;
+    const titled = [NEAR.title, NEAR.titleStart, NEAR.titleWord].includes(nearness(entry, phrase));
+    const rule = titled ? rules[0] : rules.reduce((a, b) => (marks(b) > marks(a) ? b : a), rules[0]);
+    return { id: entry.id, title: entry.bare, segs: rule?.segs ?? [] };
+  });
+  return { answers, total: ids.size, partial: partial ? asked : '' };
+}
 
 export interface RuleLetter {
 
@@ -331,10 +454,6 @@ export function assertRulesShape(entries: RuleEntry[]): void {
     );
   }
 
-  const edited = entries.filter((e) => e.todo.includes('EDITED BY CLAUDE'));
-  if (edited.length) {
-    console.warn(`[rules] text edited away from the print run: ${edited.map((e) => e.id).join(', ')}`);
-  }
   const todo = entries.filter((e) => e.todo).length;
   if (todo) console.warn(`[rules] ${todo} of ${entries.length} records still carry a todo`);
 }

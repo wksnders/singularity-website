@@ -1,79 +1,110 @@
 <script setup lang="ts">
-// Mega panels stay one level deep: factions but never brands, tracks but never rule sections.
-import { computed } from 'vue';
-import ArtFrame from '@/components/atoms/ArtFrame.vue';
+import { computed, defineAsyncComponent, watch } from 'vue';
 import BaseLink from '@/components/atoms/BaseLink.vue';
-import FactionDot from '@/components/atoms/FactionDot.vue';
 import MonoLabel from '@/components/atoms/MonoLabel.vue';
+import MenuTile from '@/components/molecules/MenuTile.vue';
 import { t } from '@/content';
-import { characters, factions } from '@/data/universe';
-import { pictureSources, resolveLink, to } from '@/site/links';
-import type { IaSection } from '@/site/ia';
+import { factions } from '@/data/universe';
+import { useMediaQuery } from '@/composables/useMediaQuery';
+import { refreshToday, today, wideFocal } from '@/site/characters';
+import { environmentSources, resolveLink, to } from '@/site/links';
+import type { IaItem, IaSection } from '@/site/ia';
 
-const props = defineProps<{ section: IaSection }>();
+const RulesLookup = defineAsyncComponent(() => import('@/components/molecules/RulesLookup.vue'));
 
-const featured = computed(() => characters[0] ?? null);
-const groups = computed(() => props.section.mega ?? []);
-const hasFeatured = computed(() => Boolean(props.section.featuredCharacter && featured.value));
+const props = defineProps<{ section: IaSection; open: boolean }>();
 
-// Column track is computed rather than fixed in the stylesheet so a group past the count wraps to a second row.
-const columns = computed(() => {
-  const track = groups.value.map(() => 'minmax(0, 1fr)');
-  if (hasFeatured.value) track.push('minmax(0, 1.2fr)');
-  return track.join(' ');
-});
+/* Keep in step with the 75em @media block below. */
+const roomy = useMediaQuery('(min-width: 75em)');
+
+const blocks = computed(() => (props.section.menu ?? []).filter((block) => block.kind !== 'featured' || roomy.value));
+
+const label = (item: IaItem) => t(`ia.${item.key}.label`);
+const note = (item: IaItem) => (item.note ? t(`ia.${item.key}.note`, { count: item.count ?? 0 }) : '');
+
+const showsToday = (item: IaItem) => Boolean(item.today) && !roomy.value;
+const todayWide = computed(() => ({ ...today.value.sceneArt, focal: wideFocal(today.value) }));
+
+watch(
+  () => props.open,
+  (open) => {
+    if (open) refreshToday();
+  },
+);
 </script>
 
 <template>
   <div class="c-mega">
-    <div class="c-mega__inner l-wrap" :style="{ '--mega-columns': columns }">
-      <div v-for="group in groups" :key="group.key" class="c-mega__col">
-        <MonoLabel tone="faint" class="c-mega__title">{{ t(`ia.${group.key}.label`) }}</MonoLabel>
+    <div class="c-mega__inner l-wrap" :class="`c-mega__inner--${section.key}`">
+      <template v-for="(block, i) in blocks" :key="i">
+        <MenuTile
+          v-if="block.kind === 'picture'"
+          shape="picture"
+          :link="resolveLink(block.item)"
+          :label="label(block.item)"
+          :note="note(block.item)"
+          :art="block.item.art"
+          :arrow="block.item.arrow"
+          sizes="400px"
+        />
 
-        <template v-if="group.source === 'factions'">
-          <BaseLink
+        <RulesLookup
+          v-else-if="block.kind === 'rules'"
+          :link="resolveLink(block.item)"
+          :label="label(block.item)"
+          :art="block.item.art"
+          :open="open"
+          sizes="400px"
+        />
+
+        <div v-else-if="block.kind === 'factions'" class="c-mega__factions">
+          <MenuTile
             v-for="faction in factions"
             :key="faction.id"
-            :to="to('faction', { factionId: faction.id })"
-            class="c-mega__row c-mega__row--faction"
-          >
-            <FactionDot :color="faction.color" />
-            {{ faction.name }}
-          </BaseLink>
-        </template>
-
-        <template v-else>
-          <BaseLink
-            v-for="item in group.items"
-            :key="item.key"
-            :link="resolveLink(item)"
-            class="c-mega__row"
-          >
-            <span class="c-mega__label">{{ t(`ia.${item.key}.label`) }}</span>
-            <span v-if="item.note" class="c-mega__note">{{ t(`ia.${item.key}.note`) }}</span>
-          </BaseLink>
-        </template>
-      </div>
-
-      <BaseLink
-        v-if="hasFeatured && featured"
-        :to="to('character', { characterId: featured.id })"
-        class="c-mega__col c-mega__featured"
-      >
-        <MonoLabel tone="faint" class="c-mega__title">{{ t('chrome.featured') }}</MonoLabel>
-        <span class="c-mega__art">
-          <ArtFrame
-            :art="featured.sceneArt"
-            ratio="16 / 9"
-            radius="m"
-            :placeholder="t('chrome.featuredPlaceholder')"
-            :sources="pictureSources(featured.sceneArt.src)"
-            sizes="320px"
+            shape="picture"
+            class="c-mega__faction"
+            :style="{ '--faction': faction.color }"
+            :link="{ to: to('faction', { factionId: faction.id }), external: false }"
+            :label="faction.name"
+            :art="faction.environment"
+            :sources="environmentSources(faction.id)"
+            sizes="260px"
           />
-          <span class="c-mega__scrim" />
-          <span class="c-mega__name">{{ featured.name }}</span>
-        </span>
-      </BaseLink>
+        </div>
+
+        <div v-else-if="block.kind === 'cards'" class="c-mega__cards" :class="{ 'has-today': block.items.some(showsToday) }">
+          <MenuTile
+            v-for="item in block.items"
+            :key="item.key"
+            :shape="showsToday(item) ? 'picture' : 'card'"
+            :link="resolveLink(item)"
+            :label="label(item)"
+            :note="note(item)"
+            :art="showsToday(item) ? todayWide : item.art"
+            :sizes="showsToday(item) ? '300px' : undefined"
+          />
+        </div>
+
+        <MenuTile
+          v-else-if="block.kind === 'featured'"
+          shape="picture"
+          class="c-mega__featured"
+          :link="{ to: to('character', { characterId: today.id }), external: false }"
+          :label="today.name"
+          :art="today.sceneArt"
+          sizes="200px"
+        >
+          <span class="c-mega__featured-label"><span>{{ t('chrome.featured') }}</span></span>
+        </MenuTile>
+
+        <div v-else class="c-mega__list">
+          <MonoLabel tone="faint" class="c-mega__title">{{ t(`ia.${block.key}.label`) }}</MonoLabel>
+          <BaseLink v-for="item in block.items" :key="item.key" :link="resolveLink(item)" class="c-mega__row">
+            <span class="c-mega__label">{{ label(item) }}</span>
+            <span v-if="item.note" class="c-mega__note">{{ note(item) }}</span>
+          </BaseLink>
+        </div>
+      </template>
     </div>
   </div>
 </template>
@@ -81,9 +112,15 @@ const columns = computed(() => {
 <style>
 /* Positions against `.c-nav`: giving `.c-nav__item` a position of its own moves the panel onto the chevron. */
 .c-mega {
+  --mega-tall: 15rem;
+  --menu-inset: 0.875rem;
   position: absolute;
   inset-inline: 0;
   top: 100%;
+  max-height: calc(100vh - var(--nav-height));
+  max-height: calc(100dvh - var(--nav-height));
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border-top: 1px solid var(--color-line);
   background: var(--color-surface);
   box-shadow: 0 1.5rem 3rem rgba(var(--rgb-bg), 0.6);
@@ -91,9 +128,107 @@ const columns = computed(() => {
 
 .c-mega__inner {
   display: grid;
-  grid-template-columns: var(--mega-columns);
-  gap: var(--space-8);
-  padding-block: var(--space-6) var(--space-7);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  padding-block: var(--space-6);
+}
+
+.c-mega__inner--universe {
+  grid-template: var(--mega-tall) / minmax(0, 1.15fr) minmax(0, 1.4fr) minmax(0, 1.15fr);
+}
+
+.c-mega__inner--learn {
+  grid-template: var(--mega-tall) / minmax(0, 1fr) minmax(0, 1fr) 18.75rem;
+}
+
+.c-mega__inner--community {
+  grid-template: var(--mega-tall) / minmax(0, 1fr) minmax(0, 1fr) 19rem;
+}
+
+.c-mega__factions {
+  --menu-label: var(--size-body-s);
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+}
+
+.c-mega__faction {
+  border-bottom: 3px solid var(--faction);
+}
+
+.c-mega__cards {
+  display: grid;
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 0.625rem;
+}
+
+.c-mega__inner--community .c-mega__cards {
+  --menu-thumb: 5rem;
+}
+
+.c-mega__inner--learn .c-mega__cards {
+  --menu-thumb: 4rem;
+}
+
+.c-mega__inner--cards .c-mega__cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(4.625rem, auto);
+  gap: 0.875rem;
+}
+
+.c-mega__cards.has-today {
+  grid-template-rows: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+
+@media (min-width: 68.75em) {
+  .c-mega__inner--cards .c-mega__cards {
+    grid-template-columns: 1.25fr 1.15fr 1.3fr 1.1fr 1fr;
+  }
+}
+
+@media (min-width: 75em) {
+  .c-mega__inner--universe {
+    grid-template-columns: minmax(0, 15.5fr) minmax(0, 22.4fr) minmax(0, 15.75fr) minmax(0, 10.75fr);
+    column-gap: 1.125rem;
+  }
+
+  .c-mega__inner--community {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 21.25rem;
+  }
+}
+
+.c-mega__featured {
+  transform: perspective(56.25rem) rotateY(-10deg);
+  transform-origin: 100% 50%;
+}
+
+.c-mega__featured:not(:focus-visible) {
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    -0.1875rem 0.5rem 1.125rem rgba(var(--rgb-shade), 0.35);
+}
+
+.c-mega__featured-label {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  font-size: var(--size-m);
+  line-height: 1.4;
+  color: var(--color-ink-muted);
+  transition:
+    grid-template-rows var(--dur-2) var(--ease-out),
+    opacity var(--dur-2) var(--ease-out);
+}
+
+.c-mega__featured-label > span {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.c-mega__featured:is(:hover, :focus-visible) .c-mega__featured-label {
+  grid-template-rows: 1fr;
+  opacity: 1;
 }
 
 .c-mega__title {
@@ -114,15 +249,6 @@ const columns = computed(() => {
   text-decoration: none;
 }
 
-.c-mega__row--faction {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 2.5rem;
-  padding-block: 0;
-  font-size: var(--size-m);
-}
-
 .c-mega__label {
   display: block;
   font-size: var(--size-m);
@@ -133,36 +259,6 @@ const columns = computed(() => {
   display: block;
   margin-top: 0.125rem;
   font-size: var(--size-label-m);
-  color: rgba(var(--rgb-ink), 0.55);
-}
-
-.c-mega__featured {
-  color: var(--color-ink);
-}
-
-.c-mega__featured:hover {
-  text-decoration: none;
-}
-
-.c-mega__art {
-  position: relative;
-  display: block;
-  border-radius: var(--radius-m);
-  overflow: hidden;
-}
-
-.c-mega__scrim {
-  position: absolute;
-  inset: 0;
-  background: var(--scrim-bottom);
-}
-
-.c-mega__name {
-  position: absolute;
-  left: var(--space-3);
-  bottom: 0.625rem;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: var(--size-body-s);
+  color: var(--color-ink-soft);
 }
 </style>

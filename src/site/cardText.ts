@@ -128,11 +128,14 @@ export function termPattern(term: QueryTerm, loose = false): string {
   return alts.length > 1 ? `(?:${alts.join('|')})` : alts[0];
 }
 
+export const hasWord = (text: string, pattern: string): boolean =>
+  new RegExp(`(^|[^a-z0-9])${pattern}([^a-z0-9]|$)`).test(text);
+
 function hits(haystack: string, names: string, term: QueryTerm, loose: boolean): boolean {
   const q = term.text;
   if (loose) return haystack.includes(q) || names.includes(q);
   if (!isWordTerm(term)) return haystack.includes(q);
-  if (new RegExp(`(^|[^a-z0-9])${termPattern(term)}([^a-z0-9]|$)`).test(haystack)) return true;
+  if (hasWord(haystack, termPattern(term))) return true;
   /* A quoted term is verbatim, so it never reaches for the half-typed-name prefix. */
   return !term.phrase && Boolean(names) && new RegExp(`(^|[^a-z0-9])${q}`).test(names);
 }

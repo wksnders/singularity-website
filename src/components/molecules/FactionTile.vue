@@ -24,12 +24,13 @@ const sources = computed(() =>
     :style="{ '--faction': faction.color, '--faction-text': faction.colorText }"
   >
     <span class="c-faction__art">
+      <!-- `sizes` is wider than the tile: the 4 / 3 crop draws the painting wider than its frame. -->
       <ArtFrame
         :art="faction.environment"
         ratio="4 / 3"
         :placeholder="placeholder"
         :sources="sources"
-        sizes="(min-width: 900px) 360px, 100vw"
+        sizes="(min-width: 900px) 460px, (min-width: 540px) 90vw, 180vw"
       />
       <span class="c-faction__scrim" aria-hidden="true" />
     </span>

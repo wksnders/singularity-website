@@ -70,7 +70,7 @@ src/data/types.ts
 
      · ILLUSTRATION (`art`) — the subject as they appear on the card, with the
        background cut away. Croppable, focal-pointable, safe behind text.
-     · SCENE (`sceneArt`) — characters only: subject and background as printed,
+     · SCENE (`sceneArt`) — subject and background as printed,
        without the rules text.
      · CARD (`cardArt`) — the card as it is in play, rules text and all. Never
        cropped, never a backdrop: a crop removes printed rules.

@@ -373,6 +373,9 @@ export type Game = (typeof GAMES)[number];
 export const inGame = (row: CardRow, game: Game): boolean =>
   game === 'all' || (row.set === 'INC') === (game === 'incursions');
 
+export const listedCount = (game: Game, type: CardKind | typeof ALL = ALL): number =>
+  listedRows.filter((row) => inGame(row, game) && matchesFacet(row, 'type', type)).length;
+
 /** The facets that still pick something among `rows`; the rest fall back to ALL, so a switch of game never strands the reader on a filter the new game cannot show. */
 export function facetsWithin(rows: CardRow[], facets: FacetState): FacetState {
   const out = { ...facets };

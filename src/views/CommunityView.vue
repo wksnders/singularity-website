@@ -26,6 +26,7 @@ import {
   communityDiscordArt,
   communityHeroArt,
   game,
+  phoneWallpaper,
   pressGroups,
   pressKit,
   teamGroups,
@@ -104,7 +105,7 @@ const wallpaperGroups = (['desktop', 'phone'] as const).map((kind) => ({
     .map((wallpaper) => ({
       ...wallpaper,
       meta: `${wallpaperSizes[kind]} · ${mb(wallpaper.bytes)}`,
-      preview: kind === 'desktop' ? `/community/wallpapers/${wallpaper.id}-960.webp` : `/community/wallpapers-phone/${wallpaper.id}-640.webp`,
+      preview: kind === 'desktop' ? `/community/wallpapers/${wallpaper.id}-960.webp` : phoneWallpaper(wallpaper.id),
       file: `/downloads/${kind === 'desktop' ? 'wallpapers' : 'wallpapers-phone'}/singularity-wallpaper-${wallpaper.id}.jpg`,
     })),
 }));

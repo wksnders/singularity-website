@@ -442,6 +442,7 @@ export const characters: Character[] = [
       'You may have friendly characters not be suspended when they activate.',
     abilityName: 'Reality Bender',
     epithet: 'Dimensional Monk',
+    wideFocalY: 0.42,
     flavour:
       'The shortest journey between any two points is Iro.',
   }),
@@ -538,6 +539,7 @@ export const characters: Character[] = [
       'Archivist\nOnce per turn, when a character in this squad resolves a non-scroll program with cost 3 or more, gain an ink token.',
     abilityName: 'Underworld Register',
     epithet: 'The Antiquarian',
+    wideFocalY: 0.45,
     flavour:
       '"The most important texts are on subjects nobody knows, written with words never meant to be read."',
   }),
@@ -621,6 +623,7 @@ export const characters: Character[] = [
       'Once per turn, when Yama Uba is dealt damage, you may place a relic token on target patch.',
     abilityName: 'Rip in the Bag',
     epithet: 'Treasure Hoarder',
+    wideFocalY: 0.4,
     flavour:
       'The pain you deal others is the bag you\'ll always carry.',
   }),
@@ -750,6 +753,7 @@ export const characters: Character[] = [
       'Moka counts as a Totem.',
     abilityName: 'Lore Bearer',
     epithet: 'Unbreakable Pillar',
+    wideFocalY: 0.28,
     flavour:
       'They seek to remain. We seek to return. I seek to renew.',
   }),
@@ -898,6 +902,7 @@ export const characters: Character[] = [
       'Programs Burger 808 activates get cost +1. Burger 808 may swap out and activate programs from his stack while suspended.',
     abilityName: 'Tortoise & the Hare',
     epithet: 'Cereal Killer',
+    wideFocalY: 0.3,
     flavour:
       '"We\'ve awoken a monster. It\'s only a matter of time before h-" -Leonard, Cereal Enthusiast',
   }),
@@ -948,6 +953,7 @@ export const characters: Character[] = [
       'When a friendly character would take [P] damage, Overtoad may lose 1 [H] to reduce that damage by 1.',
     abilityName: 'Rock the Block',
     epithet: 'Biotic Boombox',
+    wideFocalY: 0.45,
     flavour:
       'Puts the hop in hip hop.',
   }),
@@ -964,6 +970,7 @@ export const characters: Character[] = [
       'While Ritz is suspended and has an attached patch, he has taunt.',
     abilityName: 'Savory Temptation',
     epithet: 'Rolling Dispenser',
+    wideFocalY: 0.32,
     flavour:
       'If you smell the food, Ritz rolling away is all that will save you from your appetite.',
   }),
@@ -1028,6 +1035,7 @@ export const characters: Character[] = [
       'When Tonk0r activates a command, you may remove 1 armor from Tonk0r to give that command +1 [P].',
     abilityName: 'Magnetic Crush',
     epithet: '#3H416 T-Z Loader',
+    wideFocalY: 0.42,
     flavour:
       'L0ading...Lo4ding...L04din9...C0mpl3t3! C u L8r 4r3nd.',
   }),
@@ -1142,6 +1150,7 @@ export const characters: Character[] = [
       '[AMB] Activate up to X cost 1 masks in Broker\'s stack at cost 0. X is your spent [RAM].',
     abilityName: 'Occult Boutique',
     epithet: 'Six-tail Merchant',
+    wideFocalY: 0.3,
     flavour:
       'A lantern\'s glow emerges from the midnight fog, whispers inviting you to buy.',
   }),
@@ -1158,6 +1167,7 @@ export const characters: Character[] = [
       'Cosma may reset for 1 [RAM].',
     abilityName: 'Immaculate Design',
     epithet: 'Goddess Architect',
+    wideFocalY: 0.36,
     flavour:
       'One day is one loop, one cycle, one infinity.',
   }),
@@ -1272,6 +1282,7 @@ export const characters: Character[] = [
       'The first time each enemy character resolves a [MSK] effect each turn, you may deal 1 [A] to that character.',
     abilityName: 'Coercive Induction',
     epithet: 'Dramatis Personae',
+    wideFocalY: 0.5,
     flavour:
       'Welcome to the neotheater. We can\'t wait to see what you do next.',
   }),
@@ -1322,6 +1333,7 @@ export const characters: Character[] = [
       'When LuX resolves the first program from her stack each turn, you may heal 1 [H]. LuX may activate Common programs from the top of any stack.',
     abilityName: 'Attuned to Relics',
     epithet: 'Druidic Seeker',
+    wideFocalY: 0.52,
     flavour:
       'Patience. As trite as it is, great leaps forward often require a few steps back.',
   }),
@@ -1914,6 +1926,8 @@ export const pressGroups: PressGroup[] = [
 export const pressKit = { files: 25, zipBytes: 37991446, href: '/press/singularity-exe-press-kit.zip' };
 
 export const wallpaperSizes = { desktop: '3840 × 2160', phone: '1290 × 2796' };
+
+export const phoneWallpaper = (id: string) => `/community/wallpapers-phone/${id}-640.webp`;
 
 /** The first of each kind is the one the gallery opens on. */
 export const wallpapers: Wallpaper[] = [

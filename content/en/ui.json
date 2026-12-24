@@ -29,7 +29,6 @@
     "close": "Close menu",
     "sections": "sections",
     "featured": "Featured character",
-    "featuredPlaceholder": "[ featured character scene ]",
     "social": {
       "discord": "Discord",
       "youtube": "YouTube",
@@ -1519,6 +1518,15 @@
       "placeholder": "Search the rules : press /",
       "clear": "Clear"
     },
+    "partial": "Showing “{terms}”",
+    "lookup": {
+      "label": "Look up a rule",
+      "clear": "Clear the search",
+      "none": "No rule matches that.",
+      "ask": "Ask on Discord",
+      "all": "See all {count} matches",
+      "count": "{shown} of {count} matches"
+    },
     "count": {
       "terms": "terms",
       "term": "term",
@@ -1878,14 +1886,14 @@
   "ia": {
     "universe": {
       "label": "Universe",
+      "overview": {
+        "label": "Universe overview"
+      },
       "factions": {
         "label": "Factions"
       },
       "brands": {
         "label": "Brands"
-      },
-      "explore": {
-        "label": "Explore"
       },
       "characters": {
         "label": "All characters",
@@ -1915,14 +1923,30 @@
       "lexicon": {
         "label": "Lexicon"
       },
-      "newHere": {
-        "label": "New here"
-      },
-      "primer": {
-        "label": "Read the world primer →",
-        "note": "The 40-second version of where all this happens, at the top of the hub."
-      },
       "blurb": "Lore, factions, characters & cards"
+    },
+    "cards": {
+      "label": "Cards",
+      "all": {
+        "label": "Card database",
+        "note": "All {count} cards"
+      },
+      "competitive": {
+        "label": "Competitive",
+        "note": "{count} cards"
+      },
+      "incursions": {
+        "label": "Solo & co-op",
+        "note": "{count} Incursion cards"
+      },
+      "characters": {
+        "label": "Characters",
+        "note": "{count} cards"
+      },
+      "programs": {
+        "label": "Programs",
+        "note": "{count} cards"
+      }
     },
     "story": {
       "label": "Story",
@@ -1975,51 +1999,24 @@
     },
     "learn": {
       "label": "Learn",
-      "tracks": {
-        "label": "Learn to play"
-      },
-      "rulesHub": {
-        "label": "Rules hub"
-      },
-      "also": {
-        "label": "Also in Learn"
-      },
-      "new": {
-        "label": "New to card games",
-        "note": "Guided, about 20 minutes"
-      },
-      "veteran": {
-        "label": "Played TCGs before",
-        "note": "What is different here"
-      },
-      "coop": {
-        "label": "Run an Incursion",
-        "note": "Co-op and solo"
-      },
       "reference": {
         "label": "Rules reference",
         "note": "Searchable, citable"
       },
       "errata": {
-        "label": "Errata & rulings",
-        "note": "Dated changelog"
-      },
-      "cardDb": {
-        "label": "Card database",
-        "note": "Every printed card, searchable"
+        "label": "Errata & rulings"
       },
       "competition": {
         "label": "Competition rules",
-        "note": "Versioned"
+        "note": "1v1 duels"
       },
       "faq": {
         "label": "FAQ",
-        "note": "Rules, shipping, contact"
+        "note": "Rules, shipping, the box"
       },
       "modes": {
-        "label": "Modes of play",
-        "note": "Five formats",
-        "mobileLabel": "Game modes"
+        "label": "Game modes",
+        "note": "Free-for-all, 2v2 and draft"
       },
       "videos": {
         "label": "How-to-play videos",
@@ -2028,13 +2025,11 @@
       },
       "printAndPlay": {
         "label": "Print & Play",
-        "note": "Free to download · needs a printer"
+        "note": "Free to print at home"
       },
       "paths": {
-        "label": "Learn to play"
-      },
-      "rules": {
-        "label": "Rules hub"
+        "label": "Learn to play",
+        "note": "Start here"
       },
       "blurb": "Learn the game, rules, modes & videos"
     },
@@ -2053,35 +2048,21 @@
     },
     "community": {
       "label": "Community",
-      "group": {
-        "label": "Community"
-      },
-      "help": {
-        "label": "Help"
-      },
-      "pressTeam": {
-        "label": "Press & team"
-      },
       "discord": {
         "label": "Discord",
-        "note": "Rules desk · incursion logs"
+        "note": "Rules help"
       },
       "wallpapers": {
         "label": "Wallpapers & avatars",
-        "note": "Desktop, mobile, avatar"
+        "note": "Free downloads"
       },
       "support": {
-        "label": "Support",
-        "note": "Orders, refunds, missing pieces",
-        "mobileLabel": "Help with an order"
-      },
-      "faq": {
-        "label": "FAQ",
-        "note": "Buying, shipping, rules"
+        "label": "Contact & support",
+        "note": "Orders, refunds, missing pieces"
       },
       "press": {
         "label": "Press kit",
-        "note": "Logos, key art, boilerplate"
+        "note": "Logos and key art"
       },
       "team": {
         "label": "The team",

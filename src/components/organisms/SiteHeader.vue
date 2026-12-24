@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Faction dots in the Universe mega panel are the only faction colour anywhere in chrome.
+// Chrome shows faction colour only on the faction links in the desktop and mobile menus.
 import MegaPanel from './MegaPanel.vue';
 import BaseLink from '@/components/atoms/BaseLink.vue';
 import SiteMark from '@/components/atoms/SiteMark.vue';
@@ -7,8 +7,12 @@ import { t } from '@/content';
 import { primaryNav } from '@/site/ia';
 import { outbound, to } from '@/site/links';
 import { useChrome } from '@/composables/useChrome';
-import { useRoute, useRouter } from 'vue-router';
-import { computed, ref, watch } from 'vue';
+import { useCurrentSection } from '@/composables/useCurrentSection';
+import type { IaSection } from '@/site/ia';
+import { NavigationFailureType, isNavigationFailure, useRoute, useRouter } from 'vue-router';
+import { glideToElement, jumpTo } from '@/site/glide';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import type { RouteLocationNormalized } from 'vue-router';
 
 const {
   wide,
@@ -19,6 +23,7 @@ const {
   heroIntro,
   navHidden,
   megaOpen,
+  megaHeld,
   menuOpen,
   openMega,
   toggleMega,
@@ -29,16 +34,117 @@ const {
 const route = useRoute();
 const router = useRouter();
 
-/* Keyboard and touch never fire mouseleave. */
-watch(() => route.fullPath, () => closeMega());
+const { here, place, currentSection } = useCurrentSection(primaryNav);
 
-function onPanelClick(event: MouseEvent): void {
-  if ((event.target as Element | null)?.closest('a')) closeMega();
+function ariaCurrent(section: IaSection): 'page' | 'true' | undefined {
+  if (currentSection.value !== section) return undefined;
+  return place(section.to)?.path === here.value ? 'page' : 'true';
 }
+
+const header = ref<HTMLElement | null>(null);
+
+/** In ms; `settle` is how long a chevron click can't shut a menu that hover just opened. */
+const HOVER = { open: 300, swap: 120, close: 300, settle: 500 };
+let hoverTimer = 0;
+let hoverOpenedAt = -Infinity;
+let entered: string | null = null;
+
+function cancelHover(): void {
+  window.clearTimeout(hoverTimer);
+}
+
+function after(ms: number, act: () => void): void {
+  cancelHover();
+  hoverTimer = window.setTimeout(act, ms);
+}
+
+function close(): void {
+  cancelHover();
+  hoverOpenedAt = -Infinity;
+  closeMega();
+}
+
+/* pointermove, not pointerenter: a bar sliding back under a still pointer must not open a menu. */
+function onItemMove(section: IaSection, event: PointerEvent): void {
+  if (event.pointerType !== 'mouse' || megaHeld.value || entered === section.key) return;
+  entered = section.key;
+  after(megaOpen.value ? HOVER.swap : HOVER.open, () => {
+    if (megaOpen.value === section.key) return;
+    if (!section.menu) return close();
+    openMega(section.key);
+    hoverOpenedAt = performance.now();
+  });
+}
+
+function onItemLeave(): void {
+  entered = null;
+  cancelHover();
+}
+
+/* Lifting a finger or a pen fires pointerleave, which would close the menu a tap just opened. */
+function onHeaderLeave(event: PointerEvent): void {
+  if (event.pointerType !== 'mouse') return;
+  after(HOVER.close, () => {
+    if (!megaHeld.value) close();
+  });
+}
+
+function onChevron(key: string): void {
+  cancelHover();
+  if (megaOpen.value === key && performance.now() - hoverOpenedAt < HOVER.settle) return;
+  hoverOpenedAt = -Infinity;
+  toggleMega(key);
+}
+
+watch(() => route.fullPath, close);
+
+function onPointerDown(event: PointerEvent): void {
+  if (megaOpen.value && !header.value?.contains(event.target as Node)) close();
+}
+
+/* router/index.ts neither scrolls nor moves focus on a query-only change, so a menu link that makes one does both here. */
+async function land(target: RouteLocationNormalized, from: RouteLocationNormalized): Promise<void> {
+  if (target.path !== from.path) return;
+  if (target.hash && (target.hash !== from.hash || target.fullPath === from.fullPath)) return;
+  await nextTick();
+  const anchor = target.hash ? document.getElementById(target.hash.slice(1)) : null;
+  if (anchor) {
+    void glideToElement(anchor, true);
+    return;
+  }
+  jumpTo(0);
+  document.getElementById('main')?.focus({ preventScroll: true });
+}
+
+let stopLanding = (): void => {};
+
+/* A navigation that throws never reaches afterEach, so onError has to clear the hook or the next one would land for it. */
+function onLinkClick(event: MouseEvent): void {
+  if (!(event.target as Element | null)?.closest('a')) return;
+  close();
+  /* RouterLink prevents the default only when it navigates here, not for a new tab. */
+  if (!event.defaultPrevented) return;
+  stopLanding();
+  const stops = [
+    router.afterEach((target, from, failure) => {
+      stopLanding();
+      if (!failure || isNavigationFailure(failure, NavigationFailureType.duplicated)) void land(target, from);
+    }),
+    router.onError(() => stopLanding()),
+  ];
+  stopLanding = () => stops.forEach((stop) => stop());
+}
+
+onMounted(() => document.addEventListener('pointerdown', onPointerDown));
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', onPointerDown);
+  cancelHover();
+  stopLanding();
+});
 
 function onFocusOut(event: FocusEvent): void {
   const next = event.relatedTarget as Node | null;
-  if (next && !(event.currentTarget as HTMLElement).contains(next)) closeMega();
+  if (next && !(event.currentTarget as HTMLElement).contains(next)) close();
 }
 
 /* The app mounts before the first navigation resolves: until then, read the address it will land on. A failed first navigation counts as not Home. */
@@ -56,6 +162,7 @@ const intro = computed(() => (onHome.value ? heroIntro.value : null));
 
 <template>
   <header
+    ref="header"
     class="c-nav"
     :class="{
       'is-solid': solid || megaOpen !== null,
@@ -65,7 +172,8 @@ const intro = computed(() => (onHome.value ? heroIntro.value : null));
       'is-intro-wait': intro === 'wait',
       'is-intro-play': intro === 'play',
     }"
-    @mouseleave="closeMega()"
+    @pointerenter="cancelHover()"
+    @pointerleave="onHeaderLeave"
     @focusout="onFocusOut"
   >
     <div class="c-nav__bar l-wrap">
@@ -73,37 +181,43 @@ const intro = computed(() => (onHome.value ? heroIntro.value : null));
         <SiteMark />
       </RouterLink>
 
-      <nav v-if="wide" class="c-nav__links" :aria-label="t('chrome.mainNav')">
+      <nav v-if="wide" class="c-nav__links" :aria-label="t('chrome.mainNav')" @click="onLinkClick">
         <span
           v-for="section in primaryNav"
           :key="section.key"
           class="c-nav__item"
-          :class="{ 'is-echo': navEcho === section.key }"
-          @mouseenter="section.mega ? openMega(section.key) : closeMega()"
+          :class="{ 'is-echo': navEcho === section.key, 'is-open': megaOpen === section.key }"
+          @pointermove="onItemMove(section, $event)"
+          @pointerleave="onItemLeave()"
         >
-          <RouterLink :to="section.to" class="c-nav__link">
+          <RouterLink
+            :to="section.to"
+            class="c-nav__link"
+            :class="{ 'is-current': currentSection === section }"
+            :aria-current="ariaCurrent(section)"
+          >
             {{ t(`ia.${section.key}.label`) }}
           </RouterLink>
           <button
-            v-if="section.mega"
+            v-if="section.menu"
             type="button"
             class="c-nav__chevron"
             :data-mega-trigger="section.key"
             :aria-controls="`mega-${section.key}`"
             :aria-expanded="megaOpen === section.key"
             :aria-label="t(`ia.${section.key}.label`) + ' ' + t('chrome.sections')"
-            @click="toggleMega(section.key)"
+            @click="onChevron(section.key)"
           >
-            ▾
+            <svg viewBox="0 0 10 7" aria-hidden="true"><path d="M1 1l4 4 4-4" /></svg>
           </button>
 
           <!-- The panel must sit inside its own trigger's span and stay mounted while closed so `aria-controls` resolves. -->
           <MegaPanel
-            v-if="section.mega"
+            v-if="section.menu"
             v-show="megaOpen === section.key"
             :id="`mega-${section.key}`"
             :section="section"
-            @click="onPanelClick"
+            :open="megaOpen === section.key"
           />
         </span>
       </nav>
@@ -261,6 +375,7 @@ const intro = computed(() => (onHome.value ? heroIntro.value : null));
 }
 
 .c-nav__link {
+  position: relative;
   padding: var(--space-3);
   font-size: var(--size-m);
   font-weight: 500;
@@ -268,11 +383,21 @@ const intro = computed(() => (onHome.value ? heroIntro.value : null));
   border-radius: var(--radius-s);
 }
 
-.c-nav__link:hover,
-.c-nav__link.router-link-active {
+.c-nav__item:is(:hover, .is-open) {
   background: rgba(var(--rgb-ink), 0.07);
+}
+
+.c-nav__link:hover,
+.c-nav__link.is-current {
   color: var(--color-ink);
   text-decoration: none;
+}
+
+.c-nav__link.is-current::after {
+  content: '';
+  position: absolute;
+  inset: auto var(--space-1) var(--space-1) var(--space-3);
+  border-bottom: 2px solid var(--color-accent);
 }
 
 .c-nav__item:has(.c-nav__chevron) .c-nav__link {
@@ -288,9 +413,15 @@ const intro = computed(() => (onHome.value ? heroIntro.value : null));
   border: 0;
   background: transparent;
   color: var(--color-ink-muted);
-  font-size: var(--size-s);
-  line-height: 1;
   cursor: pointer;
+}
+
+.c-nav__chevron svg {
+  width: 0.625rem;
+  height: 0.4375rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
 }
 
 .c-nav__buy {

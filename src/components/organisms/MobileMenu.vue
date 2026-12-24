@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
 import { computed, ref, watch } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import type { RouteLocationRaw } from 'vue-router';
 import BaseLink from '@/components/atoms/BaseLink.vue';
 import FactionDot from '@/components/atoms/FactionDot.vue';
@@ -9,10 +9,11 @@ import MonoLabel from '@/components/atoms/MonoLabel.vue';
 import SiteMark from '@/components/atoms/SiteMark.vue';
 import { t } from '@/content';
 import { factions } from '@/data/universe';
-import { mobileShortcuts, primaryNav, socialKeys } from '@/site/ia';
+import { mobileNav, mobileShortcuts, socialKeys } from '@/site/ia';
 import type { IaItem, IaSection, ShortcutIcon } from '@/site/ia';
 import { outbound, resolveLink, to } from '@/site/links';
 import { useChrome } from '@/composables/useChrome';
+import { useCurrentSection, within } from '@/composables/useCurrentSection';
 import { useModal } from '@/composables/useModal';
 
 const { menuOpen, toggleMenu } = useChrome();
@@ -31,7 +32,6 @@ const { dialog } = useModal({
 
 /* Back-button navigation doesn't call toggleMenu(), so the sheet must close on route change. */
 const route = useRoute();
-const router = useRouter();
 watch(
   () => route.fullPath,
   () => {
@@ -51,28 +51,7 @@ const ICONS: Record<ShortcutIcon, string[]> = {
 const label = (item: IaItem) => t(`ia.${item.key}.${item.mobileLabel ? 'mobileLabel' : 'label'}`);
 const note = (item: IaItem) => (item.note ? t(`ia.${item.key}.note`) : '');
 
-const trim = (path: string) => (path.length > 1 ? path.replace(/\/+$/, '') : path);
-const within = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
-
-function place(target: RouteLocationRaw | undefined): { path: string; hash: string } | null {
-  if (!target) return null;
-  try {
-    const resolved = router.resolve(target);
-    return { path: trim(resolved.path), hash: resolved.hash };
-  } catch {
-    return null;
-  }
-}
-
-const here = computed(() => trim(route.path));
-
-const currentSection = computed<IaSection | null>(
-  () =>
-    primaryNav.find((section) => {
-      const at = place(section.to);
-      return Boolean(at && at.path !== '/' && within(here.value, at.path));
-    }) ?? null,
-);
+const { here, place, currentSection } = useCurrentSection(mobileNav);
 
 const overviewId = (section: IaSection) => `${section.key}:overview`;
 const factionId = (id: string) => `faction:${id}`;
@@ -182,7 +161,7 @@ function toggleSection(key: string): void {
 
           <MonoLabel class="c-sheet__label">{{ t('chrome.menuExplore') }}</MonoLabel>
 
-          <div v-for="section in primaryNav" :key="section.key" class="c-sheet__section">
+          <div v-for="section in mobileNav" :key="section.key" class="c-sheet__section">
             <template v-if="section.mobile">
               <button
                 type="button"

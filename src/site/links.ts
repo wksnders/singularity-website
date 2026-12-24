@@ -132,12 +132,12 @@ export function pictureSources(src: string | null): ArtSource[] {
   }));
 }
 
-/** Data names only the JPEG (`Faction.environment.src`); the WebP pair is derived from the id, so upload all three or the WebP 404s. */
+/** Upload every width listed here for each faction: data names only the JPEG, so a missing WebP just 404s. */
 export function environmentSources(id: string): ArtSource[] {
   return [
     {
       type: 'image/webp',
-      srcset: [1600, 2400]
+      srcset: [768, 1600, 2400]
         .map((w) => `${asset(`/environments/${id}-${w}.webp`)} ${w}w`)
         .join(', '),
     },

@@ -519,7 +519,10 @@
       "last breath",
       "trash",
       "trashed",
-      "trashes"
+      "trashes",
+      "win",
+      "winning",
+      "wins"
     ],
     "related": [
       "falling-in",
@@ -2040,8 +2043,10 @@
       "retreated",
       "retreating",
       "retreats",
+      "swap out",
       "swapped",
       "swapping",
+      "swapping out",
       "swaps",
       "switch",
       "switched",

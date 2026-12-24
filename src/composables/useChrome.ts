@@ -22,6 +22,8 @@ const heroIntro = ref<'wait' | 'play' | null>(window.location.hash ? null : 'wai
 let introOver = heroIntro.value === null;
 const navHidden = ref(false);
 const megaOpen = ref<string | null>(null);
+/* True while the open menu's search is in use: leaving, hovering another link or scrolling must not close the menu. */
+const megaHeld = ref(false);
 const menuOpen = ref(false);
 
 let listeners = 0;
@@ -36,6 +38,7 @@ function closeAll(): void {
 function onMedia(): void {
   wide.value = Boolean(media?.matches);
   menuOpen.value = false;
+  closeAll();
 }
 
 const mayRetract = (y: number) => y > RETRACT_AFTER && !heroHolds && !menuOpen.value && !megaOpen.value;
@@ -47,7 +50,7 @@ function onScroll(): void {
   const up = y < lastY - 6;
   if (down && mayRetract(y)) navHidden.value = true;
   else if (up || y < RETRACT_AFTER || heroHolds) navHidden.value = false;
-  if (down && megaOpen.value) megaOpen.value = null;
+  if (down && !megaHeld.value) megaOpen.value = null;
   if (down || up) lastDown = down;
   lastY = y;
 }
@@ -125,14 +128,20 @@ export function useChrome() {
     heroIntro: readonly(heroIntro),
     navHidden: readonly(navHidden),
     megaOpen: readonly(megaOpen),
+    megaHeld: readonly(megaHeld),
     menuOpen,
     openMega(key: string) {
       if (wide.value && megaOpen.value !== key) {
         megaOpen.value = key;
       }
     },
+    holdMega(on: boolean) {
+      megaHeld.value = on;
+    },
     toggleMega(key: string) {
       megaOpen.value = megaOpen.value === key ? null : key;
+      /* A keyboard user can open a menu while the bar is retracted. */
+      if (megaOpen.value) navHidden.value = false;
     },
     closeMega() {
       megaOpen.value = null;

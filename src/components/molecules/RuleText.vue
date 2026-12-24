@@ -5,20 +5,24 @@ import { outbound } from '@/site/links';
 import { tokenGlyph } from '@/site/glyphs';
 import type { RuleSeg } from '@/site/rules';
 
-defineProps<{ segs: RuleSeg[] }>();
+defineProps<{
+  segs: RuleSeg[];
+  /** Words and glyphs only, for text that is itself inside a link. */
+  plain?: boolean;
+}>();
 defineEmits<{ card: [id: string] }>();
 </script>
 
 <template>
   <template v-for="seg in segs" :key="seg.key">
-    <a v-if="seg.kind === 'ref'" class="c-rt__ref" :href="`#${seg.target}`">
+    <a v-if="!plain && seg.kind === 'ref'" class="c-rt__ref" :href="`#${seg.target}`">
       <component :is="seg.hit ? 'mark' : 'span'">{{ seg.text }}</component>
     </a>
-    <BaseLink v-else-if="seg.kind === 'guide'" class="c-rt__ref" :link="outbound('rulebook')">
+    <BaseLink v-else-if="!plain && seg.kind === 'guide'" class="c-rt__ref" :link="outbound('rulebook')">
       <component :is="seg.hit ? 'mark' : 'span'">{{ seg.text }}</component>
     </BaseLink>
     <button
-      v-else-if="seg.kind === 'card'"
+      v-else-if="!plain && seg.kind === 'card'"
       type="button"
       class="c-rt__card"
       @click="$emit('card', seg.target as string)"
@@ -26,7 +30,7 @@ defineEmits<{ card: [id: string] }>();
       <component :is="seg.hit ? 'mark' : 'span'">{{ seg.text }}</component>
     </button>
     <span v-else-if="seg.kind === 'token' && seg.word" class="c-rt__tok">
-      <component :is="seg.target ? 'a' : 'span'" :href="seg.target ? `#${seg.target}` : undefined">
+      <component :is="seg.target && !plain ? 'a' : 'span'" :href="seg.target && !plain ? `#${seg.target}` : undefined">
         <CardGlyph v-if="tokenGlyph[seg.text]" :name="tokenGlyph[seg.text]" />
         <span v-else aria-hidden="true">{{ seg.text }}</span>
         <span class="l-sr-only">{{ seg.word }}</span>

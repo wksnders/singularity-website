@@ -31,9 +31,9 @@ import {
   assertRulesShape,
   CLASS_ORDER,
   INTRO_ID,
-  matchesRule,
   rulesEntries,
   rulesLetters,
+  searchRules,
 } from '@/site/rules';
 import { game, rulesHeroArt } from '@/data/universe';
 import type { RuleClass } from '@/site/rules';
@@ -58,31 +58,16 @@ const card = useCardParam({ isKnown: (slug) => Boolean(cardBySlug(slug)) });
 const activeCard = computed(() => (card.slug.value ? cardBySlug(card.slug.value) : null));
 const stickyField = ref<InstanceType<typeof TextField> | null>(null);
 
-/* Matching reads only the haystacks, which no term changes, so the index is built once and the displayed pass is built from the widening it decides — the other way round would be circular. */
 const index = rulesEntries();
 
-const idsMatching = (loose: boolean) =>
-  new Set(
-    index.filter((entry) => entry.id !== INTRO_ID && matchesRule(entry, draft.value, loose)).map((entry) => entry.id),
-  );
+const found = computed(() => searchRules(index, draft.value));
+const widened = computed(() => found.value.widened);
 
-const strictIds = computed(() => idsMatching(false));
-
-/* A query matching no whole word widens to a substring pass, and stays empty unless that found something, so the class filter emptying the list is never blamed on the query. */
-const looseIds = computed(() =>
-  searching.value && strictIds.value.size === 0 ? idsMatching(true) : new Set<string>(),
-);
-
-const widened = computed(() => looseIds.value.size > 0);
-
-const all = computed(() => rulesEntries(draft.value, widened.value));
+const all = computed(() => rulesEntries(found.value.asked, widened.value));
 const intro = computed(() => all.value.find((entry) => entry.id === INTRO_ID) ?? null);
 const activeClass = computed(() => (cls.value.value ?? '') as RuleClass | '');
 
-const matched = computed(() => {
-  const ids = widened.value ? looseIds.value : strictIds.value;
-  return all.value.filter((entry) => ids.has(entry.id));
-});
+const matched = computed(() => all.value.filter((entry) => found.value.ids.has(entry.id)));
 
 const hits = computed(() =>
   matched.value.filter((entry) => !activeClass.value || entry.cls.includes(activeClass.value)),
@@ -125,6 +110,7 @@ const countLabel = computed(() => {
     searching.value || activeClass.value
       ? `${total.value} ${t('rules.count.match')}`
       : `${total.value} ${noun}`;
+  if (found.value.partial) return `${base} · ${t('rules.partial', { terms: found.value.asked })}`;
   return widened.value ? `${base} · ${t('cardsPage.countWidened')}` : base;
 });
 

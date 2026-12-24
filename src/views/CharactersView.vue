@@ -16,7 +16,7 @@ import { brandsOf, characters, matchesFactionFilter, universalHeroArt } from '@/
 import { useQueryFilter } from '@/composables/useQueryFilter';
 import { provideSections } from '@/composables/useSections';
 import { matchesQuery, nameHaystack, searchHaystack } from '@/site/cardText';
-import { characterFactionOptions, factionTags } from '@/site/characters';
+import { characterFactionOptions, factionTags, refreshToday, today } from '@/site/characters';
 import { pictureSources, to } from '@/site/links';
 import type { Character } from '@/data/types';
 import type { SectionEntry } from '@/site/sections';
@@ -76,7 +76,13 @@ const looseShown = computed(() =>
 
 const widened = computed(() => looseShown.value.length > 0);
 
-const shown = computed(() => (widened.value ? looseShown.value : strictShown.value));
+refreshToday();
+const todayFirst = computed(() => [today.value, ...characters.filter((c) => c !== today.value)]);
+
+const shown = computed(() => {
+  if (!search.value.trim() && !faction.value.value) return todayFirst.value;
+  return widened.value ? looseShown.value : strictShown.value;
+});
 
 const countLabel = computed(() =>
   widened.value
