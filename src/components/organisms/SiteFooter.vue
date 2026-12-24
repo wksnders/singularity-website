@@ -4,6 +4,7 @@ import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import BaseLink from '@/components/atoms/BaseLink.vue';
 import MonoLabel from '@/components/atoms/MonoLabel.vue';
+import { useMenuLanding } from '@/composables/useMenuLanding';
 import { t } from '@/content';
 import { glideToTop } from '@/site/glide';
 import { footerColumns, socialKeys } from '@/site/ia';
@@ -13,6 +14,7 @@ import { game } from '@/data/universe';
 
 const route = useRoute();
 const router = useRouter();
+const { landFrom } = useMenuLanding();
 
 const home = computed(() => to('home'));
 const atHome = computed(() => router.resolve(home.value).path === route.path);
@@ -38,7 +40,7 @@ function toTop(event: MouseEvent): void {
 <template>
   <footer class="c-footer">
     <div class="l-wrap">
-      <div class="c-footer__map l-grid l-grid--narrow">
+      <div class="c-footer__map l-grid l-grid--narrow" @click.capture="landFrom">
         <div v-for="column in footerColumns" :key="column.key">
           <MonoLabel tone="faint">{{ t(`ia.${column.key}.label`) }}</MonoLabel>
           <div class="c-footer__links">

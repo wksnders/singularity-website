@@ -42,7 +42,8 @@
     "menuShortcuts": "Jump straight in",
     "menuExplore": "Explore",
     "overview": "{section} overview",
-    "youAreHere": "You are here"
+    "youAreHere": "You are here",
+    "contact": "Contact us"
   },
   "footer": {
     "publishedBy": "Published by",
@@ -1900,8 +1901,7 @@
         "note": "Browse the cast"
       },
       "cards": {
-        "label": "Card database",
-        "note": "Every printed card"
+        "label": "Card database"
       },
       "incursions": {
         "label": "Terminal Incursions"
@@ -2001,7 +2001,7 @@
       "label": "Learn",
       "reference": {
         "label": "Rules reference",
-        "note": "Searchable, citable"
+        "note": "Every term"
       },
       "errata": {
         "label": "Errata & rulings"
@@ -2019,19 +2019,18 @@
         "note": "Free-for-all, 2v2 and draft"
       },
       "videos": {
-        "label": "How-to-play videos",
-        "note": "Captioned",
-        "mobileLabel": "Videos"
+        "label": "How-to-play videos"
       },
       "printAndPlay": {
         "label": "Print & Play",
-        "note": "Free to print at home"
+        "note": "Free to print at home",
+        "mobileNote": "Free to print"
       },
       "paths": {
         "label": "Learn to play",
         "note": "Start here"
       },
-      "blurb": "Learn the game, rules, modes & videos"
+      "blurb": "How to play, rules & game modes"
     },
     "news": {
       "label": "News",
@@ -2058,7 +2057,8 @@
       },
       "support": {
         "label": "Contact & support",
-        "note": "Orders, refunds, missing pieces"
+        "note": "Orders, refunds, missing pieces",
+        "mobileNote": "Orders & refunds"
       },
       "press": {
         "label": "Press kit",
@@ -2066,8 +2066,7 @@
       },
       "team": {
         "label": "The team",
-        "note": "Who makes the game",
-        "mobileLabel": "Meet the team"
+        "note": "Who makes the game"
       },
       "blurb": "Downloads, help, press & the team"
     },
@@ -2086,24 +2085,6 @@
       },
       "community": {
         "label": "Community"
-      }
-    },
-    "shortcut": {
-      "learn": {
-        "label": "How to play",
-        "note": "About 20 minutes"
-      },
-      "cards": {
-        "label": "Search the cards",
-        "note": "Every printed card"
-      },
-      "printAndPlay": {
-        "label": "Free Print & Play",
-        "note": "Try before you buy"
-      },
-      "discord": {
-        "label": "Join the Discord",
-        "note": "Rules help & games"
       }
     }
   },

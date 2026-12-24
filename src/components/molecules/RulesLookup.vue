@@ -84,8 +84,11 @@ function onKeydown(event: KeyboardEvent): void {
   if (event.isComposing) return;
   if (event.key === 'ArrowDown') void step(1);
   else if (event.key === 'ArrowUp') void step(-1);
-  else if (event.key === 'Enter') list.value?.children[active.value]?.querySelector('a')?.click();
-  else return;
+  else if (event.key === 'Enter') {
+    /* glide.ts listens for keys on window and would stop the glide this click starts. */
+    event.stopPropagation();
+    list.value?.children[active.value]?.querySelector('a')?.click();
+  } else return;
   event.preventDefault();
 }
 </script>

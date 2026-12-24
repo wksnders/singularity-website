@@ -29,8 +29,10 @@ export interface IaItem extends LinkSpec {
   /** Shows the character of the day where the `featured` block doesn't fit. */
   today?: boolean;
   art?: Art | null;
-  /** The mobile menu reads ia.<key>.mobileLabel instead of ia.<key>.label. */
-  mobileLabel?: boolean;
+  /** The mobile menu reads ia.<key>.mobileNote instead of ia.<key>.note. */
+  mobileNote?: boolean;
+  /** Replaces the section's `overviewArt` in the mobile menu while the reader is on this row's page or one inside it. */
+  overviewArt?: Art | null;
 }
 
 export interface IaGroup {
@@ -52,11 +54,12 @@ export interface IaSection {
   menu?: MenuBlock[];
   /** Rows under this section in the mobile menu; absent means one link straight to `to`. */
   mobile?: IaItem[];
+  overviewArt?: Art | null;
   mobileFactions?: boolean;
   desktopOnly?: boolean;
 }
 
-export type ShortcutIcon = 'learn' | 'cards' | 'print' | 'chat';
+export type ShortcutIcon = 'learn' | 'cards' | 'print' | 'players';
 
 export interface IaShortcut extends IaItem {
   icon: ShortcutIcon;
@@ -64,6 +67,13 @@ export interface IaShortcut extends IaItem {
 
 const crop = (art: Art | null | undefined, x: number, y: number): Art | null => (art ? { ...art, focal: { x, y } } : null);
 const picture = (src: string | null, x: number, y: number) => crop({ src, alt: '' }, x, y);
+
+const allCards: IaItem = {
+  key: 'cards.all',
+  to: to('cards', {}, { query: { game: 'all' } }),
+  note: true,
+  count: listedCount('all'),
+};
 
 const universe: IaSection = {
   key: 'universe',
@@ -82,11 +92,17 @@ const universe: IaSection = {
     },
     { kind: 'featured' },
   ],
+  overviewArt: crop(communityHeroArt, 0.5, 0.38),
   mobileFactions: true,
   mobile: [
     { key: 'universe.characters', to: to('characters'), note: true },
-    { key: 'universe.cards', to: to('cards'), note: true },
-    { key: 'universe.soloCoop', to: to('incursions'), note: true },
+    allCards,
+    {
+      key: 'universe.soloCoop',
+      to: to('incursions'),
+      note: true,
+      overviewArt: crop(characterById('joi')?.printings?.[0]?.sceneArt, 0.5, 0.25),
+    },
     { key: 'universe.anySquad', to: to('universal'), note: true },
   ],
 };
@@ -99,13 +115,7 @@ const cards: IaSection = {
     {
       kind: 'cards',
       items: [
-        {
-          key: 'cards.all',
-          to: to('cards', {}, { query: { game: 'all' } }),
-          note: true,
-          count: listedCount('all'),
-          art: crop(characterById('hanbei')?.cardArt, 0.5, 0.3),
-        },
+        { ...allCards, art: crop(characterById('hanbei')?.cardArt, 0.5, 0.3) },
         {
           key: 'cards.competitive',
           to: to('cards'),
@@ -210,11 +220,12 @@ const learn: IaSection = {
       ],
     },
   ],
+  overviewArt: crop(characterById('tori-daiyu')?.sceneArt, 0.5, 0.12),
   mobile: [
     { key: 'learn.modes', to: to('modes'), note: true },
-    { key: 'learn.videos', to: to('learn', {}, { hash: '#videos' }), mobileLabel: true, note: true },
     { key: 'learn.reference', to: to('rules'), note: true },
-    { key: 'learn.faq', to: to('faq') },
+    { key: 'learn.competition', to: to('competition'), note: true },
+    { key: 'learn.faq', to: to('faq'), note: true },
   ],
 };
 
@@ -251,19 +262,20 @@ const community: IaSection = {
       ],
     },
   ],
+  overviewArt: crop(faqHeroArt, 0.5, 0.45),
   mobile: [
-    { key: 'community.wallpapers', to: to('community', {}, { hash: '#wallpapers' }) },
-    { key: 'community.support', to: to('community', {}, { hash: '#support' }), note: true },
-    { key: 'community.press', to: to('community', {}, { hash: '#press' }) },
-    { key: 'community.team', to: to('community', {}, { hash: '#team' }), mobileLabel: true },
+    { key: 'community.wallpapers', to: to('community', {}, { hash: '#wallpapers' }), note: true },
+    { key: 'community.support', to: to('community', {}, { hash: '#support' }), note: true, mobileNote: true },
+    { key: 'community.press', to: to('community', {}, { hash: '#press' }), note: true },
+    { key: 'community.team', to: to('community', {}, { hash: '#team' }), note: true },
   ],
 };
 
 const shortcuts: IaShortcut[] = [
-  { key: 'shortcut.learn', icon: 'learn', to: to('learn', {}, { hash: '#paths' }) },
-  { key: 'shortcut.cards', icon: 'cards', to: to('cards') },
-  { key: 'shortcut.printAndPlay', icon: 'print', outbound: 'printAndPlay' },
-  { key: 'shortcut.discord', icon: 'chat', outbound: 'discord' },
+  { key: 'learn.paths', icon: 'learn', to: to('learn', {}, { hash: '#paths' }), note: true },
+  { ...allCards, icon: 'cards' },
+  { key: 'learn.printAndPlay', icon: 'print', outbound: 'printAndPlay', note: true, mobileNote: true },
+  { key: 'universe.soloCoop', icon: 'players', to: to('incursions'), note: true },
 ];
 
 export const mobileShortcuts = shortcuts.filter((item) => !isHidden(item.to));

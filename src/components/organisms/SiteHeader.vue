@@ -8,11 +8,10 @@ import { primaryNav } from '@/site/ia';
 import { outbound, to } from '@/site/links';
 import { useChrome } from '@/composables/useChrome';
 import { useCurrentSection } from '@/composables/useCurrentSection';
+import { useMenuLanding } from '@/composables/useMenuLanding';
 import type { IaSection } from '@/site/ia';
-import { NavigationFailureType, isNavigationFailure, useRoute, useRouter } from 'vue-router';
-import { glideToElement, jumpTo } from '@/site/glide';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import type { RouteLocationNormalized } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
 const {
   wide,
@@ -102,44 +101,16 @@ function onPointerDown(event: PointerEvent): void {
   if (megaOpen.value && !header.value?.contains(event.target as Node)) close();
 }
 
-/* router/index.ts neither scrolls nor moves focus on a query-only change, so a menu link that makes one does both here. */
-async function land(target: RouteLocationNormalized, from: RouteLocationNormalized): Promise<void> {
-  if (target.path !== from.path) return;
-  if (target.hash && (target.hash !== from.hash || target.fullPath === from.fullPath)) return;
-  await nextTick();
-  const anchor = target.hash ? document.getElementById(target.hash.slice(1)) : null;
-  if (anchor) {
-    void glideToElement(anchor, true);
-    return;
-  }
-  jumpTo(0);
-  document.getElementById('main')?.focus({ preventScroll: true });
-}
+const { landFrom } = useMenuLanding();
 
-let stopLanding = (): void => {};
-
-/* A navigation that throws never reaches afterEach, so onError has to clear the hook or the next one would land for it. */
 function onLinkClick(event: MouseEvent): void {
-  if (!(event.target as Element | null)?.closest('a')) return;
-  close();
-  /* RouterLink prevents the default only when it navigates here, not for a new tab. */
-  if (!event.defaultPrevented) return;
-  stopLanding();
-  const stops = [
-    router.afterEach((target, from, failure) => {
-      stopLanding();
-      if (!failure || isNavigationFailure(failure, NavigationFailureType.duplicated)) void land(target, from);
-    }),
-    router.onError(() => stopLanding()),
-  ];
-  stopLanding = () => stops.forEach((stop) => stop());
+  if ((event.target as Element | null)?.closest('a')) close();
 }
 
 onMounted(() => document.addEventListener('pointerdown', onPointerDown));
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', onPointerDown);
   cancelHover();
-  stopLanding();
 });
 
 function onFocusOut(event: FocusEvent): void {
@@ -176,7 +147,7 @@ const intro = computed(() => (onHome.value ? heroIntro.value : null));
     @pointerleave="onHeaderLeave"
     @focusout="onFocusOut"
   >
-    <div class="c-nav__bar l-wrap">
+    <div class="c-nav__bar l-wrap" @click.capture="landFrom">
       <RouterLink :to="to('home')" class="c-nav__brand" :class="{ 'is-quiet': markHidden }">
         <SiteMark />
       </RouterLink>
