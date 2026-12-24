@@ -49,7 +49,7 @@ router.isReady().then(
 );
 const onHome = computed(() => (ready.value ? route.name : router.resolve(router.options.history.location).name) === 'home');
 const solid = computed(() => (onHome.value ? heroGone.value : scrolled.value));
-const markHidden = computed(() => onHome.value && !heroMarkGone.value);
+const markHidden = computed(() => onHome.value && !heroMarkGone.value && megaOpen.value === null);
 const overArt = computed(() => onHome.value && !solid.value && megaOpen.value === null);
 const intro = computed(() => (onHome.value ? heroIntro.value : null));
 </script>
