@@ -165,11 +165,15 @@ onBeforeUnmount(() => {
   object-position: var(--scene-x) var(--scene-y);
 }
 
+/* --edge again in its own width's units, so --start below is the same length in the crowd and in the figures it holds. */
 .c-inv-hero__horde {
+  --edge: max(var(--gutter), (100cqw - var(--width-content)) / 2 + var(--gutter));
+
   grid-row: 1;
   grid-column: 1;
   position: relative;
   z-index: var(--layer-horde);
+  container-type: inline-size;
 }
 
 .c-inv-hero__crowd {
@@ -197,8 +201,9 @@ onBeforeUnmount(() => {
   mask: linear-gradient(to bottom, #000 42%, rgba(0, 0, 0, 0.55) 56%, transparent 78%);
 }
 
+/* --start goes below 0 on narrower screens, where 5rem alone would put this one past the window's left edge. */
 .c-inv-hero__figure--back-left img {
-  left: 5rem;
+  left: max(5rem, -1 * var(--start));
   top: 2%;
   height: 80%;
   transform: scaleX(-1);
