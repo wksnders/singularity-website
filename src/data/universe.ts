@@ -257,7 +257,7 @@ export const factions: Faction[] = [
     name: 'Celestial Shogunate',
     tagline: 'Let others chase power. We chase preservation.',
     brandIds: ['infinite-divine', 'onryoki-noh', 'zodiac-reliquary', 'forbidden-archives'],
-    environment: plate('celestial-shogunate', 0.78),
+    environment: plate('celestial-shogunate', 1),
   },
   {
     id: 'subnet-86',
@@ -1905,13 +1905,13 @@ export const pressGroups: PressGroup[] = [
     files: 10,
     size: null,
     formats: 'PNG / SVG',
-    zipBytes: 1506984,
+    zipBytes: 1506975,
     cover: pressCover('logos', 'The chrome Singularity.exe wordmark on a dark background.'),
     fit: 'cover',
   },
 ];
 
-export const pressKit = { files: 25, zipBytes: 37991455, href: '/press/singularity-exe-press-kit.zip' };
+export const pressKit = { files: 25, zipBytes: 37991446, href: '/press/singularity-exe-press-kit.zip' };
 
 export const wallpaperSizes = { desktop: '3840 × 2160', phone: '1290 × 2796' };
 

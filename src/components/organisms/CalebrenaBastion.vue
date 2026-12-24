@@ -897,6 +897,11 @@ onBeforeUnmount(() => {
     visibility: hidden;
   }
 
+  /* A window that becomes a phone's after she has turned would replay the seats' leave. */
+  .c-cal-bastion__rack[data-gone] .c-cal-bastion__seat {
+    transition: none;
+  }
+
   .c-cal-bastion__card {
     width: var(--cal-ring-card);
     transition: width var(--dur-cal-slow) var(--ease-in-out);

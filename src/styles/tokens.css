@@ -306,7 +306,7 @@
   --space-10: 2.5rem;
   --space-12: 3rem;
   --space-16: 4rem;
-  --band-y: clamp(3.5rem, 9vw, 6rem);
+  --band-y: clamp(3rem, 6.5vw, 4.5rem);
   --band-y-tight: clamp(1.5rem, 4vw, 2.25rem);
 
   --width-content: 70rem;

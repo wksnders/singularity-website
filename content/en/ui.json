@@ -306,7 +306,6 @@
     "factions": {
       "kicker": "The factions",
       "title": "Pick a side, or play them all",
-      "number": "Faction {n}",
       "link": "See the whole universe"
     },
     "incursions": {
@@ -554,7 +553,7 @@
     "backToCard": "Back to {name}'s card",
     "faceCard": "The card",
     "faceArt": "Art only",
-    "loreTitle": "Who they were",
+    "loreTitle": "Their story so far",
     "moreFrom": "More from",
     "readChapters": "Read the chapters so far",
     "rowBrand": "Brand",

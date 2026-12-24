@@ -34,7 +34,7 @@ defineProps<{
     </ol>
     <div v-if="prev || next" class="l-row c-crumbs__hops">
       <span v-if="position" class="c-crumbs__position">
-        {{ position.label }} {{ pad(position.index) }} / {{ pad(position.total) }}
+        <span class="c-crumbs__pool">{{ position.label }}</span> {{ pad(position.index) }} / {{ pad(position.total) }}
       </span>
       <BaseLink
         v-if="prev"

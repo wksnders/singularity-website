@@ -455,18 +455,20 @@ provideSections(() =>
               eager
             />
           </button>
-          <div class="char__art-foot">
-            <MonoLabel tone="muted">{{ t('character.artBy') }} {{ artistOf(active.sceneArt) }}</MonoLabel>
-            <PrintingChips
-              :printings="printings"
-              :active-id="active.id"
-              :label="t('character.printings')"
-              @select="choosePrinting"
-            />
+          <div class="char__art-caption">
+            <div class="char__art-foot">
+              <MonoLabel tone="muted">{{ t('character.artBy') }} {{ artistOf(active.sceneArt) }}</MonoLabel>
+              <PrintingChips
+                :printings="printings"
+                :active-id="active.id"
+                :label="t('character.printings')"
+                @select="choosePrinting"
+              />
+            </div>
+            <MonoLabel v-if="active.isReflavour" tone="accent" class="char__printed-as">
+              {{ t('character.printedAs') }} {{ active.name }}
+            </MonoLabel>
           </div>
-          <MonoLabel v-if="active.isReflavour" tone="accent" class="char__printed-as">
-            {{ t('character.printedAs') }} {{ active.name }}
-          </MonoLabel>
         </div>
       </section>
 
@@ -923,6 +925,70 @@ provideSections(() =>
   font-size: var(--size-body-l);
   letter-spacing: 0.04em;
   color: var(--faction-text);
+}
+
+/* Wide, the copy starts on the page's column and the hero is one screen tall: the art fills it and never sets its height, and the width cap keeps it from filling an upright monitor. */
+@media (min-width: 56.25em) {
+  .char__hero {
+    container-type: inline-size;
+    flex-wrap: nowrap;
+    min-height: min(100svh, 62vw);
+  }
+
+  .char__copy {
+    flex: 0 0 51.5%;
+    max-width: none;
+    margin: 0;
+    padding-left: max(var(--gutter), calc((100cqw - var(--width-content)) / 2 + var(--gutter)));
+    padding-right: var(--space-12);
+    padding-bottom: var(--space-8);
+  }
+
+  .char__brand-jump {
+    align-self: flex-start;
+  }
+
+  .char__art {
+    position: relative;
+    flex: 1 1 0;
+  }
+
+  .char__art-frame {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+
+  /* Solid enough behind the credit for the lightest art; clicks on it reach the art. */
+  .char__art-caption {
+    position: relative;
+    margin-top: auto;
+    padding-top: var(--space-16);
+    background: linear-gradient(
+      to top,
+      rgba(var(--rgb-bg), 0.88) 0,
+      rgba(var(--rgb-bg), 0.8) calc(100% - var(--space-16)),
+      rgba(var(--rgb-bg), 0) 100%
+    );
+    pointer-events: none;
+  }
+
+  .char__art-caption :is(a, button) {
+    pointer-events: auto;
+  }
+
+  /* The narrower column has room for the count, not the name of what it counts, which stays for screen readers. */
+  .char__copy .c-crumbs__pool {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .char__copy .c-crumbs__hops {
+    flex-shrink: 0;
+  }
 }
 
 .char__intro {

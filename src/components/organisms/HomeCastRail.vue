@@ -33,11 +33,11 @@ const backSources = pictureSources(cardBack.src);
 /* Must follow .c-cast-rail__item's clamp(12.5rem, 24vw, 18.75rem), in px. */
 const CARD_SIZES = '(min-width: 1250px) 300px, (min-width: 834px) 24vw, 200px';
 
-const paddles = useMediaQuery(`${FINE_HOVER} and (min-width: 37.5em)`);
+const arrows = useMediaQuery(`${FINE_HOVER} and (min-width: 37.5em)`);
 const reduced = useMediaQuery('(prefers-reduced-motion: reduce)');
 
-const zone = ref<HTMLElement | null>(null);
 const rail = ref<HTMLElement | null>(null);
+const track = ref<HTMLElement | null>(null);
 const thumb = ref<HTMLElement | null>(null);
 
 const atStart = ref(true);
@@ -149,6 +149,14 @@ function onPointerMove(event: PointerEvent): void {
   if (drag.moved) el.scrollLeft = drag.from - dx;
 }
 
+function settle(el: HTMLElement): void {
+  const width = stride(el);
+  const max = el.scrollWidth - el.clientWidth;
+  /* Snapping stays off until the glide lands, or it yanks the row mid-glide. */
+  el.scrollTo({ left: Math.max(0, Math.min(max, Math.round(el.scrollLeft / width) * width)), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  snapBack = window.setTimeout(() => el.classList.remove('is-dragging'), 520);
+}
+
 function onPointerUp(): void {
   const el = rail.value;
   const ended = drag;
@@ -156,11 +164,39 @@ function onPointerUp(): void {
   if (!el || !ended?.moved) return;
   swallowClick = true;
   setTimeout(() => (swallowClick = false), 0);
-  const width = stride(el);
-  const max = el.scrollWidth - el.clientWidth;
-  /* Snapping stays off until the glide lands, or it yanks the row mid-glide. */
-  el.scrollTo({ left: Math.max(0, Math.min(max, Math.round(el.scrollLeft / width) * width)), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-  snapBack = window.setTimeout(() => el.classList.remove('is-dragging'), 520);
+  settle(el);
+}
+
+/* Where on the thumb the bar is held, in px from its left edge. */
+let hold: number | null = null;
+
+function onBarDown(event: PointerEvent): void {
+  const el = rail.value;
+  if (!el || !track.value || !thumb.value || event.button !== 0) return;
+  clearTimeout(snapBack);
+  target = null;
+  const box = thumb.value.getBoundingClientRect();
+  const onThumb = event.clientX >= box.left && event.clientX <= box.right;
+  hold = onThumb ? event.clientX - box.left : box.width / 2;
+  track.value.setPointerCapture(event.pointerId);
+  el.classList.add('is-dragging');
+  onBarMove(event);
+}
+
+function onBarMove(event: PointerEvent): void {
+  const el = rail.value;
+  if (hold === null || !el || !track.value || !thumb.value) return;
+  const box = track.value.getBoundingClientRect();
+  const room = box.width - thumb.value.getBoundingClientRect().width;
+  if (room <= 0) return;
+  const share = Math.max(0, Math.min(1, (event.clientX - hold - box.left) / room));
+  el.scrollLeft = share * (el.scrollWidth - el.clientWidth);
+}
+
+function onBarUp(): void {
+  if (hold === null) return;
+  hold = null;
+  if (rail.value) settle(rail.value);
 }
 
 function onClickCapture(event: MouseEvent): void {
@@ -174,14 +210,12 @@ function onCardFocus(event: FocusEvent): void {
   const el = rail.value;
   const card = (event.target as HTMLElement).closest<HTMLElement>('[data-card]');
   if (!el || !card || !card.matches(':focus-visible')) return;
-  const inset = zone.value?.querySelector<HTMLElement>('.c-cast-rail__paddle')?.offsetWidth ?? 0;
   const box = el.getBoundingClientRect();
   const rect = card.getBoundingClientRect();
-  if (rect.left >= box.left + inset && rect.right <= box.right - inset) return;
+  if (rect.left >= box.left && rect.right <= box.right) return;
   const index = [...el.querySelectorAll('[data-card]')].indexOf(card);
   const max = el.scrollWidth - el.clientWidth;
-  const slot = index - (inset ? 1 : 0);
-  el.scrollTo({ left: Math.max(0, Math.min(max, slot * stride(el))), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+  el.scrollTo({ left: Math.max(0, Math.min(max, index * stride(el))), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 }
 
 onMounted(() => {
@@ -198,45 +232,24 @@ onBeforeUnmount(() => {
 
 <template>
   <section class="l-band c-cast-rail" aria-labelledby="cast-rail-title">
-    <div class="l-wrap">
+    <div class="l-wrap c-cast-rail__head">
       <h2 id="cast-rail-title" class="c-cast-rail__title">{{ t('home.cast.title', { count: total }) }}</h2>
+      <!-- Out of the Tab order: the next Tab would scroll back whatever an arrow paged. -->
+      <div v-if="arrows" class="c-cast-rail__arrows">
+        <button type="button" class="c-cast-rail__arrow" :disabled="atStart" tabindex="-1" :aria-label="t('home.cast.prev')" @click="step(-1)">
+          <svg width="22" height="22" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M11 3.5 5.5 9l5.5 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+        <button type="button" class="c-cast-rail__arrow" :disabled="atEnd" tabindex="-1" :aria-label="t('home.cast.next')" @click="step(1)">
+          <svg width="22" height="22" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M7 3.5 12.5 9 7 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </button>
+      </div>
     </div>
 
-    <div ref="zone" class="c-cast-rail__zone">
-      <!-- Out of the Tab order: the next Tab would scroll back whatever a paddle paged. -->
-      <template v-if="paddles">
-        <button
-          type="button"
-          class="c-cast-rail__paddle c-cast-rail__paddle--prev"
-          :class="{ 'is-shown': !atStart }"
-          :disabled="atStart"
-          tabindex="-1"
-          :aria-label="t('home.cast.prev')"
-          @click="step(-1)"
-        >
-          <span class="c-cast-rail__icon">
-            <svg width="22" height="22" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-              <path d="M11 3.5 5.5 9l5.5 5.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </span>
-        </button>
-        <button
-          type="button"
-          class="c-cast-rail__paddle c-cast-rail__paddle--next"
-          :class="{ 'is-shown': !atEnd }"
-          :disabled="atEnd"
-          tabindex="-1"
-          :aria-label="t('home.cast.next')"
-          @click="step(1)"
-        >
-          <span class="c-cast-rail__icon">
-            <svg width="22" height="22" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-              <path d="M7 3.5 12.5 9 7 14.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          </span>
-        </button>
-      </template>
-
+    <div class="c-cast-rail__zone">
       <ul
         ref="rail"
         role="list"
@@ -315,12 +328,28 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="l-wrap" aria-hidden="true">
-      <div class="c-cast-rail__track"><span ref="thumb" class="c-cast-rail__thumb"></span></div>
+      <div
+        ref="track"
+        class="c-cast-rail__track"
+        @pointerdown="onBarDown"
+        @pointermove="onBarMove"
+        @pointerup="onBarUp"
+        @pointercancel="onBarUp"
+      >
+        <span ref="thumb" class="c-cast-rail__thumb"></span>
+      </div>
     </div>
   </section>
 </template>
 
 <style>
+.c-cast-rail__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
 .c-cast-rail__title {
   font-size: var(--size-h2);
   line-height: 1.1;
@@ -509,58 +538,36 @@ onBeforeUnmount(() => {
   font-weight: 500;
 }
 
-.c-cast-rail__paddle {
-  position: absolute;
-  top: var(--pad-top);
-  bottom: var(--pad-bottom);
-  z-index: 2;
-  width: 7.5rem;
+.c-cast-rail__arrows {
   display: flex;
-  align-items: center;
-  border: 0;
-  border-radius: 0;
-  color: var(--color-ink);
-  cursor: pointer;
-  opacity: 0;
-  visibility: hidden;
-  /* The delay keeps a just-hidden paddle catching clicks, so a fast run of them never lands on the card underneath. */
-  transition:
-    opacity 220ms linear,
-    visibility 0s 800ms;
+  flex: none;
+  gap: var(--space-2);
 }
 
-.c-cast-rail__paddle.is-shown {
-  opacity: 1;
-  visibility: visible;
-  transition:
-    opacity 220ms linear,
-    visibility 0s;
-}
-
-.c-cast-rail__paddle--prev {
-  left: 0;
-  justify-content: flex-start;
-  padding: 0 0 0 1.375rem;
-  background: linear-gradient(to right, rgba(var(--rgb-bg), 0.94) 22%, rgba(var(--rgb-bg), 0));
-}
-
-.c-cast-rail__paddle--next {
-  right: 0;
-  justify-content: flex-end;
-  padding: 0 1.375rem 0 0;
-  background: linear-gradient(to left, rgba(var(--rgb-bg), 0.94) 22%, rgba(var(--rgb-bg), 0));
-}
-
-.c-cast-rail__icon {
-  width: 3.5rem;
-  height: 3.5rem;
+.c-cast-rail__arrow {
+  width: 3rem;
+  height: 3rem;
   display: grid;
   place-items: center;
-  border-radius: var(--radius-pill);
-  background: rgba(var(--rgb-bg), 0.6);
-  box-shadow:
-    inset 0 0 0 1px rgba(var(--rgb-accent), 0.5),
-    0 0 1.5rem rgba(var(--rgb-accent), 0.14);
+  padding: 0;
+  border: 1px solid rgba(var(--rgb-accent), 0.5);
+  border-radius: 50%;
+  background: rgba(var(--rgb-accent), 0.06);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition:
+    background var(--dur-2) var(--ease-out),
+    opacity var(--dur-2) var(--ease-linear);
+}
+
+.c-cast-rail__arrow:hover {
+  background: rgba(var(--rgb-accent), 0.18);
+}
+
+.c-cast-rail__arrow:disabled {
+  background: none;
+  opacity: 0.35;
+  cursor: default;
 }
 
 .c-cast-rail__track {
@@ -569,6 +576,19 @@ onBeforeUnmount(() => {
   margin-top: 0.25rem;
   border-radius: 0.125rem;
   background: rgba(var(--rgb-ink), 0.12);
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+/* The line stays thin; this is the area that can be grabbed. */
+.c-cast-rail__track::before {
+  content: '';
+  position: absolute;
+  inset: -1.3125rem 0;
+}
+
+.c-cast-rail__track:active {
+  cursor: grabbing;
 }
 
 .c-cast-rail__thumb {

@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import BaseLink from '@/components/atoms/BaseLink.vue';
-import FactionDot from '@/components/atoms/FactionDot.vue';
 import MonoLabel from '@/components/atoms/MonoLabel.vue';
 import { t } from '@/content';
 import { factions } from '@/data/universe';
-import { pad } from '@/site/format';
 import { environmentSources, to } from '@/site/links';
 
 const count = factions.length;
@@ -31,7 +29,6 @@ const sizes = '(min-width: 960px) 1950px, 100vw';
         :style="{
           '--faction': faction.color,
           '--faction-text': faction.colorText,
-          '--faction-glow': `${faction.color}61`,
           '--faction-glow-strong': `${faction.color}80`,
           '--i': i,
           '--n': count,
@@ -49,12 +46,13 @@ const sizes = '(min-width: 960px) 1950px, 100vw';
             <span class="c-factions__glow" aria-hidden="true"></span>
           </span>
           <span class="c-factions__text">
-            <span class="c-factions__num">{{ t('home.factions.number', { n: pad(i + 1) }) }}</span>
             <h3 class="c-factions__name">
-              <FactionDot :color="faction.color" :size="8" />
-              {{ faction.name }}
+              <span>{{ faction.name }}</span>
+              <svg class="c-factions__arrow" viewBox="0 0 26 20" fill="none" aria-hidden="true">
+                <path d="M1 10h22M15 2l8 8-8 8" stroke="currentColor" stroke-width="2.8" />
+              </svg>
             </h3>
-            <span class="c-factions__tag">{{ faction.tagline }}</span>
+            <span class="c-factions__tag"><span class="c-factions__tag-line">{{ faction.tagline }}</span></span>
           </span>
         </BaseLink>
       </li>
@@ -113,7 +111,7 @@ const sizes = '(min-width: 960px) 1950px, 100vw';
   display: flex;
   align-items: flex-end;
   min-height: 10.625rem;
-  padding: 2.75rem 6rem 2rem var(--gutter);
+  padding: 2.75rem 3rem 2.125rem var(--gutter);
   overflow: hidden;
   clip-path: polygon(0 0, 100% 1.25rem, 100% 100%, 0 calc(100% - 1.25rem));
   background: var(--faction);
@@ -159,9 +157,9 @@ const sizes = '(min-width: 960px) 1950px, 100vw';
   background: linear-gradient(
     to right,
     rgba(var(--rgb-bg), 0.9) 0%,
-    rgba(var(--rgb-bg), 0.6) 42%,
-    var(--faction-glow) 70%,
-    transparent 96%
+    rgba(var(--rgb-bg), 0.72) 58%,
+    rgba(var(--rgb-bg), 0.6) 76%,
+    rgba(var(--rgb-bg), 0) 98%
   );
 }
 
@@ -169,25 +167,16 @@ const sizes = '(min-width: 960px) 1950px, 100vw';
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   pointer-events: none;
-}
-
-.c-factions__num {
-  font-family: var(--font-label);
-  font-size: var(--size-label-xs);
-  font-weight: 600;
-  letter-spacing: var(--track-label);
-  text-transform: uppercase;
-  color: var(--faction-text);
 }
 
 .c-factions__name {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.75rem;
   font-family: var(--font-faction);
-  font-size: 1.125rem;
+  font-size: 1.25rem;
   font-weight: 400;
   letter-spacing: normal;
   line-height: 1.05;
@@ -195,14 +184,40 @@ const sizes = '(min-width: 960px) 1950px, 100vw';
   color: var(--faction-text);
 }
 
-.c-factions__name .c-dot {
-  display: none;
+.c-factions__arrow {
+  flex: none;
+  width: 1.25em;
+  height: auto;
+  transition: transform var(--dur-2) var(--ease-out);
 }
 
+.c-factions__art .c-art__img {
+  transition: filter var(--dur-4) var(--ease-out);
+}
+
+/* On a phone the tagline stops where the scrim is still dark enough for it. */
 .c-factions__tag {
+  padding-right: 3rem;
   font-size: var(--size-s);
   line-height: 1.4;
   color: rgba(var(--rgb-ink), 0.88);
+}
+
+.c-factions__slice:active .c-art__img {
+  filter: brightness(1.15);
+}
+
+/* FINE_HOVER: keep in step. */
+@media (hover: hover) and (pointer: fine) {
+  .c-factions__slice:hover .c-art__img {
+    filter: brightness(1.08);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .c-factions__slice:hover .c-factions__arrow {
+    transform: translateX(0.25rem);
+  }
 }
 
 .c-factions__foot {
@@ -389,26 +404,19 @@ const sizes = '(min-width: 960px) 1950px, 100vw';
     left: 1.5rem;
     right: 3.25rem;
     bottom: var(--text-b);
-    gap: 0.375rem;
+    gap: 0.75rem;
   }
 
   .c-factions__item:last-child .c-factions__text {
     right: 1.5rem;
   }
 
-  .c-factions__num {
-    display: none;
-  }
-
   .c-factions__name {
-    font-size: 1.375rem;
-  }
-
-  .c-factions__name .c-dot {
-    display: inline-block;
+    font-size: 1.5rem;
   }
 
   .c-factions__tag {
+    padding-right: 0;
     font-size: var(--size-body-s);
   }
 
@@ -459,6 +467,38 @@ const sizes = '(min-width: 960px) 1950px, 100vw';
     justify-content: center;
     width: 15.25rem;
     padding-left: 0;
+  }
+}
+
+/* A mouse reveals the tagline, which lifts the name; touch screens always show it. FINE_HOVER: keep in step. */
+@media (min-width: 60em) and (hover: hover) and (pointer: fine) {
+  .c-factions__text {
+    gap: 0;
+  }
+
+  .c-factions__tag {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows var(--dur-3) var(--ease-out),
+      opacity var(--dur-3) var(--ease-out);
+  }
+
+  .c-factions__tag-line {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .c-factions__tag-line::before {
+    content: '';
+    display: block;
+    height: var(--space-3);
+  }
+
+  .c-factions__slice:is(:hover, :focus-visible) .c-factions__tag {
+    grid-template-rows: 1fr;
+    opacity: 1;
   }
 }
 

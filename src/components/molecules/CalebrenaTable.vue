@@ -356,12 +356,15 @@ onMounted(() => {
   z-index: var(--z-above);
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2rem;
+  --token-gap: 0.2rem;
+
+  gap: var(--token-gap);
   transition: filter var(--dur-4);
 }
 
 .c-cal-table__tokens .c-cal-token {
-  width: 22%;
+  /* Four to a row, even where the fixed gap is wide against a small table. */
+  width: min(22%, calc((100% - 3 * var(--token-gap)) / 4));
   animation: c-cal-table-token var(--dur-3) var(--ease-out) both;
   animation-delay: calc(var(--i) * var(--dur-cal-token-step));
 }

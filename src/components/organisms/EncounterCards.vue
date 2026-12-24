@@ -115,7 +115,7 @@ interface HandPlace {
   /** Mirrored left to right; the turn applies after the mirror. */
   flip?: boolean;
   overSpine?: boolean;
-  /** Below 48em in place of `y`, to tuck a Hand's cut wrist behind the brand badge, which keeps its size as the stage scales. */
+  /** Below 26em in place of `y`, to tuck a Hand's cut wrist behind the brand badge; from there to 48em `.is-tucked` places it from the badge, which keeps its size as the stage scales. */
   phoneY?: number;
 }
 
@@ -169,7 +169,7 @@ function placeVars(arrangement: 'wide' | 'stacked', table: HandPlace[], key: Han
 const hands = calebrenaHeroArt.hands.flatMap(({ painting: key, src, height }) => {
   const placedWide = placeVars('wide', HANDS_WIDE, key);
   const placedStacked = placeVars('stacked', HANDS_STACKED, key);
-  return placedWide && placedStacked ? [{ key, height, ...picture(src), style: { ...placedWide, ...placedStacked } }] : [];
+  return placedWide && placedStacked ? [{ key, height, tucked: '--stacked-phone-y' in placedStacked, ...picture(src), style: { ...placedWide, ...placedStacked } }] : [];
 });
 
 const stageVars = {
@@ -272,7 +272,7 @@ const POINTER: Record<string, { move: (event: PointerEvent) => void; leave?: () 
                   <source v-for="source in builder.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="scaledSizes(SIZES.builder)" />
                   <img :src="builder.src" alt="" :width="ART_WIDTH" :height="builder.height" loading="lazy" decoding="async" />
                 </picture>
-                <picture v-for="hand in hands" :key="hand.key" class="c-enc__hand" :style="hand.style">
+                <picture v-for="hand in hands" :key="hand.key" class="c-enc__hand" :class="{ 'is-tucked': hand.tucked }" :style="hand.style">
                   <source v-for="source in hand.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="scaledSizes(SIZES.hand)" />
                   <img :src="hand.src" alt="" :width="ART_WIDTH" :height="hand.height" loading="lazy" decoding="async" />
                 </picture>
@@ -639,6 +639,17 @@ const POINTER: Record<string, { move: (event: PointerEvent) => void; leave?: () 
   /* Opaque behind its halftone, so a Hand tucked behind it does not show through. */
   .c-enc__slot--calebrena .c-enc__badge {
     background: var(--color-surface);
+    /* Forced colours would turn the fill white under her white mark. */
+    forced-color-adjust: none;
+  }
+}
+
+/* Keeps the cut wrist's middle on the badge, and the wrist narrower than it. */
+@media (min-width: 26em) and (max-width: 47.99em) {
+  .c-enc__hand.is-tucked {
+    left: calc(3.75rem - 8 * var(--u));
+    top: calc(532 * var(--u) - 4.875rem);
+    width: min(calc(var(--width) * var(--u)), 8.5rem);
   }
 }
 

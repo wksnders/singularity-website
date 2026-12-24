@@ -40,7 +40,7 @@ const others = rogueAIs.filter((ai) => ai.id !== props.aiId);
 .c-paths-sendoff {
   position: relative;
   overflow: hidden;
-  padding-block: clamp(5rem, 14vw, 9rem);
+  padding-block: clamp(4rem, 10vw, 6.5rem);
   text-align: center;
 }
 

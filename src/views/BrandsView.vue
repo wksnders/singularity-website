@@ -191,7 +191,7 @@ const conditionOf = (brand: Brand): string => {
 }
 
 .brands__band {
-  --brands-strip: clamp(4.5rem, 10vw, 8rem);
+  --brands-strip: clamp(3.5rem, 7.5vw, 6rem);
   --brands-fade: clamp(10rem, 20vw, 15rem);
   --brands-band: #11111e;
 
