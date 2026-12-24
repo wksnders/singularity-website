@@ -11,6 +11,8 @@ const ERADICATION = demoStepOf('eradication');
 export const INVADED = characterById('kodama');
 
 const k = (key: string) => `incursion.invader.phase.${key}`;
+const readingMs = (text: string) =>
+  Math.max(invaderMotion.demoStepMs, invaderMotion.demoReadMs + text.split(/\s+/).length * invaderMotion.demoWordMs);
 
 export interface InvaderCaption {
   key: string;
@@ -44,7 +46,7 @@ export function useInvaderPhaseDemo(deconstructors: () => number, onProgress: (p
 
   const demo = useStepDemo({
     last: END,
-    stepMs: (step) => (step === ERADICATION ? invaderMotion.demoEradicationMs : invaderMotion.demoStepMs),
+    stepMs: (step) => (step === ERADICATION ? invaderMotion.demoEradicationMs : readingMs(sizers.value[step].text)),
     clock: 'frames',
     labels: { play: k('play'), pause: k('pause'), resume: k('resume'), again: k('again'), restart: k('restart') },
     onStep,

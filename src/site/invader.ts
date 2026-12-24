@@ -74,6 +74,8 @@ export const invaderMotion = {
   friendlyStepMs: 35,
   storyReadMs: 265,
   demoStepMs: 2600,
+  demoReadMs: 1200,
+  demoWordMs: 260,
   demoEradicationMs: 13000,
   demoFillWaitMs: 350,
   demoZoomWaitMs: 700,
