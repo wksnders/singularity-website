@@ -1889,19 +1889,24 @@
       },
       "characters": {
         "label": "All characters",
-        "mobileLabel": "Characters"
+        "note": "Browse the cast"
       },
       "cards": {
         "label": "Card database",
         "note": "Every printed card"
       },
       "incursions": {
-        "label": "Terminal Incursions",
-        "mobileLabel": "Incursions",
-        "note": "Co-op boss fights"
+        "label": "Terminal Incursions"
       },
       "universal": {
-        "label": "Universal",
+        "label": "Universal"
+      },
+      "soloCoop": {
+        "label": "Solo & co-op",
+        "note": "Terminal Incursions"
+      },
+      "anySquad": {
+        "label": "Fits any squad",
         "note": "LuX & any-faction cards"
       },
       "world": {

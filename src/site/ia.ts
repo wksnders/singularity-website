@@ -48,10 +48,11 @@ const universe: IaSection = {
       key: 'universe.explore',
       items: [
         { key: 'universe.world', to: to('universe', {}, { hash: '#world' }) },
-        { key: 'universe.characters', to: to('characters') },
+        { key: 'universe.characters', to: to('characters'), note: true },
         { key: 'universe.cards', to: to('cards') },
-        { key: 'universe.incursions', to: to('incursions') },
-        { key: 'universe.universal', to: to('universal') },
+        /* Menu rows only: `universe.incursions` and `universe.universal` also name pages, breadcrumbs and a filter. */
+        { key: 'universe.soloCoop', to: to('incursions'), note: true },
+        { key: 'universe.anySquad', to: to('universal'), note: true },
         { key: 'universe.lexicon', to: to('universe', {}, { hash: '#lexicon' }) },
       ],
     },
@@ -62,10 +63,10 @@ const universe: IaSection = {
   ],
   mobileFactions: true,
   mobile: [
-    { key: 'universe.characters', to: to('characters'), mobileLabel: true },
+    { key: 'universe.characters', to: to('characters'), note: true },
     { key: 'universe.cards', to: to('cards'), note: true },
-    { key: 'universe.incursions', to: to('incursions'), mobileLabel: true, note: true },
-    { key: 'universe.universal', to: to('universal'), note: true },
+    { key: 'universe.soloCoop', to: to('incursions'), note: true },
+    { key: 'universe.anySquad', to: to('universal'), note: true },
   ],
 };
 
