@@ -102,6 +102,12 @@
     "body": "Overwrite the program on the bottom of this character’s stack. If no program was overwritten, overwrite this character."
   },
   {
+    "id": "term-left-and-right-most",
+    "kind": "term",
+    "title": "Left-most and right-most",
+    "body": "The right-most character is the furthest right active character in the referenced squad. The left-most character is the furthest left active character in the referenced squad."
+  },
+  {
     "id": "term-overwrite",
     "kind": "term",
     "title": "Overwrite",
@@ -112,12 +118,6 @@
     "kind": "term",
     "title": "Current",
     "body": "The terms current player or current squad refer to the player or squad currently taking their turn or executing an Incursion phase."
-  },
-  {
-    "id": "term-left-and-right-most",
-    "kind": "term",
-    "title": "Left-most and right-most",
-    "body": "The right-most character is the furthest right active character in the referenced squad. The left-most character is the furthest left active character in the referenced squad."
   },
   {
     "id": "case-cycling",
@@ -138,22 +138,10 @@
     "body": "Whenever an effect references Invader’s stack, the current player chooses any one of Invader’s Stage stacks."
   },
   {
-    "id": "case-cost-modification",
-    "kind": "case",
-    "title": "Program cost modification",
-    "body": "If a program activated by Invader or a Deconstructor is modified to have increased cost, activate the program as normal, then that character loses 1 health. Decreasing the cost of a program activated by Invader or a Deconstructor has no further effect."
-  },
-  {
     "id": "case-damage-modification",
     "kind": "case",
     "title": "Program damage modification",
     "body": "Invader’s programs can’t be modified to deal less than 1 damage of any type."
-  },
-  {
-    "id": "case-activation-prevention",
-    "kind": "case",
-    "title": "Program activation prevention",
-    "body": "If an Invader program is prevented from being activated by cancellation or another ongoing effect, cancel the Invader program, then overwrite any program or character that prevented its activation."
   },
   {
     "id": "case-copying-programs",
@@ -166,6 +154,24 @@
     "kind": "case",
     "title": "Invades and Over-Corruptions on Incursion characters",
     "body": "Any Invades or Over-Corruptions attached to Invader or Deconstructors are immediately unattached."
+  },
+  {
+    "id": "case-deconstructor-crashes",
+    "kind": "case",
+    "title": "When a Deconstructor crashes",
+    "body": "The player who crashed it draws one Architech Design or returns an overwritten program to its origin stack. Then the next Deconstructor falls in; if there are no more Deconstructors, Invader falls in. You win the Incursion when all Deconstructors and Invader have been crashed."
+  },
+  {
+    "id": "case-cost-modification",
+    "kind": "case",
+    "title": "Program cost modification",
+    "body": "If a program activated by Invader or a Deconstructor is modified to have increased cost, activate the program as normal, then that character loses 1 health. Decreasing the cost of a program activated by Invader or a Deconstructor has no further effect."
+  },
+  {
+    "id": "case-activation-prevention",
+    "kind": "case",
+    "title": "Program activation prevention",
+    "body": "If an Invader program is prevented from being activated by cancellation or another ongoing effect, cancel the Invader program, then overwrite any program or character that prevented its activation."
   },
   {
     "id": "case-forced-swaps",
@@ -190,11 +196,5 @@
     "kind": "case",
     "title": "Program crashing",
     "body": "If an Incursion program would crash, return it to the bottom of its origin stack instead."
-  },
-  {
-    "id": "case-deconstructor-crashes",
-    "kind": "case",
-    "title": "When a Deconstructor crashes",
-    "body": "The player who crashed it draws one Architech Design or returns an overwritten program to its origin stack. Then the next Deconstructor falls in; if there are no more Deconstructors, Invader falls in. You win the Incursion when all Deconstructors and Invader have been crashed."
   }
 ]

@@ -37,9 +37,7 @@ defineExpose({ showPhase });
 
 <template>
   <CalebrenaBand id="rules" labelledby="rules-title" ground="lattice" cube>
-    <IncursionHead heading-id="rules-title" :heading="t('incursion.calebrena.rules.heading')">
-      <p class="c-cal-rules__placeholder">{{ t('incursion.common.sharedRules') }}</p>
-    </IncursionHead>
+    <IncursionHead heading-id="rules-title" :heading="t('incursion.calebrena.rules.heading')" />
 
     <div class="c-cal-rules">
       <div class="c-cal-rules__tabs" role="tablist" :style="{ '--tab-columns': TABS.length / 2 }" :aria-label="t('incursion.calebrena.rules.tabsLabel')">
@@ -118,17 +116,6 @@ defineExpose({ showPhase });
 </template>
 
 <style>
-/* TODO: replace with a link to the rules common to all Incursions once they exist. */
-.c-cal-rules__placeholder {
-  display: inline-block;
-  padding: 0.3rem 0.75rem;
-  border: 1px dashed var(--color-line-dashed);
-  border-radius: var(--radius-s);
-  font-size: var(--size-body-s);
-  font-style: italic;
-  color: var(--color-ink-muted);
-}
-
 .c-cal-rules {
   max-width: 52rem;
   margin: 0 auto;

@@ -378,11 +378,7 @@
     "id": "deckbuild",
     "group": "playing",
     "question": "Do I have to build a deck?",
-    "answer": "No, the core box comes with 4 balanced starter decks and 8 ready-made decklists, and building your own squad is there when you want it and can start with some of the suggestions for how to modify each starter deck.",
-    "link": {
-      "key": "learnPaths",
-      "label": "Building a squad, in Learn"
-    },
+    "answer": "No, the core box comes with 4 balanced starter decks and 8 ready-made decklists, and building your own squad is there when you want it and can start with some of the suggestions for how to modify each starter deck. All 12 are in the [rulebook](rulebook).",
     "keywords": [
       "deck building",
       "deckbuilding",
@@ -417,7 +413,7 @@
     "answer": "Hidden information: you cannot share what is in your program stack or your inactive characters, and your own turn takes enough thought that backseating someone else's is hard work.",
     "link": {
       "key": "learnPaths",
-      "label": "The co-op track"
+      "label": "Learn to play"
     },
     "keywords": [
       "quarterbacking",
@@ -508,7 +504,7 @@
     "answer": "Yes. An Incursion assumes you already know how a skirmish plays, then adds the boss's own setup and rules on top.",
     "link": {
       "key": "learnPaths",
-      "label": "The co-op track"
+      "label": "Learn to play"
     },
     "keywords": [
       "learn first",
@@ -634,7 +630,7 @@
     "id": "watch",
     "group": "digital",
     "question": "Where can I watch it being played?",
-    "answer": "The how-to-play videos in Learn are the same ones the QR codes in the box point at, and they are captioned.",
+    "answer": "See our [YouTube channel](youtube) and the media channel in our [Discord](discord).",
     "link": {
       "key": "learnVideos",
       "label": "Watch a game"

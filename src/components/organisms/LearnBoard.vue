@@ -8,32 +8,29 @@ import MonoLabel from '@/components/atoms/MonoLabel.vue';
 import StencilNumber from '@/components/atoms/StencilNumber.vue';
 import { t } from '@/content';
 import { factions } from '@/data/universe';
-import { NUMBERS, boardFor, cardView, learnCards } from '@/site/learnBoard';
+import { NUMBERS, boardFor } from '@/site/learnBoard';
 import type { RamToken, Slot, TagKey } from '@/site/learnBoard';
 import { asset, pictureSources } from '@/site/links';
+import { damageTokenSources, damageTokens, ramTokenSources } from '@/site/modes';
+import { scaledSizes } from '@/site/pageScale';
 import { patternUrl } from '@/site/patterns';
 import type { Art } from '@/data/types';
 
-const props = withDefaults(
-  defineProps<{
-    stepKey: string;
-    /** Phones: leave out the half, or the play area, that the step isn't about. */
-    crop?: boolean;
-    /** Also fit the height of the parent, which must give the board a height (the page's pinned stage does). */
-    fitHeight?: boolean;
-  }>(),
-  { crop: false, fitHeight: false },
-);
+const props = defineProps<{
+  stepKey: string;
+  /** Shorter tiles, so the board and the step's words share a small screen. */
+  short?: boolean;
+}>();
 
 const board = computed(() => boardFor(props.stepKey));
-const view = computed(() => cardView(props.stepKey));
 const numbers = computed(() => NUMBERS[props.stepKey]);
 
 const CARD_BACK: Art = { src: '/box-core/card-back-480.webp', alt: '' };
 const BATTERY_SRC = asset('/tokens/battery-chit-240.webp');
-/** Image `sizes` for the largest tile and card: they match --tile-max and the single-card --card-max in the styles. */
-const TILE_SIZES = '5.5rem';
-const CARD_SIZES = '22rem';
+/** Image `sizes`: the largest a tile, a RAM token and a damage token are drawn, as --tile-max, .c-lboard__ram and .c-ltile__token set them. */
+const TILE_SIZES = '88px';
+const RAM_SIZES = '24px';
+const DAMAGE_SIZES = '32px';
 
 const tone = (id: string) => factions.find((f) => f.id === id)?.color ?? 'currentColor';
 const P1_TONE = tone('celestial-shogunate');
@@ -42,16 +39,6 @@ const P2_TONE = tone('monarchy-of-boom');
 const cssUrl = (url: string | null) => (url ? `url(${url})` : 'none');
 
 const tag = (slot: Slot, key?: TagKey) => (key ? t(`learnPlay.tags.${key}`, key === 'pay' ? { n: slot.program.cost } : undefined) : '');
-
-const touches = (slots: Slot[]) => slots.some((s) => s.lit || s.stackLit || s.tag || s.stackTag);
-const show = computed(() => {
-  const b = board.value;
-  if (!props.crop || !b.focus) return { p1: true, p2: true, mid: true };
-  const p2 = touches(b.p2) || Boolean(b.lit.ram2 || b.lit.zone2 || b.batteryLit || b.virtualRam);
-  const p1 = touches(b.p1) || Boolean(b.lit.ram1 || b.lit.zone1 || b.lit.priority);
-  if (!p1 && !p2) return { p1: true, p2: true, mid: true };
-  return { p1, p2, mid: Boolean(b.center || b.winner) };
-});
 
 interface Half {
   side: 'p1' | 'p2';
@@ -77,7 +64,7 @@ interface Half {
 
 const halves = computed<Half[]>(() => {
   const b = board.value;
-  const both: Half[] = [
+  return [
     {
       side: 'p2',
       label: t('learnPlay.board.player2'),
@@ -112,7 +99,6 @@ const halves = computed<Half[]>(() => {
       crashed: b.crashed1,
     },
   ];
-  return both.filter((half) => show.value[half.side]);
 });
 
 const showHealth = (slot: Slot) => numbers.value === 'health' && slot.up && (!board.value.zones || Boolean(slot.damage));
@@ -125,127 +111,96 @@ const markerHidden = (lit?: boolean) => board.value.focus && !lit;
 const charArt = (slot: Slot): Art => (slot.up ? slot.character.sceneArt : { ...CARD_BACK, alt: t('learnPlay.alt.faceDownCharacter') });
 const stackArt = (slot: Slot): Art =>
   slot.stackUp ? { ...slot.program.art, alt: slot.program.name } : { ...CARD_BACK, alt: t('learnPlay.alt.faceDownStack') };
-
-const spotCard = (card: 'shred' | 'command' | 'patch') => learnCards[card];
-const caption = (card: 'shred' | 'command' | 'patch') =>
-  card === 'shred'
-    ? t('learnPlay.cards.characterNamed', { name: learnCards.shred.name })
-    : t(card === 'command' ? 'learnPlay.cards.commandNamed' : 'learnPlay.cards.patchNamed', { name: learnCards[card].name });
-
 </script>
 
 <template>
-  <div class="c-lboard-fit" :class="{ 'c-lboard-fit--fit-height': fitHeight }">
-    <div
-      class="c-lboard"
-      :class="{ 'c-lboard--crop': crop, 'c-lboard--zones': board.zones && !view, 'c-lboard--fit-height': fitHeight }"
-    >
+  <div class="c-lboard-fit">
+    <div class="c-lboard" :class="{ 'c-lboard--short': short }">
       <span class="c-lboard__texture" aria-hidden="true" />
       <span class="c-lboard__lit" aria-hidden="true" />
 
-      <div v-if="view?.kind === 'types'" class="c-lboard__cardrow">
-        <figure class="c-lboard__card">
-          <CardImage :art="learnCards.shred.cardArt" :placeholder="learnCards.shred.name" :sizes="CARD_SIZES" />
-          <MonoLabel as="figcaption" size="xs" class="c-lboard__caption">{{ t('learnPlay.cards.character') }}</MonoLabel>
-        </figure>
-        <figure class="c-lboard__card c-lboard__card--stacked">
-          <CardImage :art="learnCards.command.cardArt" :placeholder="learnCards.command.name" :sizes="CARD_SIZES" />
-          <MonoLabel as="figcaption" size="xs" class="c-lboard__caption">{{ t('learnPlay.cards.program') }}</MonoLabel>
-        </figure>
-      </div>
-
-      <div v-else-if="view?.kind === 'spot'" class="c-lboard__cardrow">
-        <figure v-for="spot in view.cards" :key="spot.card" class="c-lboard__card" :class="{ 'is-dim': spot.dim }">
-          <div class="c-lboard__spotwrap">
-            <CardImage :art="spotCard(spot.card).cardArt" :placeholder="spotCard(spot.card).name" :sizes="CARD_SIZES" />
-            <span
-              v-if="spot.region"
-              class="c-lboard__spot"
-              aria-hidden="true"
-              :style="{
-                left: `${spot.region[0]}%`,
-                top: `${spot.region[1]}%`,
-                width: `${spot.region[2] - spot.region[0]}%`,
-                height: `${spot.region[3] - spot.region[1]}%`,
-              }"
-            />
-          </div>
-          <MonoLabel as="figcaption" size="xs" class="c-lboard__caption">{{ caption(spot.card) }}</MonoLabel>
-        </figure>
-      </div>
-
-      <template v-else>
-        <div
-          v-for="half in halves"
-          :key="half.side"
-          class="c-lboard__half"
-          :class="`c-lboard__half--${half.side}`"
-          :style="{ '--tone': half.tone, '--half-texture': half.texture }"
-        >
-          <div class="c-lboard__head">
-            <MonoLabel as="span" size="xs">{{ half.label }}</MonoLabel>
-            <div class="c-lboard__markers">
+      <div
+        v-for="half in halves"
+        :key="half.side"
+        class="c-lboard__half"
+        :class="`c-lboard__half--${half.side}`"
+        :style="{ '--tone': half.tone, '--half-texture': half.texture }"
+      >
+        <div class="c-lboard__head">
+          <MonoLabel as="span" size="xs" class="c-lboard__name">{{ half.label }}</MonoLabel>
+          <div class="c-lboard__markers">
+            <span v-if="board.zones" class="c-lboard__marker" :class="{ 'is-lit': half.zoneLit, 'is-hidden': markerHidden(half.zoneLit) }">
+              <MonoLabel as="span" size="xs">{{ t('learnPlay.board.crashZone') }}</MonoLabel>
+              <ArtFrame v-for="(art, i) in half.crashed" :key="i" class="c-lboard__crashed" :art="art" ratio="5 / 7" :sources="pictureSources(art.src)" sizes="24px" />
+            </span>
+            <template v-else>
               <span v-if="half.priority" class="c-lboard__marker" :class="{ 'is-lit': half.priorityLit, 'is-hidden': markerHidden(half.priorityLit) }">
                 <CardGlyph name="runtime-priority" /><MonoLabel as="span" size="xs">{{ t('learnPlay.board.firstTurn') }}</MonoLabel>
               </span>
-              <span v-if="half.ram.length && !board.hideRam" class="c-lboard__marker" :class="{ 'is-lit': half.ramLit, 'is-hidden': markerHidden(half.ramLit) }">
+              <span v-if="half.ram.length" class="c-lboard__marker" :class="{ 'is-lit': half.ramLit, 'is-hidden': markerHidden(half.ramLit) }">
                 <MonoLabel as="span" size="xs">{{ t('learnPlay.board.maxRam') }}</MonoLabel>
-                <span v-for="(tok, i) in half.ram" :key="i" class="c-lboard__ram" :class="{ 'is-spent': tok.spent, 'is-glow': tok.glow }"><CardGlyph name="ram" /></span>
+                <img
+                  v-for="(tok, i) in half.ram"
+                  :key="i"
+                  class="c-lboard__ram"
+                  :class="{ 'is-glow': tok.glow }"
+                  v-bind="ramTokenSources(tok.spent ? 'spent' : 'unspent')"
+                  :sizes="scaledSizes(RAM_SIZES)"
+                  alt=""
+                />
               </span>
               <span v-if="half.battery" class="c-lboard__marker" :class="{ 'is-lit': half.batteryLit, 'is-hidden': markerHidden(half.batteryLit) }">
                 <img class="c-lboard__battery" :src="BATTERY_SRC" :alt="t('learnPlay.alt.battery')" />
-                <template v-if="half.virtualRam"><CardGlyph name="arrow-right" /><CardGlyph name="vram" /></template>
+                <template v-if="half.virtualRam">
+                  <CardGlyph name="arrow-right" /><img class="c-lboard__ram" v-bind="ramTokenSources('virtual')" :sizes="scaledSizes(RAM_SIZES)" alt="" />
+                </template>
               </span>
-            </div>
-          </div>
-          <div class="c-lboard__row">
-            <div v-if="board.zones" class="c-lboard__zone" :class="{ 'is-lit': half.zoneLit, 'is-faded': board.focus && !half.zoneLit }">
-              <MonoLabel as="span" size="xs" class="c-lboard__zonelabel">{{ t('learnPlay.board.crashZone') }}</MonoLabel>
-              <ArtFrame v-for="(art, i) in half.crashed" :key="i" class="c-lboard__crashed" :art="art" ratio="4 / 3" :sources="pictureSources(art.src)" :sizes="TILE_SIZES" />
-            </div>
-            <div class="c-lboard__grid">
-              <template v-for="row in half.rows" :key="row">
-                <div v-for="(slot, i) in half.slots" :key="`${row}${i}`" class="c-lboard__slot">
-                  <template v-if="row === 'stack'">
-                    <div v-if="slot.under" class="c-ltile c-ltile--strip" :class="[`c-ltile--strip-${half.underSide}`, tileClass(slot.stackLit)]">
-                      <ArtFrame :art="{ ...slot.under.art, alt: slot.under.name }" ratio="5 / 7" fit="contain" :sources="pictureSources(slot.under.art.src)" :sizes="TILE_SIZES" />
-                    </div>
-                    <div v-if="!slot.stackGone" class="c-ltile c-ltile--stack" :class="tileClass(slot.stackLit)">
-                      <ArtFrame :art="stackArt(slot)" ratio="5 / 7" :fit="slot.stackUp ? 'contain' : 'cover'" :sources="pictureSources(stackArt(slot).src)" :sizes="TILE_SIZES" />
-                      <span v-if="showCost(slot)" class="c-ltile__cost"><b><StencilNumber :value="Number(slot.program.cost)" /></b><span class="l-sr-only">{{ t('learnPlay.alt.cost', { n: slot.program.cost }) }}</span></span>
-                    </div>
-                    <div v-else class="c-ltile c-ltile--gone" />
-                    <span v-if="slot.stackTag" class="c-ltile__tag">{{ tag(slot, slot.stackTag) }}</span>
-                  </template>
-                  <template v-else>
-                    <div v-if="slot.patch" class="c-ltile c-ltile--strip c-ltile--patch" :class="[`c-ltile--strip-${half.patchSide}`, tileClass(slot.lit)]">
-                      <ArtFrame :art="{ ...slot.patch.art, alt: slot.patch.name }" ratio="5 / 7" fit="contain" :sources="pictureSources(slot.patch.art.src)" :sizes="TILE_SIZES" />
-                    </div>
-                    <div v-if="!slot.gone" class="c-ltile c-ltile--char" :class="[tileClass(slot.lit), { 'is-up': slot.up, 'is-suspended': slot.suspended }]">
-                      <ArtFrame :art="charArt(slot)" ratio="5 / 7" :focal="slot.up ? { x: 0.5, y: 0.3 } : undefined" :sources="pictureSources(charArt(slot).src)" :sizes="TILE_SIZES" />
-                      <span v-if="showHealth(slot)" class="c-ltile__hp"><StencilNumber :value="slot.character.hp" /><span class="l-sr-only">{{ t('learnPlay.alt.health', { n: slot.character.hp }) }}</span></span>
-                      <span v-if="slot.damage" class="c-ltile__dmg"><StencilNumber :value="slot.damage" /><span class="l-sr-only">{{ t('learnPlay.alt.damage', { n: slot.damage }) }}</span></span>
-                    </div>
-                    <div v-else class="c-ltile c-ltile--gone" />
-                    <span v-if="slot.tag" class="c-ltile__tag" :class="{ 'c-ltile__tag--over-patch': slot.patch && half.patchSide === 'above' }">{{ tag(slot, slot.tag) }}</span>
-                  </template>
-                </div>
-              </template>
-            </div>
-            <div v-if="board.zones" class="c-lboard__zonegap" aria-hidden="true" />
-          </div>
-        </div>
-
-        <div v-if="show.mid" class="c-lboard__mid">
-          <div class="c-lboard__play" :class="{ 'is-lit': board.lit.center }">
-            <template v-if="board.center">
-              <CardImage :art="board.center.cardArt" :placeholder="board.center.name" sizes="4rem" class="c-lboard__playcard" />
-              <MonoLabel as="span" size="xs" class="c-lboard__playlabel">{{ t('learnPlay.board.playArea') }}</MonoLabel>
             </template>
           </div>
-          <span v-if="board.winner" class="c-lboard__banner">{{ t('learnPlay.board.winner') }}</span>
         </div>
-      </template>
+        <div class="c-lboard__grid">
+          <template v-for="row in half.rows" :key="row">
+            <div v-for="(slot, i) in half.slots" :key="`${row}${i}`" class="c-lboard__slot" :class="`c-lboard__slot--${row}`">
+              <template v-if="row === 'stack'">
+                <div v-if="slot.under" class="c-ltile c-ltile--strip" :class="[`c-ltile--strip-${half.underSide}`, tileClass(slot.stackLit)]">
+                  <ArtFrame :art="{ ...slot.under.art, alt: slot.under.name }" ratio="auto" fit="contain" :sources="pictureSources(slot.under.art.src)" :sizes="TILE_SIZES" />
+                </div>
+                <div v-if="!slot.stackGone" class="c-ltile c-ltile--stack" :class="tileClass(slot.stackLit)">
+                  <ArtFrame :art="stackArt(slot)" ratio="auto" :fit="slot.stackUp && !short ? 'contain' : 'cover'" :sources="pictureSources(stackArt(slot).src)" :sizes="TILE_SIZES" />
+                  <span v-if="showCost(slot)" class="c-ltile__cost"><b><StencilNumber :value="Number(slot.program.cost)" /></b><span class="l-sr-only">{{ t('learnPlay.alt.cost', { n: slot.program.cost }) }}</span></span>
+                </div>
+                <div v-else class="c-ltile c-ltile--gone" />
+                <span v-if="slot.stackTag" class="c-ltile__tag">{{ tag(slot, slot.stackTag) }}</span>
+              </template>
+              <template v-else>
+                <div v-if="slot.patch" class="c-ltile c-ltile--strip c-ltile--patch" :class="[`c-ltile--strip-${half.patchSide}`, tileClass(slot.lit)]">
+                  <ArtFrame :art="{ ...slot.patch.art, alt: slot.patch.name }" ratio="auto" fit="contain" :sources="pictureSources(slot.patch.art.src)" :sizes="TILE_SIZES" />
+                </div>
+                <div v-if="!slot.gone" class="c-ltile c-ltile--char" :class="[tileClass(slot.lit), { 'is-up': slot.up, 'is-suspended': slot.suspended }]">
+                  <ArtFrame :art="charArt(slot)" ratio="auto" :focal="slot.up ? { x: 0.5, y: 0.3 } : undefined" :sources="pictureSources(charArt(slot).src)" :sizes="TILE_SIZES" />
+                  <span v-if="showHealth(slot)" class="c-ltile__hp"><StencilNumber :value="slot.character.hp" /><span class="l-sr-only">{{ t('learnPlay.alt.health', { n: slot.character.hp }) }}</span></span>
+                  <span v-if="slot.damage" class="c-ltile__dmg">
+                    <img v-for="(worth, d) in damageTokens(slot.damage)" :key="d" class="c-ltile__token" v-bind="damageTokenSources(worth)" :sizes="scaledSizes(DAMAGE_SIZES)" alt="" />
+                    <span class="l-sr-only">{{ t('learnPlay.alt.damage', { n: slot.damage }) }}</span>
+                  </span>
+                </div>
+                <div v-else class="c-ltile c-ltile--gone" />
+                <span v-if="slot.tag" class="c-ltile__tag" :class="{ 'c-ltile__tag--over-patch': slot.patch && half.patchSide === 'above' }">{{ tag(slot, slot.tag) }}</span>
+              </template>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <div class="c-lboard__mid">
+        <div class="c-lboard__play" :class="{ 'is-lit': board.lit.center }">
+          <template v-if="board.center">
+            <CardImage :art="board.center.cardArt" :placeholder="board.center.name" sizes="64px" class="c-lboard__playcard" />
+            <MonoLabel as="span" size="xs" class="c-lboard__playlabel">{{ t('learnPlay.board.playArea') }}</MonoLabel>
+          </template>
+        </div>
+        <span v-if="board.winner" class="c-lboard__banner">{{ t('learnPlay.board.winner') }}</span>
+      </div>
     </div>
   </div>
 </template>
@@ -259,19 +214,8 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
   min-width: 0;
 }
 
-.c-lboard-fit--fit-height {
-  container-type: size;
-  height: 100%;
-  align-items: flex-start;
-}
-
-.c-lboard--crop .c-lboard__zonegap {
-  display: none;
-}
-
 /* Declared on every plate element, so each builds --plate from its own --chamfer; one inherited from the board would keep the board's corners. */
 .c-lboard,
-.c-lboard__zone,
 .c-lboard__play {
   --plate: polygon(
     var(--chamfer) 0,
@@ -289,64 +233,46 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
   --chamfer: 1rem;
 
   /*
-   * One tile size drives the board's geometry: gaps, crash zones and strips are the --ratio-* fractions of it, so the board keeps its proportions at any width.
-   * The tile is the largest that fits across the board's wrapper (100cqi) and, with --fit-height, down it too (100cqh). Text, padding and the play area stay in rem.
-   * --across and --down count the tiles' share of the width and height from the same ratios, so a ratio changes in one place.
+   * One tile size drives the board's geometry: rows, gaps and strips are the --ratio-* fractions of it, so the board keeps its proportions at any width.
+   * The tile is the largest that fits across the board's wrapper (100cqi), short of a share of the window's height. Text, padding and the play area stay in rem.
+   * No step changes the board's height: a strip hangs into the play area or the head beside it, so the words and buttons below stay put.
    */
-  --ratio-tile: 1.4;
-  --ratio-gap: calc(1 / 6);
-  --ratio-zone: 1.27;
-  --ratio-zone-gap: 0.2;
+  --ratio-char: 1.28;
+  --ratio-stack: 0.74;
+  --ratio-gap: calc(1 / 8);
   --ratio-strip: 0.5;
-  --ratio-strip-lit: 0.73;
-  --zones-across: 0;
-  --strip-down: 0;
+  --ratio-strip-lit: 0.62;
   --pad-x: var(--space-5);
-  --pad-y: var(--space-4);
-  --half-pad: var(--space-2);
-  --head-h: 2rem;
-  --head-gap: var(--space-3);
-  --mid-h: 6rem;
-  --mid-pad: var(--space-2);
+  --pad-y: var(--space-2);
+  --half-pad: var(--space-1);
+  --head-h: 2.25rem;
+  --head-gap: var(--space-2);
+  --mid-h: 4.5rem;
   --tile-max: 5.5rem;
-  --across: calc(5 + 4 * var(--ratio-gap) + var(--zones-across));
-  --down: calc(4 * var(--ratio-tile) + 2 * var(--ratio-gap) + var(--strip-down));
+  --across: calc(5 + 4 * var(--ratio-gap));
   --tile-by-width: calc((100cqi - 2 * var(--pad-x)) / var(--across));
-  --tile-by-height: calc(
-    (100cqh - 2 * var(--pad-y) - 2 * (2 * var(--half-pad) + var(--head-h) + var(--head-gap)) - var(--mid-h) - 2 * var(--mid-pad)) / var(--down)
-  );
-  --tile: min(var(--tile-max), var(--tile-by-width));
+  --tile-by-view: max(4rem, 56svh / var(--across));
+  --tile: min(var(--tile-max), var(--tile-by-width), var(--tile-by-view));
   --gap: calc(var(--tile) * var(--ratio-gap));
-  --zone-w: calc(var(--tile) * var(--ratio-zone));
-  --zone-gap: calc(var(--tile) * var(--ratio-zone-gap));
   --strip: calc(var(--tile) * var(--ratio-strip));
   --strip-lit: calc(var(--tile) * var(--ratio-strip-lit));
 
   position: relative;
   isolation: isolate;
   flex: none;
-  width: max-content;
-  max-width: 100%;
+  width: 100%;
   padding: var(--pad-y) var(--pad-x);
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
-.c-lboard--zones {
-  --zones-across: calc(2 * (var(--ratio-zone) + var(--ratio-zone-gap)));
-}
-
-.c-lboard--zones.c-lboard--crop {
-  --zones-across: calc(var(--ratio-zone) + var(--ratio-zone-gap));
-}
-
-.c-lboard:has(.c-ltile--strip.is-lit) {
-  --strip-down: var(--ratio-strip-lit);
-}
-
-.c-lboard--fit-height {
-  --tile: min(var(--tile-max), var(--tile-by-width), var(--tile-by-height));
+.c-lboard--short {
+  --ratio-char: 1;
+  --ratio-stack: 0.54;
+  --pad-x: var(--space-3);
+  --head-gap: var(--space-1);
+  --mid-h: 2.75rem;
 }
 
 .c-lboard::before,
@@ -392,7 +318,7 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
   padding: var(--half-pad) 0;
 }
 
-/* Both halves come from one template; Player 1's is drawn mirrored, with its name and markers under its cards and its crash zone on the right. */
+/* Both halves come from one template; Player 1's is drawn mirrored, with its name and markers under its cards. */
 .c-lboard__half--p2 {
   order: 1;
 }
@@ -401,10 +327,6 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
   order: 3;
   display: flex;
   flex-direction: column-reverse;
-}
-
-.c-lboard__half--p1 .c-lboard__row {
-  flex-direction: row-reverse;
 }
 
 .c-lboard__half::before {
@@ -418,11 +340,10 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
 
 .c-lboard__head {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
-  min-height: var(--head-h);
+  gap: var(--space-3);
+  height: var(--head-h);
 }
 
 .c-lboard__half--p2 .c-lboard__head {
@@ -433,9 +354,12 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
   margin-top: var(--head-gap);
 }
 
+.c-lboard__name {
+  white-space: nowrap;
+}
+
 .c-lboard__markers {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
 }
@@ -443,10 +367,12 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
 .c-lboard__marker {
   display: inline-flex;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.1875rem var(--space-2);
+  gap: 0.25rem;
+  height: 2rem;
+  padding: 0 var(--space-2);
   border: 1px solid transparent;
   color: var(--color-ink);
+  white-space: nowrap;
 }
 
 .c-lboard__marker.is-lit {
@@ -458,12 +384,15 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
   visibility: hidden;
 }
 
-.c-lboard__ram.is-spent {
-  opacity: 0.3;
+.c-lboard__ram {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
 }
 
 .c-lboard__ram.is-glow {
-  filter: drop-shadow(0 0 0.3rem rgba(var(--rgb-accent), 0.95));
+  filter: drop-shadow(0 0 0.3rem rgba(var(--rgb-accent), 0.95)) brightness(1.15);
 }
 
 .c-lboard__battery {
@@ -472,23 +401,21 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
   width: auto;
 }
 
-.c-lboard__row {
-  display: flex;
-  align-items: stretch;
-  justify-content: center;
-  gap: var(--zone-gap);
-}
-
 .c-lboard__grid {
   display: grid;
   grid-template-columns: repeat(5, var(--tile));
+  justify-content: center;
   gap: var(--gap);
 }
 
 .c-lboard__slot {
   position: relative;
   width: var(--tile);
-  height: calc(var(--tile) * var(--ratio-tile));
+  height: calc(var(--tile) * var(--ratio-char));
+}
+
+.c-lboard__slot--stack {
+  height: calc(var(--tile) * var(--ratio-stack));
 }
 
 .c-ltile {
@@ -526,7 +453,7 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
     8px 8px 0 rgba(var(--rgb-ink), 0.12);
 }
 
-.c-ltile--stack .c-art__img {
+.c-lboard:not(.c-lboard--short) .c-ltile--stack .c-art__img {
   padding: 0.3125rem;
 }
 
@@ -558,12 +485,13 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
   z-index: 1;
 }
 
-/* A card tucked behind a tile (an attached patch, or a program cycled under its stack) shows only a strip past the tile's edge, so its art is padded into that strip. */
+/* A card tucked behind a tile (an attached patch, or a program cycled under its stack) shows only the strip past the tile's edge. */
 .c-ltile--strip {
+  --tuck: 0.5rem;
   position: absolute;
   z-index: 0;
   left: 0;
-  height: 100%;
+  height: calc(var(--strip) + var(--tuck));
 }
 
 .c-ltile--strip.is-lit {
@@ -571,47 +499,35 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
 }
 
 .c-ltile--strip-above {
-  top: calc(-1 * var(--strip));
+  bottom: calc(100% - var(--tuck));
 }
 
 .c-ltile--strip-below {
-  top: var(--strip);
+  top: calc(100% - var(--tuck));
 }
 
 .c-ltile--strip-above .c-art__img {
-  padding: 0.25rem 0.5rem calc(var(--tile) * var(--ratio-tile) - var(--strip) + 0.25rem);
+  padding: 0.25rem 0.5rem calc(var(--tuck) + 0.125rem);
 }
 
 .c-ltile--strip-below .c-art__img {
-  padding: calc(var(--tile) * var(--ratio-tile) - var(--strip) + 0.25rem) 0.5rem 0.25rem;
-}
-
-.c-lboard__row:has(.c-ltile--strip-above.is-lit) {
-  padding-top: var(--strip-lit);
-}
-
-.c-lboard__row:has(.c-ltile--strip-below.is-lit) {
-  padding-bottom: var(--strip-lit);
+  padding: calc(var(--tuck) + 0.125rem) 0.5rem 0.25rem;
 }
 
 .c-ltile--patch {
   border-top: 3px solid var(--tone);
 }
 
-.c-ltile__hp,
-.c-ltile__dmg {
+.c-ltile__hp {
   position: absolute;
+  right: 0.1875rem;
   bottom: 0.25rem;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 1.375rem;
   height: 1.375rem;
   font-size: 0.6875rem;
-}
-
-.c-ltile__hp {
-  right: 0.1875rem;
-  width: 1.375rem;
   border: 2px solid var(--color-ink);
   border-radius: 50%;
   background: var(--color-bg);
@@ -619,12 +535,27 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
 }
 
 .c-ltile__dmg {
-  left: 0.1875rem;
-  min-width: 1.375rem;
-  padding: 0 0.3125rem;
-  border-radius: 0.6875rem;
-  background: var(--color-glyph-power);
-  color: var(--color-ink-bright);
+  position: absolute;
+  inset: 42% 0 auto;
+  translate: 0 -50%;
+  display: flex;
+  justify-content: center;
+}
+
+.c-lboard--short .c-ltile__dmg {
+  top: 34%;
+}
+
+.c-ltile__token {
+  flex: none;
+  width: 36%;
+  height: auto;
+  aspect-ratio: 1;
+  filter: drop-shadow(0 0.1rem 0.2rem rgba(var(--rgb-shade), 0.85));
+}
+
+.c-ltile__token + .c-ltile__token {
+  margin-left: -5%;
 }
 
 .c-ltile__cost {
@@ -680,25 +611,6 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
   bottom: calc(100% + var(--strip-lit) + 0.25rem);
 }
 
-.c-lboard__zone {
-  --chamfer: 0.375rem;
-  position: relative;
-  isolation: isolate;
-  flex: none;
-  width: var(--zone-w);
-  padding: var(--space-2) var(--space-1);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.c-lboard__half--p2 .c-lboard__zone {
-  flex-direction: column-reverse;
-}
-
-.c-lboard__zone::before,
-.c-lboard__zone::after,
 .c-lboard__play::before,
 .c-lboard__play::after {
   content: '';
@@ -708,58 +620,26 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
   pointer-events: none;
 }
 
-.c-lboard__zone::before,
 .c-lboard__play::before {
   inset: 0;
   z-index: -2;
   background: rgba(var(--rgb-ink), 0.12);
 }
 
-.c-lboard__zone::after,
 .c-lboard__play::after {
   z-index: -1;
   background: var(--color-bg-alt);
 }
 
-.c-lboard__zone.is-lit::before,
 .c-lboard__play.is-lit::before {
   background: rgba(var(--rgb-accent), 0.7);
 }
 
-.c-lboard__zonelabel {
-  flex: none;
-  height: 1.625rem;
-  font-size: var(--size-label-2xs);
-  line-height: 1.2;
-  text-align: center;
-  color: var(--color-ink);
-}
-
 .c-lboard__crashed {
   flex: none;
-  width: 100%;
-  border-radius: 0.25rem;
+  width: 1.125rem;
+  border-radius: 0.125rem;
   filter: grayscale(1);
-  opacity: 0.85;
-  transition: opacity var(--dur-3);
-}
-
-/* When the board must fit a height, a crash zone has room for three cards, the most any step shows, without growing its row: the label, three 4:3 cards and the gaps share the row's height. */
-.c-lboard--fit-height .c-lboard__crashed {
-  width: min(100%, calc((var(--tile) * (2 * var(--ratio-tile) + var(--ratio-gap)) - 5 * var(--space-2) - 1.625rem) / 3 * 4 / 3));
-}
-
-.c-lboard__zone.is-faded .c-lboard__zonelabel {
-  color: var(--color-ink-faint);
-}
-
-.c-lboard__zone.is-faded .c-lboard__crashed {
-  opacity: 0.5;
-}
-
-.c-lboard__zonegap {
-  flex: none;
-  width: var(--zone-w);
 }
 
 .c-lboard__mid {
@@ -768,7 +648,6 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
   display: flex;
   justify-content: center;
   width: 100%;
-  padding: var(--mid-pad) 0;
 }
 
 .c-lboard__play {
@@ -789,7 +668,7 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
 }
 
 .c-lboard__playcard {
-  width: 3.875rem;
+  width: calc((var(--mid-h) - 0.5rem) * (var(--ratio-card)));
   box-shadow: 0 0 1.75rem rgba(var(--rgb-accent), 0.5);
 }
 
@@ -812,80 +691,8 @@ const caption = (card: 'shred' | 'command' | 'patch') =>
   clip-path: polygon(0.625rem 0, 100% 0, calc(100% - 0.625rem) 100%, 0 100%);
 }
 
-.c-lboard__cardrow {
-  /* Cards size the same way as tiles: to the wrapper's width and, with --fit-height, its height. */
-  --cards: 2;
-  --card-gap: min(var(--space-9), 6cqi);
-  --card-max: 20rem;
-  --caption-h: calc(var(--space-3) + 1.875rem);
-  --card-by-width: calc((100cqi - 2 * var(--pad-x) - 2 * var(--space-2) - (var(--cards) - 1) * var(--card-gap)) / var(--cards));
-  --card-by-height: calc((100cqh - 2 * var(--pad-y) - var(--space-6) - var(--space-3) - var(--caption-h)) * (var(--ratio-card)));
-  --card-w: min(var(--card-max), var(--card-by-width));
-
-  display: flex;
-  align-items: flex-start;
-  justify-content: center;
-  gap: var(--card-gap);
-  padding: var(--space-6) var(--space-2) var(--space-3);
-}
-
-.c-lboard__cardrow:has(> .c-lboard__card:only-child) {
-  --cards: 1;
-  --card-max: 22rem;
-}
-
-.c-lboard--fit-height .c-lboard__cardrow {
-  --card-w: min(var(--card-max), var(--card-by-width), var(--card-by-height));
-}
-
-.c-lboard__card {
-  margin: 0;
-  width: var(--card-w);
-}
-
-.c-lboard__card.is-dim .c-lboard__spotwrap {
-  opacity: 0.22;
-  filter: grayscale(0.7);
-}
-
-.c-lboard__card.is-dim .c-lboard__caption {
-  color: var(--color-ink-faint);
-}
-
-.c-lboard__card--stacked {
-  filter: drop-shadow(0.625rem 0.625rem 0 rgba(var(--rgb-ink), 0.12));
-}
-
-.c-lboard__spotwrap {
-  position: relative;
-  overflow: hidden;
-  border-radius: 4.5%;
-  transition:
-    opacity var(--dur-3),
-    filter var(--dur-3);
-}
-
-.c-lboard__spot {
-  position: absolute;
-  border-radius: 0.25rem;
-  box-shadow:
-    0 0 0 2px var(--color-accent),
-    0 0 1.125rem rgba(var(--rgb-accent), 0.6),
-    0 0 0 9999px rgba(var(--rgb-bg), 0.68);
-}
-
-.c-lboard__caption {
-  display: block;
-  min-height: 2.5em;
-  margin-top: var(--space-3);
-  line-height: 1.25;
-  text-align: center;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .c-ltile,
-  .c-lboard__spotwrap,
-  .c-lboard__crashed {
+  .c-ltile {
     transition: none;
   }
 }

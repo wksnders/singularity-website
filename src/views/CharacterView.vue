@@ -506,7 +506,7 @@ provideSections(() =>
 
         <p v-if="building" class="char__pool-note">
           {{ t('character.buildNote', { name }) }}
-          <BaseLink :to="to('learn', {}, { hash: '#paths' })">
+          <BaseLink :to="to('deckBuilding')">
             {{ t('character.buildRulesExit') }} →
           </BaseLink>
         </p>
@@ -635,7 +635,7 @@ provideSections(() =>
             <div class="char__pool-foot">
               <p class="char__squad-note">{{ t('character.squadNote') }}</p>
               <span class="char__pool-exits">
-                <BaseLink :to="to('learn', {}, { hash: '#paths' })" class="char__pool-exit">
+                <BaseLink :to="to('learn', {}, { hash: '#read' })" class="char__pool-exit">
                   {{ t('character.squadExit') }} →
                 </BaseLink>
                 <BaseLink :to="to('cards', {}, { query: galleryQuery })" class="char__pool-exit">

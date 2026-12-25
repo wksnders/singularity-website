@@ -5,6 +5,8 @@ import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import CalebrenaBand from '@/components/molecules/CalebrenaBand.vue';
 import CalebrenaHandPop from '@/components/molecules/CalebrenaHandPop.vue';
 import IncursionHead from '@/components/molecules/IncursionHead.vue';
+import { into, pointOn, useCallouts } from '@/composables/useCallouts';
+import type { Point } from '@/composables/useCallouts';
 import { UNDER_48EM, useMediaQuery } from '@/composables/useMediaQuery';
 import { getCollection, t } from '@/content';
 import { cardFace } from '@/data/programs';
@@ -80,13 +82,8 @@ const characterCard = ref<HTMLElement | null>(null);
 const spot = ref<HTMLElement | null>(null);
 const info = ref<HTMLElement | null>(null);
 const infoButton = ref<HTMLButtonElement | null>(null);
-const labelEls: Partial<Record<PartId, HTMLElement>> = {};
 const modeEls: Partial<Record<Mode, HTMLElement>> = {};
-const lineEls: Partial<Record<PartId, SVGPathElement>> = {};
-const dotEls: Partial<Record<PartId, SVGCircleElement>> = {};
-const into = <K extends string, T>(map: Partial<Record<K, T>>, id: K) => (el: unknown) => {
-  if (el) map[id] = el as T;
-};
+const { nameEls: labelEls, lineEls, dotEls, column, schedule } = useCallouts<PartId>(figure, place);
 
 /* Crossing the breakpoint mounts the new pop-up before the old one's ref clears, so the last one set is kept and a detached one counts as none. */
 let pop: HTMLElement | null = null;
@@ -110,9 +107,9 @@ const figureStyle = { '--frame-own': FRAME.own, '--frame-grip': FRAME.grip, '--c
 const modeClass = computed(() => ({ 'is-armed': moves.value, 'is-grip': mode.value === 'grip' }));
 const lifted = computed(() => (open.value !== null && !phone.value) || infoOpen.value);
 
-function point(id: PartId, hand: DOMRect, character: DOMRect | undefined): [number, number] {
-  if (id === 'state' && mode.value === 'grip' && character) return [character.left + character.width * STATE_ON_CHARACTER.x, character.top + character.height * STATE_ON_CHARACTER.y];
-  return [hand.left + hand.width * PLACES[id].x, hand.top + hand.height * PLACES[id].y];
+function point(id: PartId, hand: DOMRect, character: DOMRect | undefined): Point {
+  if (id === 'state' && mode.value === 'grip' && character) return pointOn(character, STATE_ON_CHARACTER.x, STATE_ON_CHARACTER.y);
+  return pointOn(hand, PLACES[id].x, PLACES[id].y);
 }
 
 /* Writes to elements rather than state, as it runs every frame of the gripping move. */
@@ -141,24 +138,16 @@ function place() {
     const points = side(s)
       .map((part) => ({ id: part.id, at: point(part.id, hand, character) }))
       .sort((a, b) => a.at[1] - b.at[1]);
-    let last = -Infinity;
-    for (const { id, at } of points) {
-      const label = labelEls[id];
-      if (!label) continue;
-      const [x, y] = at;
-      const ly = Math.max(y - fig.top, last + LABEL_STEP);
-      last = ly;
-      label.style.setProperty('--ly', `${ly}px`);
-      const box = label.getBoundingClientRect();
-      const bx = (s === 'left' ? box.right : box.left) - fig.left;
-      const px = x - fig.left;
-      const py = y - fig.top;
-      lineEls[id]?.setAttribute('d', `M${bx} ${ly}H${(bx + px) / 2}L${px} ${py}`);
-      dotEls[id]?.setAttribute('cx', `${px}`);
-      dotEls[id]?.setAttribute('cy', `${py}`);
-      const el = id === open.value ? popEl() : null;
-      if (el) placePop(el, ly, box, s);
-    }
+    column({
+      points,
+      frame: fig,
+      step: LABEL_STEP,
+      edge: (box) => (s === 'left' ? box.right : box.left),
+      placed: (id, ly, box) => {
+        const el = id === open.value ? popEl() : null;
+        if (el) placePop(el, ly, box, s);
+      },
+    });
   }
 }
 
@@ -171,15 +160,6 @@ function placePop(el: HTMLElement, ly: number, label: DOMRect, s: Side) {
   el.style.setProperty('--px', `${shift}px`);
   el.style.setProperty('--nx', `${Math.max(NOTCH_MIN, label.width / 2 - NOTCH_HALF + (s === 'left' ? shift : -shift))}px`);
 }
-
-let frame = 0;
-const schedule = () => {
-  if (!frame)
-    frame = requestAnimationFrame(() => {
-      frame = 0;
-      place();
-    });
-};
 
 let follow = 0;
 /* The cards move by CSS animation, so the lines and labels are re-placed each frame for --dur-cal-grip. */
@@ -305,26 +285,15 @@ watch(
   { flush: 'pre' },
 );
 
-let resize: ResizeObserver | undefined;
-
 onMounted(() => {
-  place();
-  resize = new ResizeObserver(schedule);
-  if (figure.value) resize.observe(figure.value);
-  /* The pop-up keeps inside the window, which can narrow while the figure keeps its width. */
-  addEventListener('resize', schedule);
   document.addEventListener('keydown', onKeydown);
   document.addEventListener('click', onDocumentClick);
   document.addEventListener('focusin', onFocusIn);
-  void document.fonts?.ready.then(place);
 });
 
 onBeforeUnmount(() => {
-  resize?.disconnect();
-  cancelAnimationFrame(frame);
   cancelAnimationFrame(follow);
   clearTimeout(moving);
-  removeEventListener('resize', schedule);
   document.removeEventListener('keydown', onKeydown);
   document.removeEventListener('click', onDocumentClick);
   document.removeEventListener('focusin', onFocusIn);

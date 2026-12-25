@@ -63,6 +63,9 @@ export const game = {
   trailerYouTubeId: '_eyxoFI4F-8',
 
   trailerPoster: '/trailer/poster-1280.webp',
+  /* The Learn page's video. Null plays the trailer from `trailerStart`, where it turns to how the game plays; a video of its own starts at 0. */
+  learnVideo: null as { youTubeId: string; poster: string } | null,
+  trailerStart: 47,
   rulesUpdated: '2026-08-16' as string | null,
   copyrightFrom: 2023,
 };
@@ -88,7 +91,7 @@ export const urls: OutboundUrls = {
   rulesReference:
     'https://octothorpe-singularity-website.sfo3.cdn.digitaloceanspaces.com/v1/downloads/singularity-core-reference.pdf',
   discord: 'https://discord.com/invite/XBRfaufKsk',
-  /* A channel, not a video: the trailer and how-to-plays embed by id from game.trailerYouTubeId and videos[]. */
+  /* A channel, not a video: the trailer and how-to-plays embed by id from `game` and videos[]. */
   youtube: 'https://www.youtube.com/@octothorpegames',
   instagram: 'https://www.instagram.com/octothorpegames/',
   boardgamegeek: 'https://boardgamegeek.com/boardgame/379846/singularityexe',
@@ -100,7 +103,7 @@ export const tryRoutes: TryRoute[] = [
   {
     id: 'fullGame',
     tier: 'free',
-    route: { name: 'learn', hash: '#videos' },
+    route: { name: 'learn', hash: '#video' },
     requiresKeys: [],
     costNote: null,
     minutes: null,
@@ -109,7 +112,7 @@ export const tryRoutes: TryRoute[] = [
   {
     id: 'howToPlay',
     tier: 'free',
-    route: { name: 'learn', hash: '#videos' },
+    route: { name: 'learn', hash: '#video' },
     requiresKeys: [],
     costNote: null,
     minutes: null,
@@ -1599,6 +1602,7 @@ const unlocalised = (cardId: string) => cardId.replace(/-[A-Z]{2}$/, '');
 /** Crops of printed card faces from the setup diagram, kept apart from the real faces (`card-…` beside the bosses' own), which would replace them. */
 export const pathsCardFace = (cardId: string, width: number) => `/incursions/paths-cards/card-${cardId}-${width}.webp`;
 export const pathsInitiativeBack = (width: number) => `/incursions/paths-cards/back-paths-of-terminus-initiative-EN-${width}.webp`;
+export const pathsMutationBack = '/incursions/back-paths-of-terminus-mutation-EN-480.webp';
 /** Program art cut out of its background; art carries no locale, like `/programs/`. */
 export const pathsProgram = (cardId: string, width: number) => `/incursions/paths-programs/${unlocalised(cardId)}-${width}.webp`;
 /** Layers of the Paths setup diagram, cut to BASE_WIDTH and LAYER_WIDTH in `site/pathsBattlefield.ts`: recut both together. `layer` is 'base' or a Path's printed card ID. */
@@ -1674,6 +1678,14 @@ export const invaderArt = {
 };
 
 export type InvaderProgramArt = keyof typeof invaderArt.programs;
+
+/** The first four take the players, in order; the Hand that waits after each is four further on. This list and the two below are single files, not ladders: never pass one to `pictureSources`. */
+export const roundHands = (['TI-069X', 'TI-073X', 'TI-076X', 'TI-072X', 'TI-075X', 'TI-071X', 'TI-070X', 'TI-077X'] satisfies HandKey[]).map(
+  (key) => `/incursions/round/hand-${key}-256.webp`,
+);
+/** The first character of each starter deck, in `starterDecks` order. */
+export const roundSeats = ['SC-007C', 'SC-030C', 'SC-014C', 'SC-032C'].map((id) => `/incursions/round/seat-${id}-128.webp`);
+export const roundEyes = ['1-220', '2-240', '3-240', '5-220'].map((eye) => `/incursions/invader-eye-${eye}.webp`);
 
 /** Display order; the first boss is shown on load. */
 export const bossGroups: BossGroup[] = [

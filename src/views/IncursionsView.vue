@@ -10,6 +10,7 @@ import BandFoot from '@/components/molecules/BandFoot.vue';
 import ScrollSpyRail from '@/components/molecules/ScrollSpyRail.vue';
 import SectionBand from '@/components/molecules/SectionBand.vue';
 import EncounterCards from '@/components/organisms/EncounterCards.vue';
+import IncursionRound from '@/components/organisms/IncursionRound.vue';
 import IncursionsHero from '@/components/organisms/IncursionsHero.vue';
 import { getDoc, metaString, t } from '@/content';
 import { firstParagraph } from '@/content/excerpt';
@@ -74,6 +75,7 @@ const encounters = computed(() =>
 );
 
 const sections = computed<SectionEntry[]>(() => [
+  { id: 'round', label: t('incursions.sections.round') },
   ...encounters.value.map((encounter) => ({ id: encounter.id, label: encounter.name })),
   { id: 'mutations', label: t('incursions.sections.mutations') },
   { id: 'unlocks', label: t('incursions.sections.unlocks') },
@@ -82,7 +84,7 @@ const sections = computed<SectionEntry[]>(() => [
 
 const exits = computed(() =>
   [
-    { key: 'learn', to: to('learn', {}, { hash: '#paths' }) },
+    { key: 'learn', to: to('learn') },
     { key: 'cards', to: to('cards') },
     { key: 'story', to: to('story') },
   ]
@@ -99,6 +101,8 @@ const exits = computed(() =>
 <template>
   <div class="inc">
     <IncursionsHero>
+      <IncursionRound />
+
       <!-- #roster is a public anchor: the hero and outside links land on the first encounter through it. -->
       <div id="roster" tabindex="-1">
         <EncounterCards :encounters="encounters" />

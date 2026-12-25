@@ -38,7 +38,6 @@ useScrollFrame(() => [list.value], () => {
       <FractureBand name="rules" class="c-inv-rules__fracture" />
       <div class="c-inv-rules__text">
         <h2 id="rules-title" class="c-inv-title">{{ k('heading') }}</h2>
-        <p class="c-inv-rules__placeholder">{{ t('incursion.common.sharedRules') }}</p>
 
         <div class="c-inv-rules__bar">
           <div class="c-inv-rules__tabs" role="tablist" :aria-label="k('tabsLabel')">
@@ -129,23 +128,11 @@ useScrollFrame(() => [list.value], () => {
   margin-left: max(6cqw, 50cqw - 33rem);
 }
 
-/* TODO: replace with a link to the rules common to all Incursions once they exist. */
-.c-inv-rules__placeholder {
-  display: inline-block;
-  margin-top: 0.875rem;
-  padding: 0.3125rem 0.75rem;
-  border: 1px dashed var(--color-line-dashed);
-  border-radius: var(--radius-s);
-  font-size: 0.875rem;
-  font-style: italic;
-  color: var(--color-ink-muted);
-}
-
 .c-inv-rules__bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 1.375rem;
+  margin-top: var(--space-10);
   border-bottom: 1px solid var(--color-line);
 }
 

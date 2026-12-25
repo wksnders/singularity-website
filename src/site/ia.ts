@@ -272,7 +272,7 @@ const community: IaSection = {
 };
 
 const shortcuts: IaShortcut[] = [
-  { key: 'learn.paths', icon: 'learn', to: to('learn', {}, { hash: '#paths' }), note: true },
+  { key: 'learn.paths', icon: 'learn', to: to('learn'), note: true },
   { ...allCards, icon: 'cards' },
   { key: 'learn.printAndPlay', icon: 'print', outbound: 'printAndPlay', note: true, mobileNote: true },
   { key: 'universe.soloCoop', icon: 'players', to: to('incursions'), note: true },
@@ -313,9 +313,8 @@ const footerAll: IaGroup[] = [
   {
     key: 'footer.learn',
     items: [
-      { key: 'learn.paths', to: to('learn', {}, { hash: '#paths' }) },
+      { key: 'learn.paths', to: to('learn') },
       { key: 'learn.modes', to: to('modes') },
-      { key: 'learn.videos', to: to('learn', {}, { hash: '#videos' }) },
       { key: 'learn.reference', to: to('rules') },
       { key: 'learn.errata', to: to('soon', {}, { hash: '#errata' }) },
       { key: 'learn.competition', to: to('competition') },

@@ -216,6 +216,13 @@ const copyLabel = computed(() => t(copied.value === copyKey.value ? 'home.tryIt.
   text-decoration: none;
 }
 
+/* Large browser text on a phone: no room for the words beside the picture. */
+@media (max-width: 18em) {
+  .c-try-free {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (min-width: 45em) {
   .c-try-free {
     grid-template-columns: minmax(0, 1fr);

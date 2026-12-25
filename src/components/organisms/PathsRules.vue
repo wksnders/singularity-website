@@ -23,9 +23,7 @@ const { openIds: openCases, allOpen, onToggle: onCase, toggleAll: toggleCases } 
   <section id="rules" class="l-band--alt c-paths-rules" tabindex="-1" aria-labelledby="rules-title">
     <PathsRite :mark="mark" :left="0.55" />
     <div class="l-wrap">
-      <IncursionHead heading-id="rules-title" :heading="t('incursion.paths.rules.heading')">
-        <p class="c-paths-rules__placeholder">{{ t('incursion.common.sharedRules') }}</p>
-      </IncursionHead>
+      <IncursionHead heading-id="rules-title" :heading="t('incursion.paths.rules.heading')" />
 
       <div class="c-paths-rules__body">
         <div class="c-paths-rules__tabs" role="tablist" :aria-label="t('incursion.paths.rules.tabsLabel')">
@@ -88,17 +86,6 @@ const { openIds: openCases, allOpen, onToggle: onCase, toggleAll: toggleCases } 
   position: relative;
   z-index: var(--z-raised);
   padding-bottom: var(--band-y);
-}
-
-/* TODO: replace with a link to the rules common to all Incursions once they exist. It ships only by the owner's one-off exception; dashed so nobody mistakes it for finished copy. */
-.c-paths-rules__placeholder {
-  display: inline-block;
-  padding: 0.3rem 0.75rem;
-  border: 1px dashed var(--color-line-dashed);
-  border-radius: var(--radius-s);
-  font-size: var(--size-body-s);
-  font-style: italic;
-  color: var(--color-ink-faint);
 }
 
 .c-paths-rules__body {

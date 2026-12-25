@@ -33,11 +33,33 @@ export const MODE_TOKENS: Record<string, string> = {
 
 export const TOKEN_WIDTHS = [240, 480];
 
-export function tokenSources(name: string): { src: string; srcset: string } {
-  return {
-    src: asset(`/tokens/${name}-chit-${TOKEN_WIDTHS[0]}.webp`),
-    srcset: TOKEN_WIDTHS.map((w) => `${asset(`/tokens/${name}-chit-${w}.webp`)} ${w}w`).join(', '),
-  };
+interface TokenSources {
+  src: string;
+  srcset: string;
+}
+
+const tokenFiles = (stem: string, widths: number[]): TokenSources => ({
+  src: asset(`/tokens/${stem}-${widths[0]}.webp`),
+  srcset: widths.map((w) => `${asset(`/tokens/${stem}-${w}.webp`)} ${w}w`).join(', '),
+});
+
+export const tokenSources = (name: string): TokenSources => tokenFiles(`${name}-chit`, TOKEN_WIDTHS);
+
+export type RamFace = 'unspent' | 'spent' | 'virtual';
+
+export const ramTokenSources = (face: RamFace): TokenSources => tokenFiles(`ram-${face}`, [48, 96]);
+export const damageTokenSources = (worth: number): TokenSources => tokenFiles(`damage-${worth}`, [64, 128]);
+
+const DAMAGE_TOKENS = [5, 3, 1];
+
+/** The fewest damage tokens that make `amount`, largest first. */
+export function damageTokens(amount: number): number[] {
+  const out: number[] = [];
+  let left = amount;
+  for (const worth of DAMAGE_TOKENS) {
+    for (; left >= worth; left -= worth) out.push(worth);
+  }
+  return out;
 }
 
 export interface GuidePart {

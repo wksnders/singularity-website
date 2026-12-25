@@ -187,7 +187,7 @@ const activeRow = computed(() => (card.slug.value ? cardBySlug(card.slug.value) 
 
       <p v-if="showingFacet" class="brand__facet-note">
         {{ t(`cards.subTypeNotes.${facet}`) }}
-        <BaseLink :to="to('learn', {}, { hash: '#paths' })">{{ t('brand.learnLink') }}</BaseLink>.
+        <BaseLink :to="to('learn')">{{ t('brand.learnLink') }}</BaseLink>.
       </p>
 
       <ul class="l-grid l-grid--cards">

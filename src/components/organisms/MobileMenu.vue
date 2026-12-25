@@ -179,7 +179,7 @@ function onPanelSettled(key: string, event: TransitionEvent): void {
           <template v-if="mobileShortcuts.length">
             <MonoLabel class="c-sheet__label">{{ t('chrome.menuShortcuts') }}</MonoLabel>
             <div class="c-sheet__tiles">
-              <!-- aria-current="false": RouterLink ignores the hash, so on /learn it would mark the /learn#paths tile current. -->
+              <!-- aria-current="false": the rows below mark the current page, so RouterLink must not mark a tile as well. -->
               <BaseLink
                 v-for="item in mobileShortcuts"
                 :key="item.key"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Also the not-found route (`meta.notFound`).
+// Also the not-found route (`meta.notFound`), and any page of its own that is not written yet (`meta.soon` names its destination).
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import BaseLink from '@/components/atoms/BaseLink.vue';
@@ -11,11 +11,13 @@ import { NOT_FOUND, soonDestination } from '@/site/soon';
 import { resolveLink, to } from '@/site/links';
 
 const route = useRoute();
-const destination = computed(() => (route.meta.notFound ? NOT_FOUND : soonDestination(route.hash)));
+const destination = computed(() =>
+  route.meta.notFound ? NOT_FOUND : soonDestination(typeof route.meta.soon === 'string' ? route.meta.soon : route.hash),
+);
 const kicker = computed(() => t(`soon.kicker.${destination.value.kind}`));
 
 const title = computed(() => t(`soon.d.${destination.value.id}.title`));
-const body = computed(() => t(`soon.d.${destination.value.id}.body`));
+const body = computed(() => t(`soon.d.${destination.value.bodyOf ?? destination.value.id}.body`));
 </script>
 
 <template>

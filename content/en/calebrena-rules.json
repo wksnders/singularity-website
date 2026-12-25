@@ -186,6 +186,18 @@
     "body": "When a character exchanges their stack with the Malfactor stack, the stack they exchanged becomes the new Malfactor Stack, and the previous Malfactor Stack then becomes that character’s stack."
   },
   {
+    "id": "term-overwrite",
+    "kind": "term",
+    "title": "Overwrite",
+    "body": "An overwritten character or program is removed from the game, and may not be targeted by any programs or effects that don’t specify overwrite."
+  },
+  {
+    "id": "term-current",
+    "kind": "term",
+    "title": "Current",
+    "body": "The terms current player or current squad refer to the player or squad currently taking their turn or executing an Incursion phase."
+  },
+  {
     "id": "hand-targeting",
     "kind": "hand",
     "title": "Targeting",
@@ -214,12 +226,6 @@
     "kind": "case",
     "title": "Her squad and her stacks",
     "body": "Hands that are assigned to the same player are in a squad together. Calebrena is the only member of her squad. The Evocation and Cataclysm stacks belong to Calebrena. The Disassembly stack belongs to all active Hands. The Hand and Malfactor stacks have no owner."
-  },
-  {
-    "id": "case-choosing-targets",
-    "kind": "case",
-    "title": "Choosing her targets",
-    "body": "If a program or effect activated by Calebrena or a Hand ever allows for a choice of targets, the current player may choose any valid target."
   },
   {
     "id": "case-cycling",
@@ -256,5 +262,41 @@
     "kind": "case",
     "title": "Undead",
     "body": "Any Hands attached to Undead characters unattach when those Hands initialize."
+  },
+  {
+    "id": "case-choosing-targets",
+    "kind": "case",
+    "title": "Choosing her targets",
+    "body": "If a program or effect activated by Calebrena or a Hand ever allows for a choice of targets, the current player may choose any valid target."
+  },
+  {
+    "id": "case-cost-modification",
+    "kind": "case",
+    "title": "Program cost modification",
+    "body": "Calebrena and her Hands do not use RAM and always activate programs and reset for no cost. If a program activated by Calebrena or a Hand is modified to have increased cost, that character activates the program as normal, then loses 1 [H]. Decreasing the cost has no further effect."
+  },
+  {
+    "id": "case-activation-prevention",
+    "kind": "case",
+    "title": "Program activation prevention",
+    "body": "If a program activated by Calebrena or her Hands is prevented from being activated by cancellation or another ongoing effect, cancel the program, then overwrite the program or character that prevented its activation."
+  },
+  {
+    "id": "case-forced-swaps",
+    "kind": "case",
+    "title": "Forced swaps and deactivations",
+    "body": "Calebrena and her Hands will never deactivate once activated. Programs that force Calebrena or her Hands to swap or deactivate are canceled and have no effect."
+  },
+  {
+    "id": "case-running-out",
+    "kind": "case",
+    "title": "Running out of components",
+    "body": "If all Incursion components of a particular type are in play, ignore any effects that place more in play."
+  },
+  {
+    "id": "case-program-crashing",
+    "kind": "case",
+    "title": "Program crashing",
+    "body": "If an Incursion program would crash, return it to the bottom of its origin stack instead."
   }
 ]

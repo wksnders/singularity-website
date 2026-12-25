@@ -2,6 +2,7 @@
 import { readonly, ref } from 'vue';
 import { prefersReducedMotion, viewHeight } from '@/composables/useMediaQuery';
 import { easeCamera } from '@/site/easing';
+import { tokenPx } from '@/site/tokens';
 
 const MIN_MS = 600;
 const MAX_MS = 1600;
@@ -129,11 +130,24 @@ export async function glideToElement(el: HTMLElement, instant = false, { focus =
   return arrived;
 }
 
+const REVEAL_GAP_PX = 12;
+
+/** Moves the page just far enough to bring a box, given in window coordinates, whole on screen. A box too tall for the window keeps its top below the header. Focus stays where it is, and the move stops once `alive` is false. */
+export function revealBox(box: { top: number; bottom: number }, alive: () => boolean): void {
+  const y0 = window.scrollY;
+  const above = box.top - tokenPx('--nav-height') - REVEAL_GAP_PX;
+  const below = box.bottom + REVEAL_GAP_PX - viewHeight();
+  const by = above < 0 ? above : Math.min(above, Math.max(0, below));
+  if (Math.abs(by) >= 1) void glideTo(() => y0 + by, false, alive);
+}
+
 export const glideToTop = (): Promise<boolean> => glideTo(() => 0, false, () => true);
+
+export const twoFrames = () => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 
 /** Waits two frames first: the router starts the glide a tick after the click. */
 export async function afterGlide(): Promise<boolean> {
-  await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+  await twoFrames();
   return current;
 }
 

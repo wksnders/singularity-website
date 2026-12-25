@@ -8,7 +8,6 @@ defineProps<{ heading?: string; line?: string; headingId?: string }>();
     <slot name="line">
       <p v-if="line" class="c-inc-head__line">{{ line }}</p>
     </slot>
-    <slot />
   </div>
 </template>
 

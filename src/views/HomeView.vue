@@ -123,9 +123,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', aimLater));
           <span class="home__caption-pad">{{ t('home.zero.caption') }}</span>
         </MonoLabel>
       </HomeTrailerCast>
-      <div class="l-wrap home__center">
-        <UiButton variant="quiet" class="home__claim-link" :to="to('learn', {}, { hash: '#videos' })">{{ t('home.zero.link') }}</UiButton>
-      </div>
     </section>
 
     <section class="home__offer">
@@ -344,22 +341,6 @@ onBeforeUnmount(() => window.removeEventListener('resize', aimLater));
 
 .home__claim-part {
   display: inline-block;
-}
-
-/* The 44px target, over the dial's empty foot: padding would move the quiet button's underline. */
-.home__claim-link {
-  position: relative;
-  z-index: var(--z-raised);
-}
-
-.home__claim-link::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: max(100%, 2.75rem);
-  height: 2.75rem;
-  translate: -50% -50%;
 }
 
 /* Above the trunks that run down behind it. */

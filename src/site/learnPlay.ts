@@ -1,71 +1,85 @@
-import { getCollection, t } from '@/content';
+import { getCollection } from '@/content';
+import { glyphs } from '@/site/glyphs';
+import type { GlyphName } from '@/site/glyphs';
+import type { RuleSource } from '@/site/rules';
 
-/** The welcome before chapter 1; it has no number. */
-export const LEARN_PREAMBLE = 'what';
+/** `terms` holds the rollovers' texts, keyed by the id in `{id|words}`. */
+export type LearnChapter = 'top' | 'cards' | 'setup' | 'turn' | 'end' | 'terms';
 
-export const LEARN_CHAPTERS = ['cards', 'setup', 'turn', 'end'] as const;
-
-export type LearnChapter = typeof LEARN_PREAMBLE | (typeof LEARN_CHAPTERS)[number];
-
-export const TURN_PHASES = ['startup', 'activation', 'refresh'] as const;
-
-export type TurnPhase = (typeof TURN_PHASES)[number];
-
-export interface StepBlock {
-  /** `list` is numbered, for items that happen in order; `bullets` is for items in no particular order. */
-  kind: 'p' | 'lead' | 'item' | 'list' | 'bullets' | 'jump' | 'goal';
+export interface LearnBlock {
+  /** `lead` comes before a row's numbered lines and `item` is one of them; `list` is numbered too, inside a rollover; `example` is set apart and `note` sits last, under a rule. `targets` is the attach targets, never written in the content file. */
+  kind: 'p' | 'lead' | 'item' | 'list' | 'example' | 'note' | 'targets';
   text?: string;
-  n?: number;
   items?: string[];
-
-  steps?: string[];
 }
 
-export interface StepSource {
+export interface LearnRecord {
   id: string;
   key: string;
   chapter: LearnChapter;
-  /** Set on every turn-chapter step except its intro. */
-  phase?: TurnPhase;
-  title: string;
-  /** Leaves the title off the step's plate when the chapter heading above already says it; the phone step list and bar still use it. */
-  hideTitle?: boolean;
-  /** The step's name in the phone step list, where the title alone would repeat ("Reset a character" three times). */
-  listTitle?: string;
-  blocks: StepBlock[];
+  title?: string;
+  blocks: LearnBlock[];
 }
 
-export interface LearnStep extends StepSource {
-  /** 1-based within its chapter. */
-  index: number;
-  count: number;
-  /** 1-based; 0 in the preamble. */
-  chapterIndex: number;
+/** By chapter as well as key: `ready` is both a step and a rollover. */
+export function learnRecord(chapter: LearnChapter, key: string): LearnRecord | null {
+  const record = getCollection<LearnRecord>('learn-play').find((r) => r.chapter === chapter && r.key === key);
+  if (!record && import.meta.env.DEV) throw new Error(`[learn] no "${key}" in the ${chapter} chapter of learn-play.json`);
+  return record ?? null;
 }
 
-export const chapterNumber = (chapter: LearnChapter): number => (LEARN_CHAPTERS as readonly string[]).indexOf(chapter) + 1;
+export const learnTexts = (chapter: LearnChapter, key: string, kind: LearnBlock['kind'] = 'p'): string[] =>
+  (learnRecord(chapter, key)?.blocks ?? []).flatMap((block) => (block.kind === kind && block.text ? [block.text] : []));
 
-export function learnSteps(): LearnStep[] {
-  const sources = getCollection<StepSource>('learn-play');
-  return sources.map((source) => {
-    const siblings = sources.filter((s) => s.chapter === source.chapter);
-    return {
-      ...source,
-      index: siblings.indexOf(source) + 1,
-      count: siblings.length,
-      chapterIndex: chapterNumber(source.chapter),
-    };
-  });
+/** For a record with one text of its kind: a second would never show. */
+export function learnText(chapter: LearnChapter, key: string): string {
+  const texts = learnTexts(chapter, key);
+  if (texts.length !== 1 && import.meta.env.DEV) throw new Error(`[learn] "${key}" in the ${chapter} chapter of learn-play.json needs one paragraph, not ${texts.length}`);
+  return texts[0] ?? '';
 }
+
+/** Reads rules.json by position: moving a block in an entry used here changes what the Learn page says. */
+function ruleBlock(entry: string, index: number): RuleSource['blocks'][number] | null {
+  const block = getCollection<RuleSource>('rules').find((r) => r.id === entry)?.blocks[index];
+  if (!block && import.meta.env.DEV) throw new Error(`[learn] rules.json "${entry}" has no block ${index}`);
+  return block ?? null;
+}
+
+/** The rules reference's line already says "health" beside its symbol, so the symbol is made silent. */
+export function crashRule(): string {
+  const text = ruleBlock('crash', 0)?.text ?? '';
+  if (import.meta.env.DEV && !text.includes('[H]')) throw new Error('[learn] the crash line in rules.json moved');
+  return text.replace('[H]', '[~health]');
+}
+
+function attachTargets(): string[] {
+  /* Self, Ally, Any and Crashed Ally; the last is left out. Counted, not read, as the words are translated. */
+  const lines = ruleBlock('target-and-targeting', 3)?.items ?? [];
+  if (import.meta.env.DEV && lines.length !== 4) throw new Error('[learn] the attach target lines in rules.json moved');
+  return lines.slice(0, 3);
+}
+
+export const termBlocks = (id: string): LearnBlock[] =>
+  id === 'attach-target' ? [{ kind: 'targets', items: attachTargets() }] : (learnRecord('terms', id)?.blocks ?? []);
 
 export type InlineSegment =
   | { kind: 'text'; text: string }
   | { kind: 'bold'; text: string }
   | { kind: 'term'; id: string; text: string }
-  | { kind: 'brand'; id: string }
+  | { kind: 'brand'; id: string; silent?: boolean }
+  /** A glyph beside the words that name it, so it has no spoken word of its own. */
+  | { kind: 'glyph'; name: GlyphName; text: '' }
   | { kind: 'owed'; text: string };
 
-const INLINE = /\*\*(.+?)\*\*|\{([a-z-]+)\|([^}]+)\}|\[CMN\]|\[PLACEHOLDER\]/g;
+const INLINE = /\*\*(.+?)\*\*|\{([a-z-]+)\|([^}]+)\}|\[~?CMN\]|\[~([a-z-]+)\]|\[PLACEHOLDER\]/g;
+
+function silentGlyph(name: string): InlineSegment {
+  if (!(name in glyphs)) {
+    if (import.meta.env.DEV) throw new Error(`[learn] no glyph named "${name}"`);
+    return { kind: 'text', text: '' };
+  }
+  return { kind: 'glyph', name: name as GlyphName, text: '' };
+}
 
 /* Glyph tokens such as [RAM] stay inside text segments: CardText draws them. */
 export function inlineSegments(text: string): InlineSegment[] {
@@ -75,7 +89,9 @@ export function inlineSegments(text: string): InlineSegment[] {
     if (match.index > at) out.push({ kind: 'text', text: text.slice(at, match.index) });
     if (match[1] !== undefined) out.push({ kind: 'bold', text: match[1] });
     else if (match[2] !== undefined) out.push({ kind: 'term', id: match[2], text: match[3] });
+    else if (match[4] !== undefined) out.push(silentGlyph(match[4]));
     else if (match[0] === '[CMN]') out.push({ kind: 'brand', id: 'common' });
+    else if (match[0] === '[~CMN]') out.push({ kind: 'brand', id: 'common', silent: true });
     else out.push({ kind: 'owed', text: match[0] });
     at = match.index + match[0].length;
   }
@@ -83,39 +99,41 @@ export function inlineSegments(text: string): InlineSegment[] {
   return out;
 }
 
-export const listLabel = (step: LearnStep): string => step.listTitle ?? step.title;
-
-export interface QuickLine {
-  key: string;
-  label: string;
-  /** Set only in Start-Up and Refresh, whose steps happen in order. */
-  n?: number;
+export interface InlineRun {
+  nowrap: boolean;
+  segments: InlineSegment[];
 }
 
-export interface QuickGroup {
-  heading?: string;
-  lines: QuickLine[];
-}
+const NBSP = '\u00a0';
 
-export interface QuickPlate {
-  title: string;
-  groups: QuickGroup[];
-}
-
-const line = (key: string, n?: number): QuickLine => ({ key, label: t(`learnPlay.quick.lines.${key}`), n });
-
-export function quickReference(): QuickPlate[] {
-  return [
-    { title: t('learnPlay.quick.setup'), groups: [{ lines: ['setup', 'first', 'reveal'].map((k) => line(k)) }] },
-    {
-      title: t('learnPlay.quick.turn'),
-      groups: [
-        { heading: t('learnPlay.quick.startup'), lines: ['gain', 'ready', 'overload', 'init'].map((k, i) => line(k, i + 1)) },
-        { heading: t('learnPlay.quick.activation'), lines: ['activate', 'patchfx', 'swap1', 'reset1', 'battery'].map((k) => line(k)) },
-        { heading: t('learnPlay.quick.refresh'), lines: ['rready', 'rupdate', 'rram'].map((k, i) => line(k, i + 1)) },
-      ],
-    },
-    { title: t('learnPlay.quick.cards'), groups: [{ lines: ['brands', 'cost', 'command'].map((k) => line(k)) }] },
-    { title: t('learnPlay.quick.end'), groups: [{ lines: ['crash1', 'win'].map((k) => line(k)) }] },
-  ];
+/** Keeps a glyph on the line of the word before it: a browser can break beside an inline picture even at a no-break space. The run starts at the last ordinary space, or is the whole rollover word when one comes straight before the glyph. */
+export function inlineRuns(text: string): InlineRun[] {
+  const runs: InlineRun[] = [];
+  let open: InlineSegment[] = [];
+  const flush = () => {
+    if (open.length) runs.push({ nowrap: false, segments: open });
+    open = [];
+  };
+  for (const segment of inlineSegments(text)) {
+    const last = open[open.length - 1];
+    if (segment.kind !== 'glyph' || last?.kind !== 'text' || !last.text.endsWith(NBSP)) {
+      open.push(segment);
+      continue;
+    }
+    open.pop();
+    const kept: InlineSegment[] = [last, segment];
+    const before = open[open.length - 1];
+    if (last.text === NBSP && before?.kind === 'term') {
+      open.pop();
+      kept.unshift(before);
+    } else {
+      const cut = last.text.lastIndexOf(' ') + 1;
+      if (cut) open.push({ kind: 'text', text: last.text.slice(0, cut) });
+      kept[0] = { kind: 'text', text: last.text.slice(cut) };
+    }
+    flush();
+    runs.push({ nowrap: true, segments: kept });
+  }
+  flush();
+  return runs;
 }

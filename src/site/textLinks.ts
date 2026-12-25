@@ -1,8 +1,8 @@
-// `[phrase](target)` links inside content strings, rendered by LinkedText.vue. A target key is written into content/<locale>/*.json, so renaming one breaks those strings.
+// `[phrase](target)` links inside content strings, rendered by LinkedText.vue and, in FAQ answers, by faq.ts. A target key is written into content/<locale>/*.json, so renaming one breaks those strings.
 
 import type { RouteLocationRaw } from 'vue-router';
 import { game } from '@/data/universe';
-import { mailTo, to } from '@/site/links';
+import { mailTo, outbound, to } from '@/site/links';
 import type { ResolvedLink } from '@/site/links';
 
 interface LinkTarget {
@@ -15,10 +15,13 @@ interface LinkTarget {
 const route = (target: () => RouteLocationRaw) => (): ResolvedLink => ({ to: target(), external: false });
 
 const LINK_TARGETS: Record<string, LinkTarget> = {
-  learnPlay: { link: route(() => to('learnPlay')) },
-  learnPaths: { link: route(() => to('learn', {}, { hash: '#paths' })) },
+  learnPlay: { link: route(() => to('learn')) },
+  learnPaths: { link: route(() => to('deckBuilding')) },
   rules: { link: route(() => to('rules')) },
   pressEmail: { link: () => mailTo(game.enquiriesEmail), phrase: () => ({ email: game.enquiriesEmail }), address: true },
+  youtube: { link: () => outbound('youtube') },
+  discord: { link: () => outbound('discord') },
+  rulebook: { link: () => outbound('rulebook') },
 };
 
 export type TextSegment = { text: string; link?: ResolvedLink; address?: boolean };

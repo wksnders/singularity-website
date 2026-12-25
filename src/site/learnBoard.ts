@@ -1,10 +1,12 @@
-// Each step's board stands alone (together they are not one game), and every card on them comes from the two starter decks.
+// A board for each step of the tutorial, by the step's key; `ties` shows while the tie rollover is open. Each stands alone (together they are not one game), and every card on them comes from the two starter decks.
 
 import { characterById, programBySlug } from '@/data/universe';
 import { starterDecks } from '@/data/starterStacks';
 import type { Art, Character, Program } from '@/data/types';
 
 export type TagKey =
+  | 'character'
+  | 'theirStack'
   | 'goesFirst'
   | 'tie'
   | 'nextReveal'
@@ -56,23 +58,11 @@ export interface Board {
   lit: { ram1?: boolean; ram2?: boolean; priority?: boolean; center?: boolean; zone1?: boolean; zone2?: boolean };
 
   focus: boolean;
-  hideRam?: boolean;
   zones?: boolean;
   crashed1: Art[];
   crashed2: Art[];
   center?: Program;
   winner?: boolean;
-}
-
-export type CardView =
-  | { kind: 'types' }
-  | { kind: 'spot'; cards: SpotCard[] };
-
-export interface SpotCard {
-  card: 'shred' | 'command' | 'patch';
-  /** [left, top, right, bottom] in percent of the printed card. */
-  region?: [number, number, number, number];
-  dim?: boolean;
 }
 
 /* Each player's five stacks, left to right as drawn on the board. */
@@ -109,14 +99,7 @@ const ORA_ORA = stackCard(P2, 'overtoad', 'ora-ora');
 const DECODE = stackCard(P2, 'overtoad', 'decode');
 const IRRITANT = stackCard(P1, 'shred', 'irritant-scratch');
 
-export const learnCards = {
-  shred: P1[P1_ORDER.indexOf('shred')].character,
-  command: IRRITANT,
-  patch: stackCard(P1, 'toshiro', 'shadow-strike'),
-};
-
-const ram = (n: number, spent = 0, freshLast = false, all = false): RamToken[] =>
-  Array.from({ length: n }, (_, i) => ({ spent: i < spent, glow: all || (freshLast && i === n - 1) }));
+const ram = (n: number, spent = 0, glow = false): RamToken[] => Array.from({ length: n }, (_, i) => ({ spent: i < spent, glow }));
 
 function fresh(): Board {
   const slot = (s: { character: Character; programs: Program[] }): Slot => ({
@@ -128,11 +111,11 @@ function fresh(): Board {
   return { p1: P1.map(slot), p2: P2.map(slot), ram1: [], ram2: [], battery: false, lit: {}, focus: false, crashed1: [], crashed2: [] };
 }
 
-function revealed(stacks = true): Board {
+function revealed(): Board {
   const b = fresh();
   for (const i of [1, 2, 3]) {
     b.p1[i].up = b.p2[i].up = true;
-    b.p1[i].stackUp = b.p2[i].stackUp = stacks;
+    b.p1[i].stackUp = b.p2[i].stackUp = true;
   }
   b.battery = true;
   return b;
@@ -155,21 +138,17 @@ function swapped(): Board {
 const focus = (b: Board): Board => ((b.focus = true), b);
 
 const BOARDS: Record<string, () => Board> = {
-  what: () => {
-    const b = mid();
-    b.hideRam = true;
-    b.battery = false;
-    return b;
-  },
-  setup: () => fresh(),
-  first: () => {
+  setup: () => {
     const b = focus(fresh());
-    b.p1[1].up = b.p1[1].lit = true;
-    b.p2[3].up = b.p2[3].lit = true;
+    b.p1[2].lit = b.p1[2].stackLit = true;
+    b.p1[2].tag = 'character';
+    b.p1[2].stackTag = 'theirStack';
     return b;
   },
   lowest: () => {
-    const b = BOARDS.first();
+    const b = focus(fresh());
+    b.p1[1].up = b.p1[1].lit = true;
+    b.p2[3].up = b.p2[3].lit = true;
     b.p1[1].tag = 'goesFirst';
     b.priority = b.lit.priority = true;
     b.battery = b.batteryLit = true;
@@ -184,43 +163,21 @@ const BOARDS: Record<string, () => Board> = {
     b.p1[3].tag = b.p2[0].tag = 'nextReveal';
     return b;
   },
-  reveal: () => {
-    const b = focus(revealed(false));
-    for (const i of [1, 2, 3]) b.p1[i].lit = b.p2[i].lit = true;
-    return b;
-  },
   stacks: () => {
     const b = focus(revealed());
-    for (const i of [1, 2, 3]) b.p1[i].stackLit = b.p2[i].stackLit = true;
-    return b;
-  },
-  phases: () => revealed(),
-  gain: () => {
-    const b = focus(revealed());
-    b.ram1 = ram(3, 0, true);
-    b.lit.ram1 = true;
+    for (const i of [1, 2, 3]) b.p1[i].lit = b.p1[i].stackLit = b.p2[i].lit = b.p2[i].stackLit = true;
     return b;
   },
   ready: () => {
     const b = focus(revealed());
-    b.ram1 = ram(3, 0, false, true);
+    b.ram1 = ram(3, 0, true);
     b.lit.ram1 = true;
-    return b;
-  },
-  overload: () => {
-    const b = revealed();
-    b.ram1 = ram(3);
     return b;
   },
   init: () => {
     const b = focus(mid());
     b.ram1 = ram(3);
     for (const i of [1, 2, 3]) b.p1[i].lit = true;
-    return b;
-  },
-  actions: () => {
-    const b = focus(mid());
-    for (const i of [1, 2, 3]) b.p1[i].lit = b.p1[i].stackLit = true;
     return b;
   },
   activate: () => {
@@ -357,8 +314,6 @@ const BOARDS: Record<string, () => Board> = {
   win: () => {
     const b = revealed();
     b.zones = true;
-    b.ram1 = ram(8);
-    b.ram2 = ram(7);
     b.battery = false;
     for (const i of [1, 2]) b.p1[i].gone = b.p1[i].stackGone = true;
     for (const i of [1, 2, 3]) b.p2[i].gone = b.p2[i].stackGone = true;
@@ -371,21 +326,8 @@ const BOARDS: Record<string, () => Board> = {
   },
 };
 
-const CARD_VIEWS: Record<string, CardView> = {
-  types: { kind: 'types' },
-  brands: { kind: 'spot', cards: [{ card: 'shred', region: [3.5, 18, 17, 36] }] },
-  health: { kind: 'spot', cards: [{ card: 'shred', region: [74.5, 68.5, 99, 85.5] }] },
-  ability: { kind: 'spot', cards: [{ card: 'shred', region: [3, 76, 80, 93] }] },
-  cost: { kind: 'spot', cards: [{ card: 'command', region: [1.5, 1, 21.5, 15.5] }, { card: 'patch', region: [1, 1, 20.5, 16.5] }] },
-  effect: { kind: 'spot', cards: [{ card: 'command', region: [3.5, 82.6, 27, 87.8] }, { card: 'patch', region: [2.5, 11.5, 96.5, 31] }] },
-  brand: { kind: 'spot', cards: [{ card: 'command', region: [79, 69.5, 99, 83.5] }, { card: 'patch', region: [78.5, 77.5, 99.5, 93.5] }] },
-  command: { kind: 'spot', cards: [{ card: 'command', region: [3.5, 78.3, 25, 82.4] }, { card: 'patch', dim: true }] },
-  patch: { kind: 'spot', cards: [{ card: 'command', dim: true }, { card: 'patch', region: [3.5, 86.5, 31.5, 90.6] }] },
-};
-
 /** Steps that show a printed number (health or cost) over the art; every other step shows the art alone. */
 export const NUMBERS: Record<string, 'health' | 'cost'> = {
-  first: 'health',
   lowest: 'health',
   ties: 'health',
   crash1: 'health',
@@ -393,10 +335,7 @@ export const NUMBERS: Record<string, 'health' | 'cost'> = {
   reset1: 'cost',
 };
 
-export const cardView = (key: string): CardView | null => CARD_VIEWS[key] ?? null;
-
 export function boardFor(key: string): Board {
-  /* A step key with neither a board nor a card view is a typo in learn-play.json; say so in development rather than showing the default board. */
-  if (import.meta.env.DEV && !BOARDS[key] && !CARD_VIEWS[key]) throw new Error(`learn board: no board or card view for step "${key}"`);
+  if (import.meta.env.DEV && !BOARDS[key]) throw new Error(`learn board: no board for step "${key}"`);
   return (BOARDS[key] ?? revealed)();
 }

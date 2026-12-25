@@ -6,6 +6,7 @@ import { docHtml, getCollection, getDoc, t } from '@/content';
 import { game } from '@/data/universe';
 import { mailTo, outbound, to } from '@/site/links';
 import type { LinkSpec, ResolvedLink } from '@/site/links';
+import { LINK_MARK, linkSegments } from '@/site/textLinks';
 
 export interface FaqGroup {
   /** Public anchor for the band. Never renamed. */
@@ -18,13 +19,13 @@ export interface FaqGroup {
 export const faqGroups: FaqGroup[] = [
   { id: 'buying', exit: { outbound: 'buy' } },
   { id: 'box', exit: { to: to('cards') } },
-  { id: 'playing', exit: { to: to('learn', {}, { hash: '#paths' }) } },
+  { id: 'playing', exit: { to: to('learn') } },
   { id: 'solo', exit: { to: to('incursions') } },
   { id: 'digital', exit: { to: to('learn', {}, { hash: '#try' }) } },
   { id: 'help', exit: { to: to('learn') } },
 ];
 
-/** Keys resolve lazily on read: an eager map would freeze the locale the day a second language lands. */
+/** Keys resolve lazily on read: an eager map would freeze the locale the day a second language lands. Not textLinks.ts's table: `learnPaths` goes elsewhere there. */
 const LINK_TARGETS: Record<string, () => RouteLocationRaw | ResolvedLink> = {
   buy: () => outbound('buy'),
   /* Deliberate duplicate: contents, price and compatibility are all the store's, so those questions exit where `buy` does. */
@@ -36,9 +37,9 @@ const LINK_TARGETS: Record<string, () => RouteLocationRaw | ResolvedLink> = {
   cards: () => to('cards'),
   incursions: () => to('incursions'),
   universal: () => to('universal'),
-  learnPaths: () => to('learn', {}, { hash: '#paths' }),
+  learnPaths: () => to('learn'),
   learnModes: () => to('modes'),
-  learnVideos: () => to('learn', {}, { hash: '#videos' }),
+  learnVideos: () => outbound('youtube'),
   support: () => to('community', {}, { hash: '#support' }),
   discord: () => to('community', {}, { hash: '#discord' }),
   press: () => to('community', {}, { hash: '#press' }),
@@ -60,7 +61,7 @@ export interface FaqSource {
   id: string;
   group: string;
   question: string;
-  /** The answer, inline. Exactly one of answer / body / sourceKey. */
+  /** The answer, inline: plain text, plus `[phrase](target)` links that leave the site (textLinks.ts). Exactly one of answer / body / sourceKey. */
   answer?: string;
 
   body?: string;
@@ -112,12 +113,23 @@ function plain(html: string): string {
     .trim();
 }
 
+/** Only a target that leaves the site becomes a link: one to a page of this site has no href and shows as plain words. */
+function inlineHtml(text: string): string {
+  return linkSegments(text)
+    .map((seg) => {
+      const words = escapeHtml(seg.text);
+      const href = seg.link?.href;
+      return href ? `<a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${words}</a>` : words;
+    })
+    .join('');
+}
+
 function answerHtmlOf(source: FaqSource): string {
   /* Same statement as /community#team; two copies of the AI claim is two things to keep in step. */
   if (source.sourceKey) return `<p>${escapeHtml(t(source.sourceKey))}</p>`;
 
   if (source.body) return docHtml(getDoc(source.body));
-  return source.answer ? `<p>${escapeHtml(source.answer)}</p>` : '';
+  return source.answer ? `<p>${inlineHtml(source.answer)}</p>` : '';
 }
 
 /** Call this inside a `computed`: it reads the active locale, so a setup-time cache keeps serving the old language. */
@@ -193,6 +205,12 @@ export function assertFaqShape(entries: FaqEntry[]): void {
       console.warn(`[faq] ${where}: unknown link key "${entry.linkKey}"`);
     }
     if (!entry.keywords.length) console.warn(`[faq] ${where}: no search keywords`);
+  }
+
+  for (const source of getCollection<FaqSource>('faq')) {
+    for (const [mark, , target] of (source.answer ?? '').matchAll(LINK_MARK)) {
+      if (!linkSegments(mark)[0]?.link?.href) console.warn(`[faq] faq.json#${source.id}: "${target}" is not a target that leaves the site`);
+    }
   }
 
   const orphans = new Set(faqGroups.map((group) => group.id));

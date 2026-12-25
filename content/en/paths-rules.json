@@ -96,6 +96,18 @@
     "body": "Deactivate a friendly character that didn’t activate this turn and activate this one. It is no longer crashed, can’t activate programs this turn, and you may put any of its crashed programs back in its stack in any order."
   },
   {
+    "id": "term-overwrite",
+    "kind": "term",
+    "title": "Overwrite",
+    "body": "An overwritten character or program is removed from the game, and may not be targeted by any programs or effects that don’t specify overwrite."
+  },
+  {
+    "id": "term-current",
+    "kind": "term",
+    "title": "Current",
+    "body": "The terms current player or current squad refer to the player or squad currently taking their turn or executing an Incursion phase."
+  },
+  {
     "id": "case-crashing-a-path",
     "kind": "case",
     "title": "Crashing a Path",
@@ -142,5 +154,47 @@
     "kind": "case",
     "title": "Running out of patches",
     "body": "If every Ravenous Dead or Sealing Talisman is already attached when a program attaches another, ignore that attach effect."
+  },
+  {
+    "id": "case-copying-programs",
+    "kind": "case",
+    "title": "Players activating or copying Path programs",
+    "body": "Whenever a player effect would activate or copy a Paths of Terminus program, that player instead activates or copies their choice of Decode, Jab, End Process, or Daze Memory."
+  },
+  {
+    "id": "case-choosing-targets",
+    "kind": "case",
+    "title": "Paths choosing targets",
+    "body": "If a program activated by a Path ever allows for a choice of targets, the current player may choose any otherwise valid target for that program."
+  },
+  {
+    "id": "case-cost-modification",
+    "kind": "case",
+    "title": "Program cost modification",
+    "body": "Paths do not use RAM and always activate programs and reset for no cost. For all other purposes, Path programs have cost equal to their Tier. If a program activated by a Path is modified to have increased cost, that Path activates the program as normal, then loses 1 health. Decreasing the cost has no further effect."
+  },
+  {
+    "id": "case-activation-prevention",
+    "kind": "case",
+    "title": "Program activation prevention",
+    "body": "If a Paths of Terminus program is prevented from being activated by cancellation or another ongoing effect, cancel the program, then overwrite the program or character that prevented its activation."
+  },
+  {
+    "id": "case-forced-swaps",
+    "kind": "case",
+    "title": "Forced swaps and deactivations",
+    "body": "The Paths of Terminus will never deactivate once activated. Programs that force Paths to swap or deactivate are canceled and have no effect."
+  },
+  {
+    "id": "case-running-out",
+    "kind": "case",
+    "title": "Running out of components",
+    "body": "If all Incursion components of a particular type are in play, ignore any effects that place more in play."
+  },
+  {
+    "id": "case-program-crashing",
+    "kind": "case",
+    "title": "Program crashing",
+    "body": "If an Incursion program would crash, return it to the bottom of its origin stack instead."
   }
 ]

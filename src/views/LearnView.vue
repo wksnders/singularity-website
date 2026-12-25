@@ -1,196 +1,247 @@
 <script setup lang="ts">
-
-import { computed } from 'vue';
-import { useRoute } from 'vue-router';
-import ArtFrame from '@/components/atoms/ArtFrame.vue';
-import MonoLabel from '@/components/atoms/MonoLabel.vue';
+import { computed, ref } from 'vue';
+import BaseLink from '@/components/atoms/BaseLink.vue';
+import TextureBand from '@/components/atoms/TextureBand.vue';
 import BandFoot from '@/components/molecules/BandFoot.vue';
 import ContentCard from '@/components/molecules/ContentCard.vue';
+import LearnJumpBar from '@/components/molecules/LearnJumpBar.vue';
 import ScrollSpyRail from '@/components/molecules/ScrollSpyRail.vue';
-import SectionIndex from '@/components/molecules/SectionIndex.vue';
-import SectionBand from '@/components/molecules/SectionBand.vue';
 import TryFreeCard from '@/components/molecules/TryFreeCard.vue';
+import LearnPracticeTurn from '@/components/organisms/LearnPracticeTurn.vue';
+import LearnReader from '@/components/organisms/LearnReader.vue';
+import LearnTutorial from '@/components/organisms/LearnTutorial.vue';
 import PageHero from '@/components/organisms/PageHero.vue';
-import BaseLink from '@/components/atoms/BaseLink.vue';
+import TrailerPlayer from '@/components/organisms/TrailerPlayer.vue';
 import { t } from '@/content';
-import { learnHeroArt, modes, videos } from '@/data/universe';
+import { game, learnHeroArt } from '@/data/universe';
+import { LEARN_SECTIONS } from '@/site/learnLanding';
+import type { LearnSection, LessonChapter } from '@/site/learnLanding';
+import { learnText, learnTexts } from '@/site/learnPlay';
 import { isHidden, outbound, pictureSources, soon, to } from '@/site/links';
-import { guideLinks } from '@/site/modes';
-import { provideSections } from '@/composables/useSections';
+import { learnTexture } from '@/site/patterns';
 import type { SectionEntry } from '@/site/sections';
 
-const sections = computed<SectionEntry[]>(() => [
-  { id: 'paths', label: t('learn.sections.paths') },
-  { id: 'modes', label: t('learn.sections.modes') },
-  { id: 'videos', label: t('learn.sections.videos') },
-  { id: 'rules', label: t('learn.sections.rules') },
-  { id: 'try', label: t('learn.sections.try') },
-]);
+const LABELS: Record<LearnSection, string> = {
+  read: 'learnPlay.chapters.cards',
+  setup: 'learnPlay.chapters.setup',
+  turn: 'learnPlay.chapters.turn',
+  end: 'learnPlay.chapters.end',
+  move: 'learn.move.jump',
+  try: 'learn.try.heading',
+  rules: 'learn.sections.rules',
+};
+const sections = computed<SectionEntry[]>(() => LEARN_SECTIONS.map((id) => ({ id, label: t(LABELS[id]) })));
 
-provideSections(sections);
+const LESSONS: LessonChapter[] = ['setup', 'turn', 'end'];
+const after = (id: string): SectionEntry => sections.value[sections.value.findIndex((section) => section.id === id) + 1];
 
-const tracks = ['new', 'veteran', 'coop'] as const;
-
+const texture = learnTexture();
 const heroSources = pictureSources(learnHeroArt.src);
-/* Capped at the art's full-width height (64.3vw is 9/14), so landscape screens crop little and phones, at 72% of the screen, crop the sides. */
-const HERO_MIN_HEIGHT = 'max(min(100svh, 64.3vw), min(72svh, 155vw))';
-/* The cover-cropped art's drawn width: wider than the window wherever the hero is taller than the art's 14:9 allows; change with HERO_MIN_HEIGHT. */
-const HERO_SIZES = '(orientation: portrait) 241vw, 100vw';
+const goal = computed(() => learnText('top', 'goal'));
 
-const route = useRoute();
-const currentTrack = computed(() => route.hash.replace(/^#path-/, ''));
-
-const guides = computed(() => guideLinks());
+const video = game.learnVideo ?? { youTubeId: game.trailerYouTubeId, poster: game.trailerPoster };
+const videoStart = game.learnVideo ? 0 : game.trailerStart;
+/* The video's column: 8 of 13 shares beside the words, the full width below 60em. Change with the grid. */
+const VIDEO_SIZES = '(min-width: 76em) 630px, (min-width: 60em) 55vw, 92vw';
+const played = ref(false);
+const story = computed(() => learnTexts('top', 'story'));
 
 const rulesHub = [
-  { key: 'reference', to: to('rules') },
-  { key: 'errata', to: soon('#errata') },
-  { key: 'competition', to: to('competition') },
-  { key: 'faq', to: to('faq') },
+  { key: 'modes', title: 'ia.learn.modes.label', to: to('modes') },
+  { key: 'reference', title: 'learn.rules.reference.title', to: to('rules') },
+  { key: 'errata', title: 'learn.rules.errata.title', to: soon('#errata') },
+  { key: 'competition', title: 'learn.rules.competition.title', to: to('competition') },
+  { key: 'faq', title: 'learn.rules.faq.title', to: to('faq') },
 ] as const;
-
 </script>
 
 <template>
-  <PageHero
-    id="learn-hero"
-    :art="learnHeroArt"
-    :sources="heroSources"
-    :sizes="HERO_SIZES"
-    :min-height="HERO_MIN_HEIGHT"
-    tone="bright"
-  >
-    <h1 class="l-page-title">{{ t('learn.hero.title') }}</h1>
-    <SectionIndex :sections="sections" />
-  </PageHero>
-
-  <ScrollSpyRail :sections="sections" :hide-over-ids="['learn-hero']" />
-
-  <SectionBand id="paths" :heading="t('learn.paths.heading')">
-    <div class="l-grid l-grid--wide">
-      <div
-        v-for="track in tracks"
-        :id="`path-${track}`"
-        :key="track"
-        tabindex="-1"
-        class="learn__track"
-      >
-        <ContentCard
-          :to="to('learnPlay')"
-          :current="currentTrack === track"
-          :kicker="t(`learn.tracks.${track}.kicker`)"
-          :title="t(`learn.tracks.${track}.title`)"
-          :body="t(`learn.tracks.${track}.body`)"
-        />
+  <div class="learn" :style="texture">
+    <PageHero id="learn-hero" class="learn__hero" :art="learnHeroArt" :sources="heroSources" min-height="auto" tone="washed">
+      <div class="learn__top">
+        <div>
+          <h1 class="l-page-title learn__title">{{ t('learn.hero.title') }}</h1>
+          <p class="learn__goal">{{ goal }}</p>
+        </div>
+        <div id="video" class="learn__video" tabindex="-1">
+          <TrailerPlayer
+            :you-tube-id="video.youTubeId"
+            :poster="video.poster"
+            :start="videoStart"
+            :sizes="VIDEO_SIZES"
+            :title="t('learn.video.title')"
+            :caption="t('learn.video.title')"
+            @play="played = true"
+          />
+        </div>
+        <div v-if="played" class="learn__story">
+          <p v-for="(text, i) in story" :key="i">{{ text }}</p>
+        </div>
       </div>
-    </div>
-  </SectionBand>
+    </PageHero>
 
-  <SectionBand id="modes" class="l-band--alt l-band--line-top" :heading="t('learn.sections.modes')">
-    <div class="l-grid">
-      <component
-        :is="guides.get(mode.id) ? BaseLink : 'div'"
-        v-for="mode in modes"
-        :key="mode.id"
-        :to="guides.get(mode.id)"
-        class="l-surface learn__mode"
-        :class="{
-          'learn__mode--coop': mode.id === 'incursions',
-          'learn__mode--link': guides.get(mode.id),
-        }"
-      >
-        <h3 class="learn__mode-name">{{ mode.name }}</h3>
-        <MonoLabel tone="faint">
-          {{ mode.players || t(`learn.modes.${mode.id}.players`) }}
-        </MonoLabel>
-        <p class="learn__mode-body">{{ t(`learn.modes.${mode.id}.blurb`) }}</p>
-        <p v-if="guides.get(mode.id)" class="learn__mode-more">{{ t('learn.modes.rules') }}</p>
-      </component>
-    </div>
-    <BandFoot :to="to('incursions')" :label="t('learn.modes.exit')" />
-  </SectionBand>
+    <LearnJumpBar :sections="sections" />
+    <ScrollSpyRail :sections="sections" :hide-over-ids="['learn-hero']" />
 
-  <SectionBand id="videos" class="l-band--line-top" :heading="t('learn.videos.heading')">
-    <MonoLabel tone="faint">{{ t('learn.videos.note') }}</MonoLabel>
+    <TextureBand id="read" as="section" class="learn__band">
+      <div class="l-wrap">
+        <h2 class="learn__heading">{{ t('learn.read.heading') }}</h2>
+        <p class="learn__lead learn__lead--wide">{{ learnText('cards', 'cards') }}</p>
+        <LearnReader class="learn__block" />
+      </div>
+    </TextureBand>
 
-    <div class="l-grid l-grid--wide">
-      <BaseLink
-        v-for="video in videos"
-        :key="video.id"
-        :to="soon('#video')"
-        class="learn__video"
-      >
-        <span class="learn__video-art">
-          <ArtFrame :art="null" ratio="16 / 9" :placeholder="t('learn.videos.posterPlaceholder')" />
-          <span v-if="video.captioned" class="learn__cc">{{ t('video.captioned') }}</span>
-        </span>
-        <span class="learn__video-body">
-          <span class="learn__video-title">{{ video.title }}</span>
-          <span class="learn__video-meta">
-            {{ video.youTubeId ? video.qrSlug : t('learn.videos.idTbd') }}
-          </span>
-        </span>
-      </BaseLink>
-    </div>
+    <TextureBand v-for="id in LESSONS" :id="id" :key="id" as="section" class="learn__band learn__band--lesson">
+      <div class="l-wrap">
+        <h2 class="learn__heading">{{ t(LABELS[id]) }}</h2>
+        <p v-if="id === 'turn'" class="learn__lead">{{ learnText('turn', 'turn') }}</p>
+        <LearnTutorial class="learn__lesson" :chapter="id" :next="after(id)" />
+      </div>
+    </TextureBand>
 
-    <p class="learn__note">{{ t('learn.videos.captionNote') }}</p>
-  </SectionBand>
+    <TextureBand id="move" as="section" class="learn__band">
+      <div class="l-wrap">
+        <h2 class="learn__heading">{{ t('learn.move.heading') }}</h2>
+        <p class="learn__lead">{{ t('learn.move.lead') }}</p>
+        <LearnPracticeTurn class="learn__block" />
+      </div>
+    </TextureBand>
 
-  <SectionBand id="rules" class="l-band--alt l-band--line-top" :heading="t('learn.sections.rules')">
-    <p class="l-lede l-lede--wide">{{ t('learn.rules.lede') }}</p>
+    <section id="try" class="learn__band">
+      <div class="l-wrap">
+        <h2 class="learn__heading">{{ t('learn.try.heading') }}</h2>
+        <div class="learn__try">
+          <TryFreeCard route="tts" />
+          <TryFreeCard route="printAndPlay" />
+        </div>
+        <BandFoot v-if="!isHidden(to('story'))" :to="to('story', {}, { hash: '#chapters' })" :label="t('learn.try.exit')" />
+        <BandFoot v-else :to="to('cards')" :label="t('learn.try.cardsExit')" />
+      </div>
+    </section>
 
-    <div class="l-grid">
-      <ContentCard
-        v-for="item in rulesHub"
-        :key="item.key"
-        :to="item.to"
-        :kicker="t(`learn.rules.${item.key}.kicker`)"
-        :title="t(`learn.rules.${item.key}.title`)"
-        :body="t(`learn.rules.${item.key}.body`)"
-      />
-    </div>
+    <TextureBand id="rules" as="section" class="learn__band">
+      <div class="l-wrap">
+        <h2 class="learn__heading">{{ t('learn.sections.rules') }}</h2>
+        <div class="l-grid">
+          <ContentCard
+            v-for="item in rulesHub"
+            :key="item.key"
+            :to="item.to"
+            :title="t(item.title)"
+            :body="t(`learn.rules.${item.key}.body`)"
+          />
+        </div>
 
-    <p class="learn__note">
-      {{ t('learn.rules.booklet') }}
-      <BaseLink :link="outbound('rulebook')">{{ t('learn.rules.bookletLink') }}</BaseLink>
-      ·
-      <BaseLink :link="outbound('rulesReference')">
-        {{ t('learn.rules.referenceLink') }}
-      </BaseLink>
-    </p>
-  </SectionBand>
-
-  <SectionBand id="try" class="l-band--line-top" :heading="t('learn.try.heading')">
-    <div class="learn__try">
-      <TryFreeCard route="tts" />
-      <TryFreeCard route="printAndPlay" />
-    </div>
-    <BandFoot v-if="!isHidden(to('story'))" :to="to('story', {}, { hash: '#chapters' })" :label="t('learn.try.exit')" />
-    <BandFoot v-else :to="to('cards')" :label="t('learn.try.cardsExit')" />
-  </SectionBand>
+        <p class="learn__note">
+          {{ t('learn.rules.booklet') }}
+          <BaseLink :link="outbound('rulebook')">{{ t('learn.rules.bookletLink') }}</BaseLink>
+          ·
+          <BaseLink :link="outbound('rulesReference')">
+            {{ t('learn.rules.referenceLink') }}
+          </BaseLink>
+        </p>
+      </div>
+    </TextureBand>
+  </div>
 </template>
 
 <style>
-.learn__track {
-  display: flex;
-  scroll-margin-top: var(--scroll-offset);
+/* A rollover is laid out before it is moved inside the window. Unclipped, that one frame widens a phone's layout viewport and the page zooms out. */
+.learn {
+  overflow-x: clip;
 }
 
-.learn__track > .c-card {
-  flex: 1 1 auto;
+.learn__hero .c-hero__body {
+  padding-block: calc(var(--nav-height) + var(--space-7)) var(--space-9);
+}
+
+.learn__top {
+  display: grid;
+  gap: var(--space-7);
+  align-items: center;
+}
+
+.learn__title {
+  margin-top: 0;
+}
+
+.learn__goal,
+.learn__lead,
+.learn__story {
+  font-size: clamp(1.0625rem, 1.35vw, 1.25rem);
+  line-height: 1.5;
+}
+
+.learn__goal {
+  margin-top: var(--space-4);
+  max-width: 26rem;
+}
+
+.learn__video {
+  min-width: 0;
+}
+
+.learn__story {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 34rem;
+  color: var(--color-ink-muted);
+  animation: learn-story var(--dur-4) var(--ease-out);
+}
+
+@keyframes learn-story {
+  from {
+    opacity: 0;
+  }
+}
+
+.learn__band {
+  /* A band's texture must not reach over the band above it. */
+  --tex-top: 0rem;
+  --tex-fade: linear-gradient(#000, #000);
+
+  position: relative;
+  border-bottom: 1px solid var(--color-line);
+  padding-block: clamp(3.5rem, 8vw, 6.5rem);
+}
+
+/* An open rollover hangs past its band's foot. */
+.learn__band:has(.c-term__tip) {
+  z-index: var(--z-raised);
+}
+
+.learn__heading {
+  font-size: var(--size-h2);
+}
+
+.learn__lead {
+  margin-top: var(--space-3);
+  max-width: 34rem;
+  color: var(--color-ink-muted);
+}
+
+.learn__lead--wide {
+  max-width: none;
+}
+
+.learn__band--lesson {
+  padding-block: 2.75rem;
+}
+
+.learn__lesson {
+  margin-top: 1.1rem;
+}
+
+.learn__block,
+.learn__try,
+.learn__band > .l-wrap > .l-grid {
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
 }
 
 .learn__try {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.625rem;
-}
-
-@media (min-width: 45em) {
-  .learn__try {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--space-4);
-  }
 }
 
 .learn__note {
@@ -201,97 +252,39 @@ const rulesHub = [
   color: var(--color-ink-faint);
 }
 
-.learn__mode {
-  padding: var(--space-5);
+@media (min-width: 45em) {
+  .learn__try {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-4);
+  }
 }
 
-/* Co-op mode takes the threat edge, not a faction colour. */
-.learn__mode--coop {
-  border-bottom: 0.125rem solid var(--color-threat);
+@media (min-width: 60em) {
+  .learn__hero .c-hero__body {
+    padding-top: calc(var(--nav-height) + var(--space-10));
+  }
+
+  .learn__top {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: var(--space-5) 3.5rem;
+  }
+
+  .learn__story {
+    grid-column: 2;
+  }
+
+  .learn__band--lesson {
+    padding-block: 3.25rem 4.5rem;
+  }
+
+  .learn__lesson {
+    margin-top: var(--space-5);
+  }
 }
 
-.learn__mode-name {
-  font-family: var(--font-display);
-  font-size: var(--size-h3);
-  font-weight: 700;
-  margin-bottom: var(--space-2);
-}
-
-.learn__mode-body {
-  margin-top: var(--space-3);
-  font-size: var(--size-m);
-  line-height: 1.55;
-  color: var(--color-ink-soft);
-}
-
-.learn__mode--link {
-  display: flex;
-  flex-direction: column;
-  color: var(--color-ink);
-  transition: border-color var(--dur-2) var(--ease-out);
-}
-
-.learn__mode--link:hover {
-  border-color: rgba(var(--rgb-accent), 0.5);
-  color: var(--color-ink);
-  text-decoration: none;
-}
-
-.learn__mode-more {
-  margin-top: auto;
-  padding-top: var(--space-4);
-  font-size: var(--size-m);
-  color: var(--color-accent-text);
-}
-
-.learn__video {
-  display: block;
-  color: var(--color-ink);
-}
-
-.learn__video:hover {
-  color: var(--color-ink);
-  text-decoration: none;
-}
-
-.learn__video-art {
-  position: relative;
-  display: block;
-  border-radius: var(--radius-m);
-  overflow: hidden;
-}
-
-.learn__cc {
-  position: absolute;
-  right: var(--space-2);
-  bottom: var(--space-2);
-  padding: 0.125rem 0.375rem;
-  border-radius: 0.25rem;
-  background: rgba(var(--rgb-bg), 0.8);
-  font-family: var(--font-label);
-  font-weight: 500;
-  font-size: var(--size-label-xs);
-  letter-spacing: var(--track-label);
-  color: var(--color-ink);
-}
-
-.learn__video-body {
-  display: block;
-  padding-top: var(--space-3);
-}
-
-.learn__video-title {
-  display: block;
-  font-size: var(--size-body);
-  font-weight: 500;
-}
-
-.learn__video-meta {
-  display: block;
-  margin-top: var(--space-1);
-  font-family: var(--font-label);
-  font-weight: 500;
-  font-size: var(--size-label-s);
-  color: var(--color-ink-faint);
+@media (prefers-reduced-motion: reduce) {
+  .learn__story {
+    animation: none;
+  }
 }
 </style>

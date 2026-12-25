@@ -193,7 +193,7 @@ watch(() => route.hash, applyHash);
 
     <p class="rules__router">
       {{ t('rules.router.body') }}
-      <BaseLink class="rules__router-link" :to="to('learn', {}, { hash: '#paths' })">
+      <BaseLink class="rules__router-link" :to="to('learn')">
         {{ t('rules.router.track') }}
       </BaseLink>
       ·

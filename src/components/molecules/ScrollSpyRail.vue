@@ -1,7 +1,8 @@
 <script setup lang="ts">
 // Desktop-only: on narrower viewports the site nav, not this rail, carries section wayfinding.
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { t } from '@/content';
+import { useActiveSection } from '@/composables/useActiveSection';
 import { useMediaQuery } from '@/composables/useMediaQuery';
 import { pad } from '@/site/format';
 import type { SectionEntry } from '@/site/sections';
@@ -11,27 +12,13 @@ const FITS_QUERY = '(min-width: 94.5em)';
 
 const props = defineProps<{ sections: SectionEntry[]; hideOverIds?: string[] }>();
 
-const active = ref<string>(props.sections[0]?.id ?? '');
+const active = useActiveSection(() => props.sections.map((section) => section.id), { beforeFirst: 'first' });
 const shown = useMediaQuery(FITS_QUERY);
-
-let observer: IntersectionObserver | null = null;
 
 const over = ref(false);
 let overObserver: IntersectionObserver | null = null;
 
 onMounted(() => {
-  observer = new IntersectionObserver(
-    (entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-      if (visible) active.value = visible.target.id;
-    },
-    { rootMargin: '-30% 0px -60% 0px', threshold: 0 },
-  );
-
-  observe();
-
   const covers = (props.hideOverIds ?? []).flatMap((id) => document.getElementById(id) ?? []);
   if (covers.length) {
     over.value = true;
@@ -51,25 +38,7 @@ onMounted(() => {
   }
 });
 
-function observe(): void {
-  if (!observer) return;
-  observer.disconnect();
-  if (!props.sections.some((section) => section.id === active.value)) {
-    active.value = props.sections[0]?.id ?? '';
-  }
-  for (const section of props.sections) {
-    const el = document.getElementById(section.id);
-    if (el) observer.observe(el);
-  }
-}
-
-/* A filter that changes the list also changes which bands exist: re-observe once they have rendered. */
-watch(() => props.sections.map((section) => section.id).join(','), observe, { flush: 'post' });
-
-onBeforeUnmount(() => {
-  observer?.disconnect();
-  overObserver?.disconnect();
-});
+onBeforeUnmount(() => overObserver?.disconnect());
 
 const grouped = computed(() => props.sections.some((section) => section.group));
 

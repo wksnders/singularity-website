@@ -9,7 +9,7 @@
     "universal": "Universal — Singularity.exe",
     "story": "Story — Singularity.exe",
     "learn": "Learn to play — Singularity.exe",
-    "learnPlay": "Learn to play — Singularity.exe",
+    "deckBuilding": "Deck building — Singularity.exe",
     "news": "News — Singularity.exe",
     "community": "Community — Singularity.exe",
     "soon": "Not yet — Singularity.exe",
@@ -406,6 +406,9 @@
         "title": "That page is still being written",
         "body": "It is on the list, and it is not live yet. Here is what is open on the site today."
       },
+      "deck-building": {
+        "title": "The deck building page is being written"
+      },
       "errata": {
         "title": "The errata log is being written",
         "body": "Every change will be dated and will point at the cards and rules it touches."
@@ -529,7 +532,7 @@
     "readTheirStory": "Read their story",
     "brandJumpLabel": "Jump to their programs",
     "slotChangeAria": "Change the {slot} program, currently {name}",
-    "squadExit": "Squad building in Learn",
+    "squadExit": "Learn more about cards and how to play",
     "seedGroupLabel": "Prebuilt stacks",
     "seedInBox": "In the box",
     "seedInBook": "In the book",
@@ -733,7 +736,6 @@
       "playerCount": "{n}P",
       "expandAll": "Expand all",
       "collapseAll": "Collapse all",
-      "sharedRules": "[PLACEHOLDER — link to the rules common to all Incursions]",
       "difficulty": {
         "easier": "Makes it easier",
         "harder": "Makes it harder",
@@ -1176,9 +1178,47 @@
       "encounters": "Scroll down for details on each encounter"
     },
     "sections": {
+      "round": "How a round plays",
       "mutations": "How you tune the fight",
       "unlocks": "Take their power",
       "next": "Where next"
+    },
+    "round": {
+      "say": "{players} against",
+      "playerOne": "1 player",
+      "playerMany": "{n} players",
+      "boss": "Incursion",
+      "turn": "Player {n}’s turn",
+      "steps": {
+        "startUp": "Start-Up",
+        "activation": "Activation",
+        "refresh": "Refresh",
+        "incursion": "Incursion",
+        "end": "End of turn"
+      },
+      "play": "Play a round",
+      "pause": "Pause",
+      "resume": "Resume",
+      "again": "Play again",
+      "restart": "Restart",
+      "seat": "Go to player {n}’s turn",
+      "altOne": "A round with 1 player against {boss}: after each player’s Start-Up, Activation and Refresh phases, an Incursion phase against that player.",
+      "altMany": "A round with {n} players against {boss}: after each player’s Start-Up, Activation and Refresh phases, an Incursion phase against that player.",
+      "before": {
+        "title": "Before the first turn",
+        "modifiers": {
+          "title": "Prepare difficulty modifiers",
+          "body": "Shuffle the Architech Design deck and that Incursion’s Mutation deck and place them nearby."
+        },
+        "squads": {
+          "title": "Ready your squads",
+          "body": "Each player gains a battery, then sets up their squad normally."
+        },
+        "first": {
+          "title": "Choose who goes first",
+          "body": "That player gains the runtime priority token. Turn order proceeds clockwise."
+        }
+      }
     },
     "encounterMore": "See the full encounter",
     "encounterPrompt": {
@@ -1220,11 +1260,11 @@
     },
     "next": {
       "note": "Exits",
-      "prereq": "Learn the base game first. An Incursion assumes you already know how a skirmish works — the co-op track in Learn starts from there.",
+      "prereq": "Learn the base game first. An Incursion assumes you already know how a skirmish works.",
       "learn": {
         "kicker": "Learn",
-        "title": "The co-op track",
-        "body": "How to run an Incursion, once you know how a skirmish works."
+        "title": "Learn to play",
+        "body": "The base game, step by step."
       },
       "cards": {
         "kicker": "Card database",
@@ -1311,12 +1351,47 @@
     "hero": {
       "title": "Learn to play"
     },
+    "video": {
+      "title": "What is Singularity?"
+    },
+    "read": {
+      "heading": "How to read a card",
+      "both": "{a} and {b}",
+      "parts": {
+        "name": "Name",
+        "brands": "Brands",
+        "health": "Health",
+        "ability": "Ability",
+        "cost": "Cost",
+        "effect": "Effect",
+        "brand": "Brand",
+        "command": "Command",
+        "patch": "Patch"
+      }
+    },
+    "tutorial": {
+      "next": "Next",
+      "back": "Back"
+    },
+    "move": {
+      "heading": "Your move",
+      "jump": "Practice turn",
+      "lead": "Try to crash Snap Dragon Lily.",
+      "start": "Each of your three characters has a program on top of its stack. Click to activate one.",
+      "ram": "You have {n} RAM",
+      "ramLeft": "{n} RAM left",
+      "damage": "{n} damage. Out of {health} health.",
+      "onStack": ", on top of {name}’s stack",
+      "standing": "Still standing.",
+      "standingNext": "{program} goes to the bottom of {character}’s stack, and {next} is now on top. You have {ram} RAM left.",
+      "short": "Not enough RAM.",
+      "shortBy": "{name} costs {cost}. You have {ram}.",
+      "crashed": "Crashed."
+    },
     "sections": {
       "paths": "Pick your path",
-      "modes": "Modes of play",
       "videos": "Videos",
-      "rules": "Rules hub",
-      "try": "Ways to try"
+      "rules": "Rules hub"
     },
     "paths": {
       "heading": "Where are you starting?"
@@ -1364,9 +1439,7 @@
       "incursions": {
         "players": "1–4 players · co-op & solo",
         "blurb": "The boss acts entirely from its own cards. No human runs it."
-      },
-      "rules": "Full rules →",
-      "exit": "Read up on Incursions →"
+      }
     },
     "videos": {
       "heading": "How to play, on video",
@@ -1377,23 +1450,22 @@
     },
     "rules": {
       "lede": "When a game hinges on exactly how a card works, the answer is here — searchable, current, and linkable, so you can settle it and get back to playing.",
+      "modes": {
+        "body": "Free-for-all, 2v2 teams, Draft, Incursions"
+      },
       "reference": {
-        "kicker": "Reference",
         "title": "Rules reference",
         "body": "Every rule, in order, with worked examples for the interactions that start arguments."
       },
       "errata": {
-        "kicker": "Changelog",
         "title": "Errata & rulings",
         "body": "Every change we have made to a card, newest first."
       },
       "competition": {
-        "kicker": "Organised play",
         "title": "Competition rules",
         "body": "Want to play or host competitive Singularity? Here are the rules."
       },
       "faq": {
-        "kicker": "Everything else",
         "title": "FAQ",
         "body": "Rules, shipping, what is in the box, and how to reach us."
       },
@@ -1408,30 +1480,19 @@
     }
   },
   "learnPlay": {
-    "hero": {
-      "crumb": "Learn to play",
-      "title": "Learn to play"
-    },
-    "walkthrough": "Walkthrough",
-    "chaptersLabel": "Chapters",
-    "chapterLabel": "Chapter {n}: {name}",
     "chapters": {
-      "what": "What is Singularity.exe?",
-      "whatMarked": "What is {mark}?",
       "cards": "Cards",
       "setup": "Setup",
       "turn": "Taking a turn",
       "end": "Crashing & winning"
     },
     "phases": {
-      "label": "Turn phases",
       "startup": "Start-Up",
       "activation": "Activation",
       "refresh": "Refresh"
     },
     "step": "Step",
     "steps": "Steps",
-    "close": "Close",
     "board": {
       "player2": "Player 2",
       "player1": "Player 1 · you",
@@ -1442,6 +1503,8 @@
       "winner": "Player 1 wins"
     },
     "tags": {
+      "character": "Character",
+      "theirStack": "Their stack",
       "goesFirst": "Goes first",
       "tie": "Tie",
       "nextReveal": "Next reveal",
@@ -1457,13 +1520,6 @@
       "unattach": "Unattach",
       "fallsIn": "Falls in"
     },
-    "cards": {
-      "character": "Character",
-      "program": "Program",
-      "characterNamed": "Character · {name}",
-      "commandNamed": "Command · {name}",
-      "patchNamed": "Patch · {name}"
-    },
     "alt": {
       "faceDownCharacter": "Face-down character",
       "faceDownStack": "Face-down program stack",
@@ -1471,42 +1527,6 @@
       "health": "{n} health",
       "cost": "Cost {n}",
       "damage": "{n} damage"
-    },
-    "term": {
-      "placeholder": "[PLACEHOLDER]"
-    },
-    "quick": {
-      "title": "Quick reference",
-      "kicker": "Mid-game lookup",
-      "setup": "Setup",
-      "turn": "Your turn",
-      "startup": "1 · Start-Up, in order",
-      "activation": "2 · Activation, any order",
-      "refresh": "3 · Refresh, in order",
-      "cards": "Cards",
-      "end": "Crashing & winning",
-      "lines": {
-        "setup": "Place squads face down",
-        "first": "Determine first player",
-        "reveal": "Reveal characters and stacks",
-        "gain": "Gain max RAM",
-        "ready": "Ready max RAM",
-        "overload": "Apply overload damage",
-        "init": "Initialize characters",
-        "activate": "Activate a program",
-        "patchfx": "Use a patch effect",
-        "swap1": "Swap characters",
-        "reset1": "Reset a character",
-        "battery": "Use a battery token",
-        "rready": "Ready characters",
-        "rupdate": "Update characters",
-        "rram": "Deactivate RAM",
-        "brands": "Understanding characters",
-        "cost": "Understanding programs",
-        "command": "Commands and patches",
-        "crash1": "When a character crashes",
-        "win": "How to win"
-      }
     }
   },
   "rules": {
