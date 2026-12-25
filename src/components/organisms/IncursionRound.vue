@@ -7,14 +7,14 @@ import RoundTurn from '@/components/molecules/RoundTurn.vue';
 import { useIntersection } from '@/composables/useIntersection';
 import { UNDER_48EM, useMediaQuery, viewHeight } from '@/composables/useMediaQuery';
 import { useRoundDemo } from '@/composables/useRoundDemo';
-import { useSeen } from '@/composables/useSeen';
 import { t } from '@/content';
+import { hideBrokenArt } from '@/site/brokenArt';
 import { glideToElement } from '@/site/glide';
 import { asset, pictureSources } from '@/site/links';
 import { scaledSizes } from '@/site/pageScale';
 import { slotted } from '@/site/paths';
 import { patternUrl } from '@/site/patterns';
-import { roundArtReady, roundBosses } from '@/site/roundArt';
+import { roundBosses } from '@/site/roundArt';
 import { phaseAt, playerAt, ROUND_BOSSES, ROUND_PLAYERS, STEPS, VIEW } from '@/site/roundRing';
 import type { RoundBoss } from '@/site/roundRing';
 
@@ -27,9 +27,11 @@ const k = (key: string, params?: Record<string, string | number>) => t(`incursio
 
 const players = ref(4);
 const boss = ref<RoundBoss>('calebrena');
-/* The stylesheets' `min-width: 60em`, here and in the parts. */
+/* The stylesheets' `min-width: 60em`, here and in RoundSetup. */
 const wide = useMediaQuery('(min-width: 60em)');
 const phone = useMediaQuery(UNDER_48EM);
+/* A zoomed desktop window is as narrow as a phone, but has a mouse or keyboard to press the steps with. */
+const touch = useMediaQuery(`${UNDER_48EM} and (pointer: coarse)`);
 /* Phones with very large text, where five names on one line would run into each other. */
 const cramped = useMediaQuery('(max-width: 18em)');
 
@@ -44,10 +46,6 @@ const say = ref<HTMLElement | null>(null);
 const ring = ref<HTMLElement | null>(null);
 const turn = ref<HTMLElement | null>(null);
 
-/* An SVG's images cannot load lazily, so the drawing waits until the ring is within a window's height. */
-const near = ref(false);
-useSeen(ring, () => (near.value = true), 0, '100% 0px');
-
 const away = ref(false);
 useIntersection(ring, (entry) => (away.value = entry.intersectionRatio < LEAST_SEEN), { threshold: LEAST_SEEN });
 
@@ -55,6 +53,13 @@ function inView(): boolean {
   const box = ring.value?.getBoundingClientRect();
   if (!box) return false;
   return Math.min(box.bottom, viewHeight()) - Math.max(box.top, 0) >= box.height * LEAST_SEEN;
+}
+
+/** Resolves once the ring's pictures can be drawn, or after a while: a slow file must not hold it up. */
+async function artReady(): Promise<void> {
+  await nextTick();
+  const pictures = [...(ring.value?.querySelectorAll('img') ?? [])].map((img) => img.decode().catch(() => undefined));
+  await Promise.race([Promise.all(pictures), new Promise((resolve) => setTimeout(resolve, ART_WAIT_MS))]);
 }
 
 async function intoView(): Promise<boolean> {
@@ -68,12 +73,12 @@ async function intoView(): Promise<boolean> {
   return inView();
 }
 
-const { at, drawing, playing, label, toggle, jump } = useRoundDemo({
+const { at, passed, drawing, playing, label, toggle, jump, turnTo } = useRoundDemo({
   players,
   boss,
   away,
   intoView,
-  artReady: () => roundArtReady(boss.value, ART_WAIT_MS),
+  artReady,
 });
 
 const player = computed(() => playerAt(at.value));
@@ -81,7 +86,7 @@ const phase = computed(() => phaseAt(at.value));
 </script>
 
 <template>
-  <section id="round" class="c-round" tabindex="-1" aria-labelledby="round-title" :style="texture">
+  <section id="round" class="c-round" tabindex="-1" aria-labelledby="round-title" :style="texture" @error.capture="hideBrokenArt">
     <span class="c-round__edge" aria-hidden="true"></span>
     <div class="l-wrap c-round__layout">
       <h2 id="round-title" class="l-sr-only">{{ t('incursions.sections.round') }}</h2>
@@ -92,7 +97,7 @@ const phase = computed(() => phaseAt(at.value));
             <option v-for="n in ROUND_PLAYERS" :key="n" :value="n">{{ k(n === 1 ? 'playerOne' : 'playerMany', { n }) }}</option></select
           >{{ sentence[1] }}
         </p>
-        <div class="c-round__bosses" role="group" :aria-label="k('boss')">
+        <div class="c-round__bosses" role="group" :aria-label="k('boss')" @dragstart.prevent>
           <button
             v-for="option in bosses"
             :key="option.id"
@@ -112,15 +117,17 @@ const phase = computed(() => phaseAt(at.value));
       </div>
 
       <div ref="ring" class="c-round__ring" :style="{ aspectRatio: `${VIEW.width} / ${VIEW.height}` }">
-        <RoundRing v-if="near" :players="players" :boss="boss" :at="at" :drawing="drawing" :resting="away" @jump="jump" />
+        <RoundRing :players="players" :boss="boss" :at="at" :passed="passed" :drawing="drawing" :playing="playing" :label="label" @turn="turnTo" @toggle="toggle" />
       </div>
 
       <div ref="turn" class="c-round__turn">
         <RoundTurn
           :player="player"
           :phase="phase"
+          :passed="passed"
           :boss="roundBosses[boss]"
           :layout="wide || cramped ? 'rail' : 'line'"
+          :fixed="touch"
           :playing="playing"
           :label="label"
           @step="jump(player * STEPS + $event)"
@@ -321,7 +328,7 @@ const phase = computed(() => phaseAt(at.value));
 }
 
 .c-round__ring {
-  width: min(100%, 29rem, 100vh - 13rem);
+  width: min(100%, 29rem, max(16.5rem, 100vh - 13rem));
   margin-inline: auto;
 }
 
@@ -433,6 +440,11 @@ const phase = computed(() => phaseAt(at.value));
     border-color: Highlight;
     outline: 2px solid Highlight;
     color: var(--color-ink-bright);
+  }
+
+  .c-round .c-round__boss:focus-visible {
+    outline: 3px solid CanvasText;
+    outline-offset: 3px;
   }
 }
 </style>

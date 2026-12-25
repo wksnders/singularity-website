@@ -12,7 +12,8 @@ export function useIntersection(target: Readonly<Ref<Element | null>>, onChange:
 
   onMounted(() => {
     if (!target.value) return;
-    io = new IntersectionObserver(([entry]) => entry && onChange(entry), options);
+    /* A busy page can deliver several entries at once, oldest first. */
+    io = new IntersectionObserver((entries) => entries.forEach((entry) => io && onChange(entry)), options);
     io.observe(target.value);
   });
 

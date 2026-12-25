@@ -6,7 +6,11 @@ export const token = (name: string): string => root().getPropertyValue(name).tri
 /** --font-label 600's mean capital advance in em, for sizing a box to caps text by arithmetic: re-measure it if the face changes. */
 export const LABEL_CAPS_ADVANCE = 0.53;
 
-export const tokenMs = (name: string): number => parseFloat(token(name));
+/** Ms, for a time token: a build rewrites `400ms` as `.4s`. */
+export function tokenMs(name: string): number {
+  const value = token(name);
+  return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000);
+}
 
 /** Design px (rem × 16), for a px, rem or unitless token. */
 export function tokenDesignPx(name: string): number {

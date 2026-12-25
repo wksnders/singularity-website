@@ -7,9 +7,15 @@ import type { StrandData } from '@/site/strandGeometry';
 import { token } from '@/site/tokens';
 
 /** `data` is read once, so key the component to swap it; the scene sets `--u`, the length of one of its units. */
-const props = defineProps<{ data: StrandData }>();
+const props = defineProps<{
+  data: StrandData;
+  /** Nearer dots are drawn over further ones. Only for dots of about one size, as their size at each moment tells how near they are. */
+  deep?: boolean;
+  /** Holds the strand still where it is. */
+  held?: boolean;
+}>();
 
-/* Token names by the index a strand file stores. */
+/* Token names by the index a strand's data stores. */
 const PALETTES = ['violet', 'pink'];
 const RUNG_TINTS = ['orchid', 'pink', 'lilac', 'mauve'];
 const SPRITE = 64;
@@ -25,6 +31,7 @@ const canvas = ref<HTMLCanvasElement | null>(null);
 const still = useMediaQuery('(prefers-reduced-motion: reduce)');
 const [left, top, width, height] = props.data.box;
 const { dots, rungs } = readStrand(props.data);
+const placed = dots.map((dot) => ({ dot, place: dotAt(dot, 0) }));
 
 let context: CanvasRenderingContext2D | null = null;
 let cores: HTMLCanvasElement[] = [];
@@ -32,6 +39,9 @@ let glows: HTMLCanvasElement[] = [];
 let tints: string[] = [];
 let raf = 0;
 let onScreen = false;
+/* The motion's own clock: when it was last held, and how long it has been held in all. A strand held from the start waits at STILL_AT. */
+let heldAt = STILL_AT * 1000;
+let heldFor = 0;
 
 function sprite(centre: [number, number], stops: [number, string][]): HTMLCanvasElement {
   const tile = document.createElement('canvas');
@@ -74,8 +84,11 @@ function draw(t: number) {
     }
     context.fill();
   }
-  for (const dot of dots) {
-    const { x, y, r, alpha } = dotAt(dot, t);
+  for (const each of placed) each.place = dotAt(each.dot, t);
+  /* In place: the last frame's order is nearly right already, which keeps the sort quick. */
+  if (props.deep) placed.sort((a, b) => a.place.r - b.place.r);
+  for (const { dot, place } of placed) {
+    const { x, y, r, alpha } = place;
     if (dot.glow) {
       const reach = r + GLOW_REACH;
       context.globalAlpha = alpha * GLOW_OPACITY;
@@ -88,8 +101,8 @@ function draw(t: number) {
 
 function frame(now: number) {
   raf = 0;
-  draw(still.value ? STILL_AT : now / 1000);
-  if (onScreen && !still.value) request();
+  draw(still.value ? STILL_AT : ((props.held ? heldAt : now) - heldFor) / 1000);
+  if (onScreen && !still.value && !props.held) request();
 }
 
 function request() {
@@ -107,7 +120,9 @@ onMounted(() => {
     const dpr = Math.min(MOST_DPR, devicePixelRatio);
     el.width = Math.ceil(entry.contentRect.width * dpr);
     el.height = Math.ceil(entry.contentRect.height * dpr);
-    request();
+    /* Sizing a canvas clears it, so it is drawn again before the page is painted. */
+    cancelAnimationFrame(raf);
+    frame(performance.now());
   });
   resize.observe(el);
 });
@@ -118,6 +133,14 @@ useIntersection(canvas, (entry) => {
 }, { rootMargin: '300px 0px' });
 
 watch(still, request);
+watch(
+  () => props.held,
+  (held) => {
+    if (held) heldAt = performance.now();
+    else heldFor += performance.now() - heldAt;
+    request();
+  },
+);
 
 onBeforeUnmount(() => {
   resize?.disconnect();

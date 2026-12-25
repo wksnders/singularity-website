@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { ref } from 'vue';
+import { useIntersection } from '@/composables/useIntersection';
 import { bossWall } from '@/data/universe';
+import { hideBrokenArt } from '@/site/brokenArt';
 import { asset } from '@/site/links';
 import { pageScale } from '@/site/pageScale';
 
@@ -10,23 +12,9 @@ const bossMotion = (i: number) => ({
   animationDelay: `${-(i % 3) * 2.2}s`,
 });
 
-const hideBrokenArt = (event: Event) => {
-  (event.target as HTMLImageElement).style.visibility = 'hidden';
-};
-
 const root = ref<HTMLElement | null>(null);
 const offscreen = ref(false);
-let io: IntersectionObserver | null = null;
-
-onMounted(() => {
-  if (!('IntersectionObserver' in window) || !root.value) return;
-  io = new IntersectionObserver(([entry]) => {
-    offscreen.value = !entry.isIntersecting;
-  });
-  io.observe(root.value);
-});
-
-onBeforeUnmount(() => io?.disconnect());
+useIntersection(root, (entry) => (offscreen.value = !entry.isIntersecting));
 </script>
 
 <template>

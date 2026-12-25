@@ -1,5 +1,4 @@
-import { bosses, bossPainting, calebrenaTableArt, invaderArt, pathsInitiativeBack, pathsMutationBack, pathsOfTerminus, rogueAIs, roundEyes, roundHands } from '@/data/universe';
-import { asset } from '@/site/links';
+import { bosses, bossPainting, calebrenaTableArt, invaderArt, pathsMutationBack, pathsOfTerminus, rogueAIs } from '@/data/universe';
 import type { RoundBoss } from '@/site/roundRing';
 
 const painting = (bossId: string) => {
@@ -15,31 +14,21 @@ interface RoundBossArt {
   brand: string | null;
   painting: string;
   mutationBack: string;
-  /** Everything the ring itself draws for this Incursion: a picture left out can arrive after its strike has begun. */
-  drawn: string[];
 }
 
-function bossArt(id: RoundBoss, bossId: string, mutationBack: string, drawn: string[]): RoundBossArt {
+function bossArt(id: RoundBoss, bossId: string, mutationBack: string): RoundBossArt {
   const ai = rogueAIs.find((r) => r.id === id);
-  const brand = ai?.brand ?? null;
-  return { name: ai?.name ?? id, brand, painting: painting(bossId), mutationBack, drawn: [...(brand ? [brand] : []), ...drawn] };
+  return { name: ai?.name ?? id, brand: ai?.brand ?? null, painting: painting(bossId), mutationBack };
 }
 
 export const roundBosses: Record<RoundBoss, RoundBossArt> = {
-  'paths-of-terminus': bossArt('paths-of-terminus', 'xr-81', pathsMutationBack, [
-    ...roundPaths.map((path) => path.painting),
-    pathsInitiativeBack(256),
-  ]),
-  calebrena: bossArt('calebrena', 'calebrena-world-builder', calebrenaTableArt.mutationBack, [painting('calebrena-world-builder'), ...roundHands]),
-  invader: bossArt('invader', 'invader', invaderArt.backs.mutation, [painting('invader'), ...roundEyes]),
+  'paths-of-terminus': bossArt('paths-of-terminus', 'xr-81', pathsMutationBack),
+  calebrena: bossArt('calebrena', 'calebrena-world-builder', calebrenaTableArt.mutationBack),
+  invader: bossArt('invader', 'invader', invaderArt.backs.mutation),
 };
 
-/** Resolves once an Incursion's art is ready to draw, or after `limit` ms: a slow file must not hold the ring up. */
-export async function roundArtReady(boss: RoundBoss, limit: number): Promise<void> {
-  const images = roundBosses[boss].drawn.map((path) => {
-    const img = new Image();
-    img.src = asset(path);
-    return img.decode().catch(() => undefined);
-  });
-  await Promise.race([Promise.all(images), new Promise((resolve) => setTimeout(resolve, limit))]);
-}
+/** The same wherever the ring shows a painting, so a drawn card reuses the file already on the table. */
+export const PAINTING_SIZES = '190px';
+
+/** Whose Initiative card each player sees drawn, as indexes into `roundPaths`. */
+export const DRAWN = [3, 0, 2, 1];

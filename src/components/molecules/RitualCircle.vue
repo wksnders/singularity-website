@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** carved: cut into the slate (a dark groove with a faint lit lip) instead of drawn in threat light. */
+/** carved: cut into the slate (a dark groove with a faint lit lip) instead of drawn in threat light. A caller that draws it small sets `--ritual-*`, for fewer and heavier marks. */
 defineProps<{ carved?: boolean }>();
 </script>
 
@@ -35,14 +35,15 @@ defineProps<{ carved?: boolean }>();
 }
 
 .c-ritual-circle__ticks {
-  stroke-width: 14;
-  stroke-dasharray: 1.2 9.8;
-  stroke-opacity: 0.7;
+  stroke-width: var(--ritual-ticks-width, 14);
+  stroke-dasharray: var(--ritual-ticks-dash, 1.2 9.8);
+  stroke-opacity: var(--ritual-ticks-opacity, 0.7);
 }
 
 .c-ritual-circle__points {
-  fill: rgba(var(--rgb-threat), 0.5);
-  stroke: none;
+  fill: var(--ritual-points-tint, rgba(var(--rgb-threat), 0.5));
+  stroke: var(--ritual-points-tint, none);
+  stroke-width: var(--ritual-points-width, 0);
 }
 .c-ritual-circle--carved {
   stroke: rgba(var(--rgb-shade), 0.85);

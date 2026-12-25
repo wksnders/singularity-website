@@ -1,6 +1,6 @@
 import { easeInOut } from '@/site/easing';
 
-/* The strand files are generated together with invader*.json beside them and the drawings in assets/invader: moving one by hand parts it from the rest. */
+/* The files in data/strands are generated together with data/invader*.json and the drawings in assets/invader: moving one by hand parts it from the rest. */
 export interface StrandData {
   /** x, y, width, height of everything the strand draws at any time. */
   box: number[];
@@ -62,6 +62,24 @@ export function readStrand(data: StrandData): { dots: StrandDot[]; rungs: Strand
       x, y, cos: Math.cos(angle / 1000), sin: Math.sin(angle / 1000), opacity: opacity / 100, left, width,
       delay: delay / 100, tint, alpha: alpha / 100, step: step / 10,
     });
+  }
+  return { dots, rungs };
+}
+
+/** A double helix along the line `at` draws, 0 to 1, with a rung every `rung` steps and thinning by `taper` on the way. It writes the fields `readStrand` reads, in the same order and scales. */
+export function helix({ steps, turns, reach, size, rung, taper = 0 }: { steps: number; turns: number; reach: number; size: number; rung: number; taper?: number }, at: (share: number) => [x: number, y: number]) {
+  const dots: number[] = [];
+  const rungs: number[] = [];
+  for (let i = 0; i < steps; i++) {
+    const share = i / steps;
+    const [x, y] = at(share);
+    const [ahead, below] = at(share + 0.001);
+    const place = [x, y, (Math.atan2(below - y, ahead - x) + Math.PI / 2) * 1000];
+    const out = reach * (1 - taper * share);
+    /* In a breath a dot crosses and comes back, so its delay says where round the helix it is. */
+    const delay = share * turns * BREATH_LENGTH;
+    for (const side of [0, 1]) dots.push(...place, 100, -out, 2 * out, size * (1 - taper * share), (delay + (side * BREATH_LENGTH) / 2) * 100, side * 2);
+    if (i % rung === 0) rungs.push(...place, 60, -out, 2 * out, delay * 100, 0, 70, 30);
   }
   return { dots, rungs };
 }

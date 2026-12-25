@@ -5,6 +5,7 @@ import { router } from '@/router';
 import { jumpTo, siteScrolling } from '@/site/glide';
 import { pageScale } from '@/site/pageScale';
 import { asset, to } from '@/site/links';
+import { tokenMs } from '@/site/tokens';
 import edgeDown from '@/assets/masks/pixel-edge-down.svg?url';
 import edgeLeft from '@/assets/masks/pixel-edge-left.svg?url';
 import { verticalGradient } from './canvas';
@@ -66,7 +67,7 @@ const DECODE_CAP_MS = 1500;
 /** Device px per canvas, at most. */
 const CANVAS_AREA_CAP = 2560 * 1600;
 /** Ms: entrance.css's --dur-2 fade, plus a frame. */
-const fadeMs = () => (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dur-2')) || 200) + 20;
+const fadeMs = () => tokenMs('--dur-2') + 20;
 
 type Rect = [number, number, number, number];
 interface Place {

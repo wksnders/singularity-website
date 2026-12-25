@@ -1679,8 +1679,8 @@ export const invaderArt = {
 
 export type InvaderProgramArt = keyof typeof invaderArt.programs;
 
-/** The first four take the players, in order; the Hand that waits after each is four further on. This list and the two below are single files, not ladders: never pass one to `pictureSources`. */
-export const roundHands = (['TI-069X', 'TI-073X', 'TI-076X', 'TI-072X', 'TI-075X', 'TI-071X', 'TI-070X', 'TI-077X'] satisfies HandKey[]).map(
+/** The four Hands take the players, in order. This list and the two below are single files, not ladders: never pass one to `pictureSources`. */
+export const roundHands = (['TI-069X', 'TI-073X', 'TI-076X', 'TI-072X'] satisfies HandKey[]).map(
   (key) => `/incursions/round/hand-${key}-256.webp`,
 );
 /** The first character of each starter deck, in `starterDecks` order. */

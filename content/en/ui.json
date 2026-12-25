@@ -1189,6 +1189,7 @@
       "playerMany": "{n} players",
       "boss": "Incursion",
       "turn": "Player {n}’s turn",
+      "learn": "How a turn works",
       "steps": {
         "startUp": "Start-Up",
         "activation": "Activation",

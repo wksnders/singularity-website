@@ -261,14 +261,10 @@
   --color-round-dot: #1f101f;
   --color-round-incursion: #f0648f;
   /* What each does to a player. */
-  --color-round-rite-lit: #ffb3c9;
   --color-round-blow: #ff7fa3;
-  --color-round-cage: #ffb0f1;
   --color-round-flesh: #8a34c4;
   --color-round-flesh-shade: #2b0b4a;
   --color-round-stain: #7a1fd0;
-  --color-round-struck-rim: #c874ff;
-  --color-round-struck-stroke: #a04fe0;
   /* The panel's cut edge: its depth, and half its raised tab's width. */
   --round-cut: 1rem;
   --round-cut-phone: 0.75rem;
@@ -448,36 +444,28 @@
   --dur-inv-zoom: 700ms;
   --dur-inv-lift: 450ms;
   --dur-inv-lift-gap: 140ms;
-  /* The ring's play-through, read by script: a quiet step, then each Incursion's phase, which must outlast its strike below. The last three are one turn of each halo. */
-  --dur-round-quiet: 700ms;
+  /* The ring's play-through, read by script: a quiet step, Activation, then each Incursion's phase, which must outlast its strike below. */
+  --dur-round-quiet: 400ms;
+  --dur-round-activation: 1500ms;
   --dur-round-paths: 3000ms;
   --dur-round-calebrena: 2500ms;
   --dur-round-invader: 2600ms;
-  --dur-round-rite-turn: 120s;
-  --dur-round-wheel-turn: 60s;
-  --dur-round-helix-turn: 90s;
-  /* Paths' strike, waits counted from its start: the card, the squad left out, the two blows and the seal. */
+  /* One turn of Paths' circle and of Calebrena's blocks. */
+  --dur-round-halo-turn: 120s;
+  --dur-round-cubes-turn: 60s;
+  /* Paths' strike: the card, the squad left out, the two blows and the seal. Waits count from the strike's start, except blow-land, which counts from its blow's. */
   --dur-round-card: 2700ms;
-  --dur-round-card-wait: 600ms;
   --dur-round-squad-wait: 900ms;
   --dur-round-blow: 600ms;
   --dur-round-blow-first: 1250ms;
   --dur-round-blow-second: 1750ms;
   --dur-round-blow-land: 150ms;
   --dur-round-seal-wait: 1900ms;
-  /* Calebrena's: the Hand, its cage and the next Hand. */
+  /* Calebrena's lattice and Invader's strands growing (his stain waits for them), and her Hand's grip. */
+  --dur-round-grow: 900ms;
   --dur-round-grip: 750ms;
-  --dur-round-cage: 600ms;
-  --dur-round-cage-wait: 550ms;
-  --dur-round-bars-wait: 600ms;
-  --dur-round-next-wait: 1400ms;
-  /* Invader's: the strands (the dot step is for each hundredth of a strand's length), the hold they take, the growths and the eye. */
-  --dur-round-dot-step: 10ms;
-  --dur-round-strand-step: 140ms;
-  --dur-round-hold-wait: 1200ms;
-  --dur-round-strokes-wait: 1300ms;
+  /* Invader's stain, growths and eye. */
   --dur-round-stain: 700ms;
-  --dur-round-writhe: 1400ms;
   --dur-round-growth: 600ms;
   --dur-round-growth-wait: 1050ms;
   --dur-round-growth-step: 60ms;

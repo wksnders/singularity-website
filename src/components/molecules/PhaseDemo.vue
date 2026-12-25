@@ -65,7 +65,7 @@ async function restart() {
   <div class="c-phase-demo__controls">
     <div class="c-phase-demo__buttons">
       <UiButton ref="toggleBtn" class="c-phase-demo__button" @click="emit('toggle')">
-        <span class="c-phase-demo__glyph" aria-hidden="true">{{ playing ? '❚❚' : '▶' }}</span>
+        <span class="c-phase-demo__glyph" aria-hidden="true">{{ playing ? '❚❚' : '▶\uFE0E' }}</span>
         {{ label }}
       </UiButton>
       <UiButton v-if="paused" variant="text" class="c-phase-demo__button" @click="restart">
