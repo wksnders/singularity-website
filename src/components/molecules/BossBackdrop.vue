@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import { useIntersection } from '@/composables/useIntersection';
 import { bossWall } from '@/data/universe';
+import { vHoldIdle } from '@/directives/holdIdle';
 import { hideBrokenArt } from '@/site/brokenArt';
 import { asset } from '@/site/links';
 import { pageScale } from '@/site/pageScale';
@@ -21,7 +22,7 @@ useIntersection(root, (entry) => (offscreen.value = !entry.isIntersecting));
   <div ref="root" class="c-boss-backdrop" :class="{ 'is-offscreen': offscreen }" aria-hidden="true">
     <div class="c-boss-backdrop__wall">
       <!-- Two identical sets: the track scrolls by one set's width and loops seamlessly. -->
-      <div class="c-boss-backdrop__track">
+      <div v-hold-idle class="c-boss-backdrop__track">
         <div v-for="set in 2" :key="set" class="c-boss-backdrop__set">
           <span v-for="(src, i) in bossWall" :key="src" class="c-boss-backdrop__boss" :style="bossMotion(i)">
             <img :src="asset(src)" alt="" loading="lazy" decoding="async" @error="hideBrokenArt" />
@@ -58,6 +59,7 @@ useIntersection(root, (entry) => (offscreen.value = !entry.isIntersecting));
   width: 200%;
   display: flex;
   animation: c-boss-backdrop-scroll 420s linear infinite;
+  animation-play-state: var(--play-idle);
 }
 
 /* The trailing padding stands in for the gap between the two sets, so each set is exactly half the track. */
@@ -79,6 +81,7 @@ useIntersection(root, (entry) => (offscreen.value = !entry.isIntersecting));
   /* Also the reduced-motion pose: base.css cuts the float back to this. */
   transform: translateY(var(--boss-dy));
   animation: c-boss-backdrop-float 26s ease-in-out infinite alternate;
+  animation-play-state: var(--play-idle);
 }
 
 .c-boss-backdrop__boss img {

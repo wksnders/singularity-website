@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import type { RouteLocationRaw } from 'vue-router';
 import BaseLink from '@/components/atoms/BaseLink.vue';
 import TextureBand from '@/components/atoms/TextureBand.vue';
@@ -6,24 +7,29 @@ import TextureBand from '@/components/atoms/TextureBand.vue';
 export interface JumpLink {
   key: string;
   name: string;
-  detail: string;
+  detail?: string;
   to: RouteLocationRaw;
   /** Links off the page. */
   out?: boolean;
+  /** Sits at the far end of the row, as a link off the page does. */
+  apart?: boolean;
 }
 
-defineProps<{ links: JumpLink[]; label: string }>();
+const props = defineProps<{ links: JumpLink[]; label: string }>();
+const plain = computed(() => props.links.every((link) => !link.detail));
 </script>
 
 <template>
   <TextureBand class="c-modes-jump">
-    <nav class="c-modes-jump__row l-wrap" :aria-label="label">
+    <nav class="c-modes-jump__row l-wrap" :class="{ 'c-modes-jump__row--plain': plain }" :aria-label="label">
+      <!-- aria-current is written out: RouterLink ignores the hash and would mark every link to a place on this page. -->
       <BaseLink
         v-for="link in links"
         :key="link.key"
         :to="link.to"
         class="c-modes-jump__link"
-        :class="{ 'c-modes-jump__link--out': link.out }"
+        :class="{ 'c-modes-jump__link--out': link.out || link.apart }"
+        aria-current="false"
       >
         <span class="c-modes-jump__name">{{ link.name }}</span>
         <span class="c-modes-jump__detail"
@@ -66,6 +72,17 @@ defineProps<{ links: JumpLink[]; label: string }>();
 
 .c-modes-jump__link--out {
   margin-left: auto;
+}
+
+/* Narrow enough that the Learn page's seven names fit one row from 72em; below that the row can wrap, so nothing is pushed to its end. */
+.c-modes-jump__row--plain .c-modes-jump__link {
+  padding-inline: 1.1rem;
+}
+
+@media (max-width: 71.99em) {
+  .c-modes-jump__row--plain .c-modes-jump__link--out {
+    margin-left: 0;
+  }
 }
 
 .c-modes-jump__name {
@@ -131,6 +148,24 @@ defineProps<{ links: JumpLink[]; label: string }>();
 
   .c-modes-jump__detail {
     font-size: var(--size-s);
+  }
+
+  .c-modes-jump__row--plain .c-modes-jump__link {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+
+  .c-modes-jump__row--plain .c-modes-jump__link:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Large browser text on a phone: two names do not fit side by side. */
+@media (max-width: 18em) {
+  .c-modes-jump__row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

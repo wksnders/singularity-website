@@ -1,4 +1,4 @@
-/* One part of a card is always chosen, and another can show in its place while it is pointed at or its name is focused. */
+/* The part of a card that is chosen, if any yet, and another that shows in its place while it is pointed at or its name is focused. */
 import { computed, ref } from 'vue';
 import type { Ref } from 'vue';
 import type { TermState } from '@/components/molecules/LearnTerm.vue';
@@ -6,8 +6,8 @@ import { slotOf } from '@/site/learnReader';
 import type { PartId, PartSlot } from '@/site/learnReader';
 
 /** `names` are the parts in the order they are read, `els` their buttons, and `words` the box of sentences. */
-export function useKeptPart(names: PartId[], first: PartSlot, els: Partial<Record<PartId, HTMLElement>>, words: Ref<HTMLElement | null>) {
-  const kept = ref(first);
+export function useKeptPart(names: PartId[], first: PartSlot | null, els: Partial<Record<PartId, HTMLElement>>, words: Ref<HTMLElement | null>) {
+  const kept = ref<PartSlot | null>(first);
   const peek = ref<PartSlot | null>(null);
   const focused = ref<PartId | null>(null);
   const shown = computed(() => peek.value ?? kept.value);
@@ -15,15 +15,18 @@ export function useKeptPart(names: PartId[], first: PartSlot, els: Partial<Recor
   let held = false;
 
   /* The names are one Tab stop, with arrow keys between them, so that Tab goes from a name into its own sentence and not on to the next name. */
-  const stop = computed(() => focused.value ?? names.find((id) => slotOf(id) === kept.value));
+  const stop = computed(() => focused.value ?? names.find((id) => slotOf(id) === kept.value) ?? names[0]);
 
   function pick(slot: PartSlot): void {
     kept.value = slot;
     peek.value = null;
   }
 
+  /* Nor may it hide a word the keyboard is on. Not plain :focus: a word pressed by mouse keeps that, and pointing must still work. */
+  const reading = () => held || Boolean(words.value?.querySelector(':focus-visible'));
+
   function enter(event: PointerEvent, slot: PartSlot): void {
-    if (event.pointerType === 'mouse' && !held) peek.value = slot;
+    if (event.pointerType === 'mouse' && !reading()) peek.value = slot;
   }
 
   function leave(slot: PartSlot): void {
@@ -35,12 +38,12 @@ export function useKeptPart(names: PartId[], first: PartSlot, els: Partial<Recor
     peek.value = slotOf(id);
   }
 
-  /* Focus can go from a name into a sentence that is only peeked at, so that part is kept, or the focus would land on something hidden. */
+  /* Focus can go from a name into a sentence that is only peeked at, whether by that name or by the pointer, so the part showing is kept, or the focus would land on something hidden. */
   function blur(event: FocusEvent, id: PartId): void {
     if (focused.value === id) focused.value = null;
-    if (peek.value !== slotOf(id)) return;
-    if (words.value?.contains(event.relatedTarget as Node | null)) kept.value = slotOf(id);
-    peek.value = null;
+    const inside = words.value?.contains(event.relatedTarget as Node | null);
+    if (inside) kept.value = shown.value;
+    if (inside || peek.value === slotOf(id)) peek.value = null;
   }
 
   function move(event: KeyboardEvent, id: PartId): void {

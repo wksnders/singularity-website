@@ -43,7 +43,7 @@ function ariaCurrent(section: IaSection): 'page' | 'true' | undefined {
 const header = ref<HTMLElement | null>(null);
 
 /** In ms; `settle` is how long a chevron click can't shut a menu that hover just opened. */
-const HOVER = { open: 300, swap: 120, close: 300, settle: 500 };
+const HOVER = { open: 400, swap: 120, close: 300, settle: 500 };
 let hoverTimer = 0;
 let hoverOpenedAt = -Infinity;
 let entered: string | null = null;
@@ -210,6 +210,8 @@ const intro = computed(() => (onHome.value ? heroIntro.value : null));
       </button>
     </div>
   </header>
+  <!-- Outside the header, whose transform would size a fixed child to the bar. -->
+  <div class="c-nav-dim" :class="{ 'is-on': megaOpen !== null }" aria-hidden="true"></div>
 </template>
 
 <style>
@@ -270,6 +272,27 @@ const intro = computed(() => (onHome.value ? heroIntro.value : null));
 
 .c-nav.is-hidden {
   transform: translateY(-100%);
+}
+
+/* Covers the page even while unseen, so it must never take the pointer. */
+.c-nav-dim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dim);
+  pointer-events: none;
+  background: rgba(var(--rgb-bg), 0.35);
+  opacity: 0;
+  transition: opacity var(--dur-3) var(--ease-out);
+}
+
+.c-nav-dim.is-on {
+  opacity: 1;
+}
+
+@media print {
+  .c-nav-dim {
+    display: none;
+  }
 }
 
 .c-nav__links,

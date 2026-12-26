@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, useId } from 'vue';
+import { onBeforeUnmount, onMounted, ref, useId, watch } from 'vue';
 import LightningBolts from '@/components/atoms/LightningBolts.vue';
+import { pageHeld } from '@/composables/useChrome';
 import { prefersReducedMotion, viewHeight } from '@/composables/useMediaQuery';
 import { useScrollFrame } from '@/composables/useScrollFrame';
 import wires from '@/data/invaderWires.json';
@@ -40,7 +41,7 @@ function read() {
   const now = performance.now();
   plan = planStrikes(
     plan,
-    { now, position: 1 - (box.top + box.height / 2) / height, onScreen: !document.hidden && box.bottom > 0 && box.top < height, places: wires.strikes.length },
+    { now, position: 1 - (box.top + box.height / 2) / height, onScreen: !document.hidden && !pageHeld.value && box.bottom > 0 && box.top < height, places: wires.strikes.length },
     Math.random,
   );
   for (const volley of plan.volleys) later(volley.delayMs, () => strike(volley.places));
@@ -51,6 +52,7 @@ function read() {
 
 const { request } = useScrollFrame(() => [root.value?.ownerSVGElement], read);
 onMounted(() => document.addEventListener('visibilitychange', request));
+watch(pageHeld, request);
 
 onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', request);

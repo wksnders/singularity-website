@@ -1,15 +1,16 @@
 <script setup lang="ts">
 /* The texture masks in --learn-common, which the page must set. */
-withDefaults(defineProps<{ as?: string; tabbed?: boolean; sheen?: boolean }>(), {
+withDefaults(defineProps<{ as?: string; tabbed?: boolean; sheen?: boolean; textured?: boolean }>(), {
   as: 'div',
   tabbed: true,
   sheen: false,
+  textured: true,
 });
 </script>
 
 <template>
   <component :is="as" class="c-plate" :class="{ 'c-plate--untabbed': !tabbed, 'c-plate--sheen': sheen }">
-    <span class="c-plate__texture" aria-hidden="true" />
+    <span v-if="textured" class="c-plate__texture" aria-hidden="true" />
     <slot />
   </component>
 </template>
@@ -17,7 +18,7 @@ withDefaults(defineProps<{ as?: string; tabbed?: boolean; sheen?: boolean }>(), 
 <style>
 .c-plate {
   --chamfer: 0.875rem;
-  --tab-width: 9.375rem;
+  --tab-width: min(9.375rem, 100% - 2 * var(--tab-left));
   --tab-depth: 1rem;
   --tab-left: 1.125rem;
   --plate: polygon(
@@ -57,18 +58,18 @@ withDefaults(defineProps<{ as?: string; tabbed?: boolean; sheen?: boolean }>(), 
 .c-plate::before {
   inset: 0;
   z-index: -4;
-  background: rgba(var(--rgb-accent-text), 0.38);
+  background: var(--plate-edge, rgba(var(--rgb-accent-text), 0.38));
 }
 
 .c-plate::after {
   z-index: -3;
-  background: var(--color-hardware);
+  background: var(--plate-fill, var(--color-hardware));
 }
 
 .c-plate--sheen::after {
   background:
     linear-gradient(to bottom, rgba(var(--rgb-accent-text), 0.1), rgba(var(--rgb-accent-text), 0)) top / 100% 1.875rem no-repeat,
-    var(--color-hardware);
+    var(--plate-fill, var(--color-hardware));
 }
 
 .c-plate__texture {

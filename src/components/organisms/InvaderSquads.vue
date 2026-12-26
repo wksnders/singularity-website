@@ -7,6 +7,7 @@ import SquadWires from '@/components/molecules/SquadWires.vue';
 import { t } from '@/content';
 import { SQUAD_CAST, SQUAD_PATCH } from '@/data/invaderPage';
 import { FIGURE_HEIGHT_AT_960, invaderArt } from '@/data/universe';
+import { vHoldIdle } from '@/directives/holdIdle';
 import { pictureSources } from '@/site/links';
 
 const k = (key: string) => t(`incursion.invader.squads.${key}`);
@@ -43,7 +44,7 @@ const banner = (side: 'left' | 'right') => ({ src: invaderArt.banners[side], alt
       <div class="c-inv-squads__scene" aria-hidden="true">
         <ArtFracture class="c-inv-squads__fracture" name="squads" />
         <svg class="c-inv-squads__layer" :viewBox="VIEW"><SquadWires /></svg>
-        <div v-if="SQUAD_PATCH" class="c-inv-squads__patch">
+        <div v-if="SQUAD_PATCH" v-hold-idle class="c-inv-squads__patch">
           <div class="c-inv-squads__card">
             <ArtFrame :art="{ ...SQUAD_PATCH, alt: '' }" ratio="420 / 572" fit="contain" :sources="pictureSources(SQUAD_PATCH.src)" sizes="(max-width: 47.99em) 20vw, 10vw" />
           </div>
@@ -213,11 +214,13 @@ const banner = (side: 'left' | 'right') => ({ src: invaderArt.banners[side], alt
   top: 0;
   width: calc(112 * var(--u));
   animation: c-inv-squads-send var(--dur-inv-patch) linear infinite;
+  animation-play-state: var(--play-idle);
 }
 
 .c-inv-squads__card {
   filter: drop-shadow(0 0 0.625rem rgba(var(--rgb-invader-wire-left), 0.55)) drop-shadow(0 0.5rem 0.625rem rgba(var(--rgb-shade), 0.7));
   animation: c-inv-squads-shake var(--dur-inv-patch) linear infinite;
+  animation-play-state: var(--play-idle);
 }
 
 .c-inv-squads__cost {
@@ -226,6 +229,7 @@ const banner = (side: 'left' | 'right') => ({ src: invaderArt.banners[side], alt
   top: 0.625rem;
   translate: -50% 0;
   animation: c-inv-squads-cost var(--dur-inv-patch) ease-out infinite;
+  animation-play-state: var(--play-idle);
 }
 
 @keyframes c-inv-squads-send {

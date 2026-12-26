@@ -11,6 +11,7 @@ import InvaderSpecimens from '@/components/organisms/InvaderSpecimens.vue';
 import InvaderSquads from '@/components/organisms/InvaderSquads.vue';
 import InvaderStory from '@/components/organisms/InvaderStory.vue';
 import { provideWarmArt } from '@/composables/useWarmArt';
+import { holdSection } from '@/directives/holdIdle';
 
 defineProps<{ aiId: string; mark: string | null }>();
 
@@ -19,18 +20,21 @@ const root = ref<HTMLElement | null>(null);
 
 provideWarmArt(computed(() => Boolean(root.value)));
 
-/* An attribute, not a class: Vue rewrites a section's class when its own state changes. */
+const sections = () => [...(root.value?.children ?? [])];
 let io: IntersectionObserver | undefined;
 onMounted(() => {
   io = new IntersectionObserver(
     (entries) => {
-      for (const { target, isIntersecting } of entries) target.toggleAttribute('data-offscreen', !isIntersecting);
+      for (const { target, isIntersecting } of entries) holdSection(target, !isIntersecting);
     },
     { rootMargin: '25%' },
   );
-  for (const section of root.value?.children ?? []) io.observe(section);
+  for (const section of sections()) io.observe(section);
 });
-onBeforeUnmount(() => io?.disconnect());
+onBeforeUnmount(() => {
+  io?.disconnect();
+  for (const section of sections()) holdSection(section, false);
+});
 </script>
 
 <template>
@@ -59,12 +63,6 @@ onBeforeUnmount(() => io?.disconnect());
   isolation: isolate;
   overflow-x: clip;
   background: var(--color-bg);
-}
-
-.c-inv-page > [data-offscreen] *,
-.c-inv-page > [data-offscreen] *::before,
-.c-inv-page > [data-offscreen] *::after {
-  animation-play-state: paused !important;
 }
 
 .c-inv-title {

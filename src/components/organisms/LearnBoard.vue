@@ -13,7 +13,7 @@ import type { RamToken, Slot, TagKey } from '@/site/learnBoard';
 import { asset, pictureSources } from '@/site/links';
 import { damageTokenSources, damageTokens, ramTokenSources } from '@/site/modes';
 import { scaledSizes } from '@/site/pageScale';
-import { patternUrl } from '@/site/patterns';
+import { patternImage } from '@/site/patterns';
 import type { Art } from '@/data/types';
 
 const props = defineProps<{
@@ -36,7 +36,6 @@ const tone = (id: string) => factions.find((f) => f.id === id)?.color ?? 'curren
 const P1_TONE = tone('celestial-shogunate');
 const P2_TONE = tone('monarchy-of-boom');
 
-const cssUrl = (url: string | null) => (url ? `url(${url})` : 'none');
 
 const tag = (slot: Slot, key?: TagKey) => (key ? t(`learnPlay.tags.${key}`, key === 'pay' ? { n: slot.program.cost } : undefined) : '');
 
@@ -69,7 +68,7 @@ const halves = computed<Half[]>(() => {
       side: 'p2',
       label: t('learnPlay.board.player2'),
       tone: P2_TONE,
-      texture: cssUrl(patternUrl('monarchy-of-boom-texture')),
+      texture: patternImage('monarchy-of-boom-texture'),
       slots: b.p2,
       rows: ['stack', 'char'],
       patchSide: 'below',
@@ -86,7 +85,7 @@ const halves = computed<Half[]>(() => {
       side: 'p1',
       label: t('learnPlay.board.player1'),
       tone: P1_TONE,
-      texture: cssUrl(patternUrl('celestial-shogunate-texture')),
+      texture: patternImage('celestial-shogunate-texture'),
       slots: b.p1,
       rows: ['char', 'stack'],
       patchSide: 'above',

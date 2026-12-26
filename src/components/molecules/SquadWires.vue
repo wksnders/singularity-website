@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import wires from '@/data/invaderWires.json';
+import { vHoldIdle } from '@/directives/holdIdle';
 
 /** The lines between two squads and the pieces of them being overwritten, as SVG parts for a parent `<svg>` in the squads scene's units. */
 const TRAIN = '6 42 6 6 6 42 6 18 6 30 6 42 6 30 6 30 6 30 6 42 6 18 6 30 6 30 6 6 6 6 6 42 6 42 6 54';
@@ -15,7 +16,7 @@ const runs = wires.runs.map(([from, to, y], i) => ({
 </script>
 
 <template>
-  <g class="c-wires">
+  <g v-hold-idle class="c-wires">
     <g v-for="run in runs" :key="run.d" :class="`c-wires__run is-${run.side}`">
       <path :d="run.d" class="c-wires__glow" />
       <path :d="run.d" class="c-wires__line" />
@@ -67,6 +68,7 @@ const runs = wires.runs.map(([from, to, y], i) => ({
   stroke-width: 1.6;
   stroke-opacity: 0.9;
   animation: c-wires-train var(--dur-inv-train) linear infinite;
+  animation-play-state: var(--play-idle);
 }
 
 .c-wires__train--glow {
@@ -79,6 +81,7 @@ const runs = wires.runs.map(([from, to, y], i) => ({
   stroke-width: 2.4;
   stroke-opacity: 0.95;
   animation: c-wires-packet var(--dur-inv-packet) linear infinite;
+  animation-play-state: var(--play-idle);
 }
 
 .c-wires__run:nth-child(3n) .c-wires__packet {
@@ -109,6 +112,7 @@ const runs = wires.runs.map(([from, to, y], i) => ({
 
 .c-wires__glitch.is-shifting {
   animation: c-wires-glitch infinite steps(1);
+  animation-play-state: var(--play-idle);
 }
 
 .c-wires__piece {

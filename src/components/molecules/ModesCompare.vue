@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/* The closed line sits where the open plate's top edge lands: keep --tab-left, --tab-width and its top in step with ChamferPlate. */
+/* The closed line sits where the open plate's top edge lands: keep --tab-left and its top in step with ChamferPlate. */
 import { computed, nextTick, ref } from 'vue';
 import BaseLink from '@/components/atoms/BaseLink.vue';
 import ChamferPlate from '@/components/atoms/ChamferPlate.vue';
@@ -109,10 +109,14 @@ async function toggle(event: MouseEvent) {
 <style>
 .c-compare {
   --tab-left: 1.125rem;
-  --tab-width: 11rem;
   --line-top: 1.375rem;
 
   margin-top: var(--space-7);
+}
+
+.c-compare,
+.c-compare__plate {
+  --tab-width: min(11rem, 100% - 2 * var(--tab-left));
 }
 
 .c-compare__lid {
@@ -137,10 +141,9 @@ async function toggle(event: MouseEvent) {
   background:
     linear-gradient(var(--color-accent), var(--color-accent)) 0 0 / var(--tab-left) 1px no-repeat,
     linear-gradient(to right, var(--color-accent), rgba(var(--rgb-accent), 0.35) 50%, transparent)
-      calc(var(--tab-left) + var(--tab-width)) 0 / calc(100% - var(--tab-left) - var(--tab-width)) 1px no-repeat;
+      100% 0 / calc(100% - var(--tab-left) - var(--tab-width)) 1px no-repeat;
 }
 
-/* A mask, so the notch keeps its size as the line stretches. */
 .c-compare__notch {
   position: absolute;
   top: 0;
@@ -188,8 +191,6 @@ async function toggle(event: MouseEvent) {
 }
 
 .c-compare__plate {
-  --tab-width: 11rem;
-
   padding: var(--space-8) clamp(0.75rem, 2.5vw, 1.5rem) var(--space-3);
 }
 
@@ -345,6 +346,29 @@ async function toggle(event: MouseEvent) {
     letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--color-ink-faint);
+  }
+}
+
+/* Large browser text on a phone: the tab can be too narrow for its name on one line. */
+@media (max-width: 18em) {
+  .c-compare,
+  .c-compare .c-compare__plate {
+    --tab-left: 0.875rem;
+  }
+
+  .c-compare__label,
+  .c-compare__label-text {
+    display: block;
+    line-height: 1.1;
+    text-align: center;
+    text-wrap: balance;
+    white-space: normal;
+  }
+
+  .c-compare__label {
+    top: var(--line-top);
+    height: auto;
+    translate: 0 -50%;
   }
 }
 

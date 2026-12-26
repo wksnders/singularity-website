@@ -1,6 +1,6 @@
 // Shared chrome state: `wide` is a matchMedia ref because the desktop nav and mobile sheet are separate components; per-component queries use useMediaQuery.
 
-import { onBeforeUnmount, onMounted, readonly, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, readonly, ref } from 'vue';
 
 /* SiteHeader's CSS mirrors this breakpoint. */
 const WIDE_QUERY = '(min-width: 56.25em)';
@@ -25,6 +25,9 @@ const megaOpen = ref<string | null>(null);
 /* True while the open menu's search is in use: leaving, hovering another link or scrolling must not close the menu. */
 const megaHeld = ref(false);
 const menuOpen = ref(false);
+
+/** While this is true, a script holds any movement it draws that never ends by itself, unless the reader started it; an endless CSS animation takes `v-hold-idle` instead. */
+export const pageHeld = computed(() => megaOpen.value !== null);
 
 let listeners = 0;
 let lastY = 0;

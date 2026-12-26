@@ -358,6 +358,7 @@
   --z-rail: 30;
   --z-sticky: 40;
   --z-stage: 45;
+  --z-dim: 48;
   --z-nav: 50;
   --z-skip: 60;
   /* Anything on useModal. The skip link sits under it because the page behind a modal is inert. */
@@ -382,6 +383,8 @@
   --dur-2: 200ms;
   --dur-3: 320ms;
   --dur-4: 480ms;
+  /* Every endless CSS animation but RoundHalo's, which the reader starts, needs two things or neither an open desktop menu nor `holdSection` holds it: `animation-play-state: var(--play-idle)` after its `animation`, which resets it, and `v-hold-idle` on it or around it. */
+  --play-idle: running;
   /* Calebrena's page durations, read by script from the page so each keeps one source. */
   --dur-cal-settle: 450ms;
   --dur-cal-hit: 650ms;

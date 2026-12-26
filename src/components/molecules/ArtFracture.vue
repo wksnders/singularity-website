@@ -63,6 +63,7 @@ import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import { UNDER_48EM, prefersReducedMotion, viewHeight } from '@/composables/useMediaQuery';
 import { useScrollFrame } from '@/composables/useScrollFrame';
 import { invaderArt } from '@/data/universe';
+import { vHoldIdle } from '@/directives/holdIdle';
 import { pictureSources } from '@/site/links';
 
 /** One program art broken into cells. The parent places it with `--x` and `--y`, in units of its own `--u`. */
@@ -109,7 +110,7 @@ useScrollFrame(() => [props.drifts ? root.value : null], () => {
     </div>
     <picture v-for="layer in fracture.layers" :key="layer.wide">
       <source v-if="layer.phone" :media="UNDER_48EM" :srcset="layer.phone" />
-      <img class="c-fracture__lines" :class="{ 'is-flickering': layer.flickers }" :src="layer.wide" alt="" loading="lazy" decoding="async" />
+      <img v-hold-idle class="c-fracture__lines" :class="{ 'is-flickering': layer.flickers }" :src="layer.wide" alt="" loading="lazy" decoding="async" />
     </picture>
   </div>
 </template>
@@ -165,6 +166,7 @@ useScrollFrame(() => [props.drifts ? root.value : null], () => {
 
 .c-fracture__lines.is-flickering {
   animation: c-fracture-flicker var(--dur-inv-flicker) steps(1) infinite;
+  animation-play-state: var(--play-idle);
 }
 
 .c-fracture--squads {

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { pageHeld } from '@/composables/useChrome';
 import { useIntersection } from '@/composables/useIntersection';
 import { useMediaQuery } from '@/composables/useMediaQuery';
 import { dotAt, readStrand, rungAt } from '@/site/strandGeometry';
@@ -7,13 +8,15 @@ import type { StrandData } from '@/site/strandGeometry';
 import { token } from '@/site/tokens';
 
 /** `data` is read once, so key the component to swap it; the scene sets `--u`, the length of one of its units. */
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   data: StrandData;
   /** Nearer dots are drawn over further ones. Only for dots of about one size, as their size at each moment tells how near they are. */
   deep?: boolean;
-  /** Holds the strand still where it is. */
+  /** Holds the strand still where it is; left out, an open menu decides, so keep the `undefined` default: Vue makes a missing boolean `false`. */
   held?: boolean;
-}>();
+}>(), { held: undefined });
+
+const holding = computed(() => props.held ?? pageHeld.value);
 
 /* Token names by the index a strand's data stores. */
 const PALETTES = ['violet', 'pink'];
@@ -101,8 +104,8 @@ function draw(t: number) {
 
 function frame(now: number) {
   raf = 0;
-  draw(still.value ? STILL_AT : ((props.held ? heldAt : now) - heldFor) / 1000);
-  if (onScreen && !still.value && !props.held) request();
+  draw(still.value ? STILL_AT : ((holding.value ? heldAt : now) - heldFor) / 1000);
+  if (onScreen && !still.value && !holding.value) request();
 }
 
 function request() {
@@ -133,14 +136,11 @@ useIntersection(canvas, (entry) => {
 }, { rootMargin: '300px 0px' });
 
 watch(still, request);
-watch(
-  () => props.held,
-  (held) => {
-    if (held) heldAt = performance.now();
-    else heldFor += performance.now() - heldAt;
-    request();
-  },
-);
+watch(holding, (held) => {
+  if (held) heldAt = performance.now();
+  else heldFor += performance.now() - heldAt;
+  if (onScreen) request();
+});
 
 onBeforeUnmount(() => {
   resize?.disconnect();

@@ -5,6 +5,7 @@ import BrandMark from '@/components/atoms/BrandMark.vue';
 import { FINE_HOVER, useMediaQuery } from '@/composables/useMediaQuery';
 import { t } from '@/content';
 import { FIGURE_HEIGHT_AT_960, bossFigure, bossPainting, bosses } from '@/data/universe';
+import { vHoldIdle } from '@/directives/holdIdle';
 import { useInvaderEntrance } from '@/site/invaderEntrance/trigger';
 import { asset, pictureSources } from '@/site/links';
 import { scaledSizes } from '@/site/pageScale';
@@ -176,10 +177,11 @@ function followEyes(event: PointerEvent): void {
 <template>
   <div ref="root" class="c-pile" :style="files" @pointermove="followEyes">
     <div class="c-pile__stage">
-      <span class="c-pile__mist" aria-hidden="true"></span>
+      <span v-hold-idle class="c-pile__mist" aria-hidden="true"></span>
       <img
         v-for="spot in WATCHERS"
         :key="spot"
+        v-hold-idle
         class="c-pile__watcher"
         :class="`c-pile__watcher--${spot}`"
         :src="watcher"
@@ -206,7 +208,7 @@ function followEyes(event: PointerEvent): void {
               </div>
               <div class="c-pile__glass">
                 <p v-if="challenge" class="c-pile__challenge">{{ challenge }}</p>
-                <p class="c-pile__prompt" aria-hidden="true">
+                <p v-hold-idle class="c-pile__prompt" aria-hidden="true">
                   <span class="c-pile__prompt-pointer">{{ t('incursions.encounterPrompt.pointer') }}</span>
                   <span class="c-pile__prompt-touch">{{ t('incursions.encounterPrompt.touch') }}</span>
                   <span class="c-pile__prompt-keys">{{ t('incursions.encounterPrompt.keys') }}</span>
@@ -240,7 +242,7 @@ function followEyes(event: PointerEvent): void {
                 />
               </picture>
               <template v-if="m.shows === 'painting'">
-                <img class="c-pile__lit" :style="m.picStyle" :src="eyesLit" alt="" :width="ART_WIDTH" :height="PAINTING_HEIGHT_AT_960" loading="lazy" decoding="async" />
+                <img v-hold-idle class="c-pile__lit" :style="m.picStyle" :src="eyesLit" alt="" :width="ART_WIDTH" :height="PAINTING_HEIGHT_AT_960" loading="lazy" decoding="async" />
                 <img class="c-pile__look" :style="m.picStyle" :src="eyesGlow" alt="" :width="ART_WIDTH" :height="PAINTING_HEIGHT_AT_960" loading="lazy" decoding="async" />
               </template>
               <img v-if="m.crack" class="c-pile__crack" :src="crack" alt="" width="1520" height="748" loading="lazy" decoding="async" />
@@ -811,18 +813,22 @@ function followEyes(event: PointerEvent): void {
 @media (prefers-reduced-motion: no-preference) {
   .c-pile__mist {
     animation: c-pile-drift 18s ease-in-out infinite alternate;
+    animation-play-state: var(--play-idle);
   }
 
   .c-pile__watcher {
     animation: c-pile-watch 7s ease-in-out infinite;
+    animation-play-state: var(--play-idle);
   }
 
   .c-pile__prompt::after {
     animation: c-pile-blink 1.1s steps(1) infinite;
+    animation-play-state: var(--play-idle);
   }
 
   .c-pile__lit {
     animation: c-pile-breathe 7s ease-in-out infinite;
+    animation-play-state: var(--play-idle);
   }
 }
 

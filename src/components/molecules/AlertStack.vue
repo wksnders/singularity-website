@@ -4,6 +4,7 @@ import BaseLink from '@/components/atoms/BaseLink.vue';
 import { useScrollFrame } from '@/composables/useScrollFrame';
 import { viewHeight } from '@/composables/useMediaQuery';
 import { t } from '@/content';
+import { vHoldIdle } from '@/directives/holdIdle';
 import { pad } from '@/site/format';
 import { asset } from '@/site/links';
 
@@ -49,7 +50,7 @@ useScrollFrame(
       :style="{ '--x': alert.x, '--y': alert.y, '--turn': `${alert.turn}deg`, '--land': `${alert.land}s`, '--correct': `${alert.correct ?? 0}s`, '--blink': `${alert.blink}s` }"
     >
       <span class="c-alerts__label">
-        <span class="c-alerts__sign" aria-hidden="true">
+        <span v-hold-idle class="c-alerts__sign" aria-hidden="true">
           <i></i>
           <img v-if="mark && alert.correct" :src="asset(mark)" alt="" width="18" height="18" />
         </span>
@@ -123,6 +124,7 @@ useScrollFrame(
   border-top: 0;
   border-bottom: 0.625rem solid var(--color-invader-lamp);
   animation: c-alerts-blink var(--blink) steps(1) infinite;
+  animation-play-state: var(--play-idle);
 }
 
 .c-alerts__sign img {

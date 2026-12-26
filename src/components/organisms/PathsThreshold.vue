@@ -3,6 +3,7 @@ import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import PathsEdge from '@/components/molecules/PathsEdge.vue';
 import { t } from '@/content';
 import { pathsOfTerminus, pathsProgram } from '@/data/universe';
+import { vHoldIdle } from '@/directives/holdIdle';
 import { pictureSources } from '@/site/links';
 
 const BOB_STEP_S = 0.7;
@@ -24,7 +25,7 @@ const pieces = pathsOfTerminus.frieze.map(([cardId, height], i) => {
   <div class="c-paths-threshold">
     <div class="c-paths-threshold__stage">
       <p class="c-paths-threshold__cure">{{ t('incursion.paths.cure') }}</p>
-      <div class="c-paths-threshold__frieze" aria-hidden="true">
+      <div v-hold-idle class="c-paths-threshold__frieze" aria-hidden="true">
         <ArtFrame
           v-for="piece in pieces"
           :key="piece.cardId"
@@ -80,6 +81,7 @@ const pieces = pathsOfTerminus.frieze.map(([cardId, height], i) => {
   translate: 0 var(--rest-y);
   filter: drop-shadow(0 0.8rem 1rem rgba(var(--rgb-shade), 0.65));
   animation: c-paths-threshold-bob calc(12 * var(--dur-4)) var(--ease-in-out) infinite alternate;
+  animation-play-state: var(--play-idle);
   animation-delay: var(--bob-delay);
 }
 

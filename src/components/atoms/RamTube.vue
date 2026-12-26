@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { vHoldIdle } from '@/directives/holdIdle';
+
 /** Decorative: `level` is how full the glass is, 0 to 1, not a count of RAM. */
 defineProps<{ level: number }>();
 
@@ -16,7 +18,7 @@ const SPORES = Array.from({ length: 24 }, (_, i) => ({
 <template>
   <div class="c-ram-tube" aria-hidden="true">
     <div class="c-ram-tube__glass">
-      <div class="c-ram-tube__liquid" :style="{ height: `${level * 100}%` }">
+      <div v-hold-idle class="c-ram-tube__liquid" :style="{ height: `${level * 100}%` }">
         <i
           v-for="(spore, i) in SPORES"
           :key="i"
@@ -66,6 +68,7 @@ const SPORES = Array.from({ length: 24 }, (_, i) => ({
   background: var(--color-invader-spore);
   box-shadow: 0 0 0.375rem rgba(var(--rgb-invader-projection), 0.8);
   animation: c-ram-tube-rise linear infinite;
+  animation-play-state: var(--play-idle);
 }
 
 .c-ram-tube__spore.is-pink {

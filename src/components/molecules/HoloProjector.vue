@@ -9,6 +9,7 @@ import wideStrand from '@/data/strands/containment.json';
 import phoneStrand from '@/data/strands/containment-phone.json';
 import { invaderArt } from '@/data/universe';
 import type { InvaderProgramArt } from '@/data/universe';
+import { vHoldIdle } from '@/directives/holdIdle';
 import { holdAt } from '@/site/invaderScroll';
 import { asset, pictureSources } from '@/site/links';
 
@@ -133,7 +134,7 @@ defineExpose({ show });
       <DnaStrand :key="stage.width" :data="stage.strand" />
     </div>
 
-    <div class="c-holo__panel" :style="{ '--x': stage.panel.x, '--y': stage.panel.y, '--w': stage.panel.width, '--h': stage.panel.height }">
+    <div v-hold-idle class="c-holo__panel" :style="{ '--x': stage.panel.x, '--y': stage.panel.y, '--w': stage.panel.width, '--h': stage.panel.height }">
       <div v-for="quote in CONTAINMENT_QUOTES" :key="quote.key" ref="layers" class="c-holo__program">
         <ArtFrame class="c-holo__art" :art="program(quote.art)" ratio="auto" :size="invaderArt.programSize" :sources="pictureSources(program(quote.art).src)" :sizes="stage.sizes" />
         <span v-for="(y, i) in stage.slices" :key="i" class="c-holo__slice" :class="`c-holo__slice--${i + 1}`" :style="{ '--top': y, '--tall': SLICE_HEIGHTS[i], backgroundImage: `url(${thumb(quote.art)})` }"></span>
@@ -306,6 +307,7 @@ defineExpose({ show });
     0 0 1.9rem rgba(var(--rgb-invader-screen-glow), 0.55),
     0 0 4rem rgba(var(--rgb-invader-node), 0.4);
   animation: c-holo-flick var(--dur-inv-flick) steps(1) infinite;
+  animation-play-state: var(--play-idle);
 }
 
 .c-holo__program {
@@ -346,6 +348,7 @@ defineExpose({ show });
 .c-holo__slice--4 {
   opacity: 0;
   animation: c-holo-jump var(--dur-inv-glitch) steps(1) infinite;
+  animation-play-state: var(--play-idle);
 }
 
 .c-holo__slice--3 {

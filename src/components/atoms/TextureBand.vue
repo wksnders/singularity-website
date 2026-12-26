@@ -12,14 +12,18 @@ withDefaults(defineProps<{ as?: string }>(), { as: 'div' });
 
 <style>
 .c-texture-band {
-  /* The texture reaches --tex-top above the band, over the hero's foot. */
+  /* The texture reaches --tex-top above the band, over the hero's foot, and --tex-under below it; --tex-foot is how much of its foot fades out. */
   --tex-top: 5rem;
   --tex-full: 1rem;
+  --tex-under: 0rem;
+  --tex-foot: 0rem;
   --tex-fade: linear-gradient(
     to bottom,
     transparent 0,
     rgba(0, 0, 0, 0.55) calc((var(--tex-top) - var(--tex-full)) * 0.57),
-    #000 calc(var(--tex-top) - var(--tex-full))
+    #000 calc(var(--tex-top) - var(--tex-full)),
+    #000 calc(100% - var(--tex-foot)),
+    transparent
   );
 
   position: relative;
@@ -29,7 +33,7 @@ withDefaults(defineProps<{ as?: string }>(), { as: 'div' });
 
 .c-texture-band__texture {
   position: absolute;
-  inset: calc(var(--tex-top) * -1) 0 0;
+  inset: calc(var(--tex-top) * -1) 0 calc(var(--tex-under) * -1);
   z-index: -1;
   pointer-events: none;
   background: var(--color-ink);

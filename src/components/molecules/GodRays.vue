@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useIntersection } from '@/composables/useIntersection';
+import { vHoldIdle } from '@/directives/holdIdle';
 
 defineProps<{ strength?: number }>();
 
@@ -13,7 +14,7 @@ useIntersection(root, (entry) => {
 </script>
 
 <template>
-  <div ref="root" class="c-rays" :class="{ 'is-away': away }" :style="strength === undefined ? undefined : { '--ray-strength': strength }" aria-hidden="true"></div>
+  <div ref="root" v-hold-idle class="c-rays" :class="{ 'is-away': away }" :style="strength === undefined ? undefined : { '--ray-strength': strength }" aria-hidden="true"></div>
 </template>
 
 <style>
@@ -35,6 +36,7 @@ useIntersection(root, (entry) => {
   mask-composite: intersect;
   transition: opacity var(--dur-cal-reveal);
   animation: c-rays-sway var(--dur-cal-sway) ease-in-out infinite alternate;
+  animation-play-state: var(--play-idle);
 }
 
 .c-rays.is-away {

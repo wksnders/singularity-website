@@ -2,9 +2,11 @@
 import { computed, ref } from 'vue';
 import BaseLink from '@/components/atoms/BaseLink.vue';
 import TextureBand from '@/components/atoms/TextureBand.vue';
+import UiButton from '@/components/atoms/UiButton.vue';
 import BandFoot from '@/components/molecules/BandFoot.vue';
 import ContentCard from '@/components/molecules/ContentCard.vue';
-import LearnJumpBar from '@/components/molecules/LearnJumpBar.vue';
+import ModesJump from '@/components/molecules/ModesJump.vue';
+import type { JumpLink } from '@/components/molecules/ModesJump.vue';
 import ScrollSpyRail from '@/components/molecules/ScrollSpyRail.vue';
 import TryFreeCard from '@/components/molecules/TryFreeCard.vue';
 import LearnPracticeTurn from '@/components/organisms/LearnPracticeTurn.vue';
@@ -13,12 +15,14 @@ import LearnTutorial from '@/components/organisms/LearnTutorial.vue';
 import PageHero from '@/components/organisms/PageHero.vue';
 import TrailerPlayer from '@/components/organisms/TrailerPlayer.vue';
 import { t } from '@/content';
-import { game, learnHeroArt } from '@/data/universe';
+import { factionById, game, learnHeroArt, programBySlug } from '@/data/universe';
 import { LEARN_SECTIONS } from '@/site/learnLanding';
 import type { LearnSection, LessonChapter } from '@/site/learnLanding';
 import { learnText, learnTexts } from '@/site/learnPlay';
-import { isHidden, outbound, pictureSources, soon, to } from '@/site/links';
-import { learnTexture } from '@/site/patterns';
+import { readCharacter } from '@/site/learnReader';
+import { asset, isHidden, outbound, pictureSources, soon, to } from '@/site/links';
+import { scaledSizes } from '@/site/pageScale';
+import { learnTexture, patternImage } from '@/site/patterns';
 import type { SectionEntry } from '@/site/sections';
 
 const LABELS: Record<LearnSection, string> = {
@@ -31,6 +35,39 @@ const LABELS: Record<LearnSection, string> = {
   rules: 'learn.sections.rules',
 };
 const sections = computed<SectionEntry[]>(() => LEARN_SECTIONS.map((id) => ({ id, label: t(LABELS[id]) })));
+
+const jumps = computed<JumpLink[]>(() =>
+  sections.value.map(({ id, label }) => ({ key: id, name: label, to: { hash: `#${id}` }, apart: id === 'rules' })),
+);
+
+/* All three cards in How to read a card are one faction's, so the character's stands for them. */
+const cardFaction = factionById(readCharacter().row.factionIds[0]);
+const cardGround = {
+  '--faction': cardFaction?.color,
+  '--faction-text': cardFaction?.colorText,
+  '--faction-texture': patternImage(`${cardFaction?.id}-texture`),
+};
+
+const PICTURE = { width: 840, height: 1144 };
+/* `box` is where the art sits in its PICTURE, as shares of it: measure both again if the art changes. */
+const CORNERS = [
+  { kind: 'characters', slug: 'pump-it-up', wide: 15, box: { left: 0.131, top: 0.248, width: 0.739, height: 0.528 } },
+  { kind: 'programs', slug: 'scrap-and-weld', wide: 19, box: { left: 0.125, top: 0.274, width: 0.731, height: 0.509 } },
+] as const;
+/* The whole picture's drawn width, at the wider of the two. */
+const CORNER_SIZES = '420px';
+const corners = CORNERS.flatMap(({ kind, slug, wide, box }) => {
+  const src = programBySlug(slug)?.art.src;
+  if (!src) return [];
+  const style = {
+    width: `${wide}rem`,
+    aspectRatio: `${box.width * PICTURE.width} / ${box.height * PICTURE.height}`,
+    '--art-width': `${100 / box.width}%`,
+    '--art-left': `${(-100 * box.left) / box.width}%`,
+    '--art-top': `${(-100 * box.top) / box.height}%`,
+  };
+  return [{ kind, src: asset(src), sources: pictureSources(src), style }];
+});
 
 const LESSONS: LessonChapter[] = ['setup', 'turn', 'end'];
 const after = (id: string): SectionEntry => sections.value[sections.value.findIndex((section) => section.id === id) + 1];
@@ -80,18 +117,38 @@ const rulesHub = [
       </div>
     </PageHero>
 
-    <LearnJumpBar :sections="sections" />
+    <ModesJump class="learn__jump" :links="jumps" :label="t('wayfinding.onThisPage')" />
     <ScrollSpyRail :sections="sections" :hide-over-ids="['learn-hero']" />
 
-    <TextureBand id="read" as="section" class="learn__band">
+    <section id="read" class="learn__band learn__band--cards" :style="cardGround">
       <div class="l-wrap">
-        <h2 class="learn__heading">{{ t('learn.read.heading') }}</h2>
-        <p class="learn__lead learn__lead--wide">{{ learnText('cards', 'cards') }}</p>
-        <LearnReader class="learn__block" />
+        <div class="learn__title-row">
+          <h2 class="learn__heading">{{ t('learn.read.heading') }}</h2>
+          <UiButton variant="secondary" :to="to('cards')">{{ t('learn.try.cardsExit') }}</UiButton>
+        </div>
+        <LearnReader class="learn__block">
+          <template v-for="corner in corners" :key="corner.kind" #[corner.kind]>
+            <span class="learn__corner" aria-hidden="true">
+              <picture class="learn__corner-art" :style="corner.style">
+                <source v-for="source in corner.sources" :key="source.type" :type="source.type" :srcset="source.srcset" :sizes="scaledSizes(CORNER_SIZES)" />
+                <!-- PICTURE's width and height give it a height before it loads: without them it sits outside the clip, and a lazy picture that is clipped away never loads. -->
+                <img v-bind="PICTURE" :src="corner.src" alt="" loading="lazy" decoding="async" />
+              </picture>
+            </span>
+          </template>
+        </LearnReader>
       </div>
-    </TextureBand>
+    </section>
 
-    <TextureBand v-for="id in LESSONS" :id="id" :key="id" as="section" class="learn__band learn__band--lesson">
+    <TextureBand
+      v-for="(id, i) in LESSONS"
+      :id="id"
+      :key="id"
+      as="section"
+      class="learn__band learn__band--lesson"
+      :class="{ 'learn__band--cut': i === 0 }"
+    >
+      <span v-if="i === 0" class="learn__seam" aria-hidden="true"><span /><span /><span /></span>
       <div class="l-wrap">
         <h2 class="learn__heading">{{ t(LABELS[id]) }}</h2>
         <p v-if="id === 'turn'" class="learn__lead">{{ learnText('turn', 'turn') }}</p>
@@ -151,8 +208,20 @@ const rulesHub = [
   overflow-x: clip;
 }
 
+/* No stacking context, so the jump bar's texture rises over the painting's foot but stays under the words and the video. Two classes beat PageHero's own rule whatever order a build puts the stylesheets in. */
+.learn .learn__hero {
+  isolation: auto;
+}
+
 .learn__hero .c-hero__body {
   padding-block: calc(var(--nav-height) + var(--space-7)) var(--space-9);
+}
+
+.learn .learn__jump {
+  --tex-under: 7rem;
+  --tex-foot: calc(var(--tex-under) + 1.5rem);
+
+  border-bottom-color: transparent;
 }
 
 .learn__top {
@@ -220,12 +289,92 @@ const rulesHub = [
   color: var(--color-ink-muted);
 }
 
-.learn__lead--wide {
+.learn__band--cards {
+  --ground-run: 9rem;
+  --ground-tint: color-mix(in srgb, var(--faction) 5%, transparent);
+
+  padding-block: var(--space-8) var(--space-12);
+  border-bottom-color: transparent;
+  background: linear-gradient(to bottom, transparent, var(--ground-tint) var(--ground-run), var(--ground-tint) calc(100% - var(--ground-run)), transparent);
+}
+
+.learn__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.learn__corner {
+  position: absolute;
+  inset: 1px;
+  z-index: -1;
+  overflow: hidden;
+  clip-path: var(--plate);
+  pointer-events: none;
+}
+
+.learn__corner-art {
+  position: absolute;
+  top: -1.25rem;
+  right: -2.5rem;
+  opacity: 0.3;
+  mask-image: linear-gradient(to bottom left, #000 35%, transparent 78%);
+}
+
+.learn__corner-art img {
+  position: absolute;
+  top: var(--art-top);
+  left: var(--art-left);
+  width: var(--art-width);
   max-width: none;
+  height: auto;
 }
 
 .learn__band--lesson {
   padding-block: 2.75rem;
+}
+
+/* The cut edge: the seam's three pieces trace the same step as the texture's clip-path, so change the two together. */
+.learn__band--cut {
+  --seam-step: 1.25rem;
+}
+
+.learn__band--cut > .c-texture-band__texture {
+  clip-path: polygon(0 var(--seam-step), 50% var(--seam-step), calc(50% + var(--seam-step)) 0, 100% 0, 100% 100%, 0 100%);
+}
+
+.learn__seam {
+  --seam-ink: rgba(var(--rgb-accent), 0.45);
+
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  height: var(--seam-step);
+  pointer-events: none;
+}
+
+.learn__seam > :first-child {
+  flex: 0 0 50%;
+  height: 1px;
+  margin-top: calc(var(--seam-step) - 1px);
+  background: linear-gradient(to right, transparent, var(--seam-ink) 18%);
+}
+
+.learn__seam > :nth-child(2) {
+  flex: none;
+  width: var(--seam-step);
+  height: 100%;
+  background: var(--seam-ink);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' preserveAspectRatio='none'%3E%3Cpolyline points='0,19.5 20,.5' fill='none' stroke='%23000' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+}
+
+.learn__seam > :last-child {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(to right, var(--seam-ink) 64%, transparent);
 }
 
 .learn__lesson {
@@ -236,6 +385,11 @@ const rulesHub = [
 .learn__try,
 .learn__band > .l-wrap > .l-grid {
   margin-top: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+/* The plates' tabs stand 0.6875rem above them. */
+.learn__band--cards .learn__block {
+  margin-top: calc(clamp(1.25rem, 2.5vw, 1.75rem) + 0.6875rem);
 }
 
 .learn__try {
@@ -250,6 +404,13 @@ const rulesHub = [
   font-size: var(--size-m);
   line-height: 1.6;
   color: var(--color-ink-faint);
+}
+
+/* Large browser text on a phone: the button's words do not fit one line. */
+@media (max-width: 18em) {
+  .learn__title-row .c-btn {
+    white-space: normal;
+  }
 }
 
 @media (min-width: 45em) {

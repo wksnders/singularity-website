@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { useLetterSteps } from '@/composables/useLetterSteps';
 import { prefersReducedMotion } from '@/composables/useMediaQuery';
 import { t } from '@/content';
+import { vHoldIdle } from '@/directives/holdIdle';
 import { toBinaryGroups } from '@/site/cipher';
 import { invaderMotion } from '@/site/invader';
 
@@ -66,6 +67,7 @@ function toggle() {
 <template>
   <button
     ref="root"
+    v-hold-idle
     type="button"
     class="c-binary"
     :class="{ 'is-read': read > 0, 'is-held': held }"
@@ -96,6 +98,7 @@ function toggle() {
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   animation: c-binary-pulse var(--dur-inv-binary-pulse) ease-in-out infinite;
+  animation-play-state: var(--play-idle);
   transition: color var(--dur-4);
 }
 

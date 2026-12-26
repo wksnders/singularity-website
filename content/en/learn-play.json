@@ -32,7 +32,7 @@
     "blocks": [
       {
         "kind": "p",
-        "text": "Singularity.exe is made up of two kinds of cards: Characters and Programs. Examine the different parts of the cards to see how they work."
+        "text": "Examine the different parts of the cards to see how they work."
       }
     ]
   },
@@ -101,10 +101,6 @@
       {
         "kind": "p",
         "text": "Program cards represent the abilities your characters use during the game."
-      },
-      {
-        "kind": "p",
-        "text": "Programs fall under one of two different types that determine what they do when activated."
       }
     ]
   },

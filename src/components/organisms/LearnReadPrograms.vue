@@ -16,7 +16,7 @@ import { pageScale } from '@/site/pageScale';
 import { tokenPx } from '@/site/tokens';
 
 /* The cards' drawn width: change with the styles here and in LearnReader. */
-const SIZES = '(min-width: 72em) 224px, (min-width: 40em) 230px, 45vw';
+const SIZES = '(min-width: 72em) 204px, (min-width: 40em) 236px, calc(50vw - 38px)';
 /* How the command grows, in design px: its widest, the narrowest it may be beside the rollover, and its gaps from the rollover, the window's sides, and the header and foot. */
 const GROW = { max: 400, min: 300, gap: 16, edge: 16, slack: 12 };
 
@@ -277,6 +277,11 @@ function onTerm(state: TermState): void {
 
 @media (max-width: 18em) {
   .c-read__flat {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+  }
+
+  .c-read__guide {
     flex-wrap: wrap;
   }
 }

@@ -1,5 +1,6 @@
 /* This rAF loop is the only writer of the lid's transforms and clips, and writes the DOM directly: a reactive write per frame would re-render the hero and restart its transitions. */
 import { computed, onBeforeUnmount, onMounted, ref, watch, type Ref } from 'vue';
+import { pageHeld } from '@/composables/useChrome';
 import { viewHeight } from '@/composables/useMediaQuery';
 import { lidStrips } from '@/data/lidArt';
 import { easeCamera, easeEmphasis, easeOutCubic, smoothstep } from '@/site/easing';
@@ -147,8 +148,8 @@ export function useLidSplitScene(els: LidSceneEls, opts: LidSceneOpts) {
   let inView = true;
   let io: IntersectionObserver | null = null;
   let circuit: Circuit | null = null;
-  /* The only rule for running packets: they repaint the whole lid each frame, so they wait out the entrance and any resize. */
-  const packetsOn = () => inView && settled.value && !opts.resizing.value;
+  /* The only rule for running packets: they repaint the whole lid each frame, so they wait out the entrance, any resize and an open menu. */
+  const packetsOn = () => inView && settled.value && !opts.resizing.value && !pageHeld.value;
 
   /* Px the camera starts below the lid's top: its foot, but never so low that a head sits under the nav. */
   function camStart(H: number, vh: number): number {
@@ -581,7 +582,7 @@ export function useLidSplitScene(els: LidSceneEls, opts: LidSceneOpts) {
     sig = null;
   });
 
-  watch([settled, opts.resizing], () => circuit?.play(packetsOn()));
+  watch([settled, opts.resizing, pageHeld], () => circuit?.play(packetsOn()));
 
   watch(gloss, () => {
     glow.forget();

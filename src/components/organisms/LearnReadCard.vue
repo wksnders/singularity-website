@@ -10,10 +10,11 @@ import { FACE, readCharacter } from '@/site/learnReader';
 import type { PartId } from '@/site/learnReader';
 
 /* The card's drawn width: change with the styles here and in LearnReader. */
-const SIZES = '(min-width: 72em) 224px, (min-width: 40em) 230px, 215px';
+const SIZES = '(max-width: 18em) min(352px, 100vw - 64px), (min-width: 72em) 204px, (min-width: 40em) 236px, min(236px, 100vw - 180px)';
 
 const card = readCharacter();
 const uid = useId();
+const intro = computed(() => learnText('cards', 'cards'));
 const words = computed(() => card.parts.map((part) => ({ slot: part.slot, text: learnText('cards', part.slot) })));
 
 const figure = ref<HTMLElement | null>(null);
@@ -38,7 +39,7 @@ function place(): void {
 const { nameEls, lineEls, dotEls, column } = useCallouts<PartId>(figure, place);
 const { shown, pick, enter, leave, nameOf, hold } = useKeptPart(
   card.parts.map((part) => part.id),
-  'brands',
+  null,
   nameEls,
   say,
 );
@@ -68,6 +69,7 @@ const { shown, pick, enter, leave, nameOf, hold } = useKeptPart(
     </div>
 
     <div ref="say" class="c-read__say">
+      <p class="c-read__words" :class="{ 'is-on': !shown }">{{ intro }}</p>
       <p v-for="item in words" :id="`${uid}-${item.slot}`" :key="item.slot" class="c-read__words" :class="{ 'is-on': shown === item.slot }">
         <LearnRichText :text="item.text" @term="hold" />
       </p>
@@ -82,6 +84,7 @@ const { shown, pick, enter, leave, nameOf, hold } = useKeptPart(
   --run: 1.5rem;
 
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr;
   gap: 0.875rem;
   min-width: 0;
@@ -135,6 +138,14 @@ const { shown, pick, enter, leave, nameOf, hold } = useKeptPart(
   color: var(--color-on-accent);
 }
 
+/* The glow above would take the place of the site's focus ring. */
+.c-read__name.is-on:focus-visible {
+  box-shadow:
+    0 0 0 0.125rem var(--color-bg),
+    0 0 0 0.25rem var(--color-accent),
+    0 0 1.25rem rgba(var(--rgb-accent), 0.45);
+}
+
 .c-read__lines {
   position: absolute;
   inset: 0;
@@ -171,11 +182,27 @@ const { shown, pick, enter, leave, nameOf, hold } = useKeptPart(
 
 /* Every sentence shares one cell, so the box is as tall as the longest and nothing below it moves. */
 .c-read__say {
+  position: relative;
+  isolation: isolate;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   padding: 0.875rem var(--space-4);
-  border: 1px solid var(--color-line);
+  border: 1px solid color-mix(in srgb, var(--faction-text) 28%, var(--color-line));
   border-radius: var(--radius-s);
-  background: rgba(var(--rgb-bg), 0.75);
+  background: var(--color-surface-raised);
+  box-shadow: 0 0.5rem 1.25rem rgba(var(--rgb-shade), 0.45);
+}
+
+.c-read__say::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--color-ink);
+  opacity: 0.07;
+  mask: var(--faction-texture) 0 0 / 16.25rem auto;
+  pointer-events: none;
 }
 
 .c-read__words {
@@ -216,6 +243,10 @@ const { shown, pick, enter, leave, nameOf, hold } = useKeptPart(
 
   .c-read__lines {
     display: none;
+  }
+
+  .c-read__words {
+    overflow-wrap: anywhere;
   }
 }
 

@@ -8,7 +8,7 @@ import type { PartSlot, ReadCard } from '@/site/learnReader';
 
 const props = defineProps<{
   card: ReadCard;
-  shown: PartSlot;
+  shown: PartSlot | null;
   /** Darkens the rest of the card, and draws the outlines in screen px (--fine). */
   dims?: boolean;
   sizes: string;

@@ -407,6 +407,7 @@
         "body": "It is on the list, and it is not live yet. Here is what is open on the site today."
       },
       "deck-building": {
+        "name": "Deck building",
         "title": "The deck building page is being written"
       },
       "errata": {
@@ -1387,7 +1388,8 @@
       "standingNext": "{program} goes to the bottom of {character}’s stack, and {next} is now on top. You have {ram} RAM left.",
       "short": "Not enough RAM.",
       "shortBy": "{name} costs {cost}. You have {ram}.",
-      "crashed": "Crashed."
+      "crashed": "Crashed.",
+      "again": "Play again"
     },
     "sections": {
       "paths": "Pick your path",

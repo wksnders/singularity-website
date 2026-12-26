@@ -687,6 +687,12 @@ const revealBelow = useDock({ docked, holdLeft, below, vh, pageW });
       --sky: calc(var(--spare) - (var(--u-boss) - var(--u)) * var(--title-top));
       --stage-h: calc(100svh - var(--free-height) + var(--spare));
       --travel: calc(var(--u) * 30 + var(--spare));
+    }
+
+    /* Never on the section: the values inherit, and every frame of scroll would restyle the encounter cards docked below. */
+    .c-inc-hero__scene,
+    .c-inc-hero__lead,
+    .c-inc-hero__answer {
       animation-name: c-inc-hero-turn, c-inc-hero-lead, c-inc-hero-stakes, c-inc-hero-answer;
       /* Firefox has needed a duration to run a scroll-driven animation. */
       animation-duration: 1ms;

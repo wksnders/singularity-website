@@ -9,8 +9,12 @@ export function patternUrl(name: string): string | null {
   return files[`/src/assets/patterns/${name}.webp`] ?? null;
 }
 
+export function patternImage(name: string): string {
+  const url = patternUrl(name);
+  return url ? `url(${url})` : 'none';
+}
+
 /** Sets --learn-common, the neutral texture that ChamferPlate, TextureBand and the Learn pages' plates mask in. */
 export function learnTexture(): Record<'--learn-common', string> {
-  const common = patternUrl('common-texture');
-  return { '--learn-common': common ? `url(${common})` : 'none' };
+  return { '--learn-common': patternImage('common-texture') };
 }

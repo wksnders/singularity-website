@@ -143,6 +143,12 @@ withDefaults(
   text-shadow: var(--shadow-on-art);
 }
 
+/* The crumbs' own inks fall under 4.5:1 on a painting this lightly darkened. */
+.c-hero--clear :is(.c-crumbs__link, .c-crumbs__current) {
+  color: var(--color-ink);
+  text-shadow: var(--shadow-on-art);
+}
+
 /* Below 64em the copy spans the width, so the art is darkened evenly and capped at 120vw tall, which WASHED_SIZES assumes. */
 .c-hero--washed .c-hero__art {
   bottom: auto;

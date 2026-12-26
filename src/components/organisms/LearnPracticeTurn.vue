@@ -45,6 +45,19 @@ const goal = computed(() => learnText('top', 'goal'));
 
 const result = ref<HTMLElement | null>(null);
 const onward = ref<InstanceType<typeof UiButton> | null>(null);
+const hand = ref<HTMLElement | null>(null);
+
+async function reset(): Promise<void> {
+  played.value = [];
+  used.value = turn.stacks.map(() => 0);
+  outcome.value = { kind: 'start' };
+  presses.value = 0;
+  failed.value = null;
+  await nextTick();
+  /* The button pressed is gone now, which would drop its focus to the page. */
+  hand.value?.querySelector('button')?.focus({ preventScroll: true });
+  if (stacked.value && hand.value) revealBox(hand.value.getBoundingClientRect(), () => hand.value !== null);
+}
 
 async function activate(i: number): Promise<void> {
   const stack = turn.stacks[i];
@@ -91,7 +104,7 @@ async function activate(i: number): Promise<void> {
         <img v-for="k in turn.ram" :key="k" v-bind="ramTokenSources(k <= turn.ram - ram ? 'spent' : 'unspent')" :sizes="scaledSizes(RAM_SIZES)" alt="" />
         <span>{{ played.length ? t('learn.move.ramLeft', { n: ram }) : t('learn.move.ram', { n: ram }) }}</span>
       </p>
-      <div class="c-practice__hand">
+      <div ref="hand" class="c-practice__hand">
         <button
           v-for="(stack, i) in turn.stacks"
           :key="stack.character.id"
@@ -132,7 +145,10 @@ async function activate(i: number): Promise<void> {
       <template v-if="crashed">
         <p><strong class="c-practice__verdict">{{ t('learn.move.crashed') }}</strong><LearnRichText :text="crashRule()" /></p>
         <p class="c-practice__goal">{{ goal }}</p>
-        <UiButton ref="onward" variant="primary" :to="{ hash: '#try' }">{{ t('learn.try.heading') }}<span aria-hidden="true">&nbsp;↓</span></UiButton>
+        <div class="c-practice__after">
+          <UiButton ref="onward" variant="primary" :to="{ hash: '#try' }">{{ t('learn.try.heading') }}<span aria-hidden="true">&nbsp;↓</span></UiButton>
+          <UiButton variant="secondary" @click="reset">{{ t('learn.move.again') }}</UiButton>
+        </div>
       </template>
       <p v-else-if="outcome.kind === 'start'">{{ t('learn.move.start') }}</p>
       <p v-else-if="outcome.kind === 'short'" :key="presses">
@@ -385,6 +401,13 @@ async function activate(i: number): Promise<void> {
   padding-top: var(--space-3);
   border-top: 1px solid var(--color-line);
   color: var(--color-ink-muted);
+}
+
+.c-practice__after {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
 }
 
 @media (min-width: 60em) {
