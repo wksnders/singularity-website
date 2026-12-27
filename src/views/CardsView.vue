@@ -27,10 +27,11 @@ import {
   cardRows,
   facetGroups,
   facetsWithin,
+  inFacets,
   inGame,
   isDefault,
   listedRows,
-  matches,
+  searcher,
   sortRows,
 } from '@/site/cards';
 import { asset, pictureSources, soon, to } from '@/site/links';
@@ -62,6 +63,8 @@ watch(db.query, (value) => {
 const searchField = ref<HTMLInputElement | null>(null);
 const moreOpen = ref(false);
 
+const search = computed(() => ({ strict: searcher(searchText.value), loose: searcher(searchText.value, true) }));
+
 const poolOf = (game: Game) => listedRows.filter((row) => inGame(row, game));
 
 /* The FIELD is the source of truth for what is shown, not the URL: routing is async, so filtering off `db.query` would leave the grid one keystroke behind. */
@@ -69,11 +72,9 @@ const poolOf = (game: Game) => listedRows.filter((row) => inGame(row, game));
 function resultsIn(game: Game): { rows: CardRow[]; widened: boolean; facets: FacetState } {
   const pool = poolOf(game);
   const facets = game === db.game.value ? db.facets.value : facetsWithin(pool, db.facets.value);
-  const strict = pool.filter((row) => matches(row, facets, searchText.value));
-  const loose =
-    searchText.value.trim() && strict.length === 0
-      ? pool.filter((row) => matches(row, facets, searchText.value, true))
-      : [];
+  const inFilters = pool.filter((row) => inFacets(row, facets));
+  const strict = inFilters.filter(search.value.strict);
+  const loose = searchText.value.trim() && strict.length === 0 ? inFilters.filter(search.value.loose) : [];
   return loose.length ? { rows: loose, widened: true, facets } : { rows: strict, widened: false, facets };
 }
 

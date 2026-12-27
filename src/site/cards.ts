@@ -15,7 +15,7 @@ import {
 import { escapeRe } from '@/site/highlight';
 import { otherCards } from '@/data/programs';
 import { brandAbbr } from '@/site/brands';
-import { expandIcons, matchesQuery, nameHaystack, searchHaystack } from '@/site/cardText';
+import { compileQuery, expandIcons, nameHaystack, searchHaystack } from '@/site/cardText';
 import type { CardLine } from '@/site/cardText';
 import type { Art, Boss, Character, Printing, Program, SetCode } from '@/data/types';
 import type { OtherCard } from '@/data/programs';
@@ -284,18 +284,14 @@ function namesOf(row: CardRow): string {
   return built;
 }
 
-const matchesSearch = (row: CardRow, query: string, loose: boolean): boolean => {
+export function searcher(query: string, loose = false): (row: CardRow) => boolean {
   const { brand, rest } = liftBrand(query);
-  if (brand && !exactOf(row).has(brand)) return false;
-  return matchesQuery(haystackOf(row), rest, namesOf(row), loose);
-};
-
-export function matches(row: CardRow, facets: FacetState, query: string, loose = false): boolean {
-  return (
-    FACET_KEYS.every((key) => matchesFacet(row, key, facets[key])) &&
-    matchesSearch(row, query, loose)
-  );
+  const test = compileQuery(rest, loose);
+  return (row) => (!brand || exactOf(row).has(brand)) && test(haystackOf(row), namesOf(row));
 }
+
+export const inFacets = (row: CardRow, facets: FacetState): boolean =>
+  FACET_KEYS.every((key) => matchesFacet(row, key, facets[key]));
 
 interface FacetOption {
   id: string;
@@ -380,14 +376,16 @@ export const listedCount = (game: Game, type: CardKind | typeof ALL = ALL): numb
 export function facetsWithin(rows: CardRow[], facets: FacetState): FacetState {
   const out = { ...facets };
   for (const key of FACET_KEYS) {
-    if (!rows.some((row) => matches(row, { ...defaultFacets(), [key]: facets[key] }, ''))) out[key] = ALL;
+    if (!rows.some((row) => matchesFacet(row, key, facets[key]))) out[key] = ALL;
   }
   return out;
 }
 
 /** Counted with the other facets and the query applied, so a count says what clicking it would leave. Zero-count options are dropped, except the selected one — clearing it needs a control still on screen. A group left with no choice, or one holding every card, is dropped too: it can narrow nothing. */
 export function facetGroups(rows: CardRow[], facets: FacetState, query: string, loose = false): FacetGroup[] {
+  const found = rows.filter(searcher(query, loose));
   return FACET_KEYS.flatMap((key) => {
+    const others = found.filter((row) => inFacets(row, { ...facets, [key]: ALL }));
     const options = optionIds(key)
       .map<FacetOption>((id) => ({
         id,
@@ -395,17 +393,13 @@ export function facetGroups(rows: CardRow[], facets: FacetState, query: string, 
         color: optionColor(key, id),
         icon: optionIcon(key, id),
         showDot: key === 'faction' || key === 'brand',
-        count: rows.filter((row) => matches(row, { ...facets, [key]: id }, query, loose)).length,
+        count: others.filter((row) => matchesFacet(row, key, id)).length,
         /* Split, so every brand in a multi-brand `?brand=` reads as selected rather than none of them. */
         on: facets[key].split(',').includes(id),
       }))
       .filter((option) => option.count > 0 || option.on);
     const [only] = options;
-    const narrowsNothing =
-      !only ||
-      (options.length === 1 &&
-        !only.on &&
-        only.count === rows.filter((row) => matches(row, { ...facets, [key]: ALL }, query, loose)).length);
+    const narrowsNothing = !only || (options.length === 1 && !only.on && only.count === others.length);
     return narrowsNothing
       ? []
       : [{ key, label: t(`cardsPage.facets.${key}`), aria: t(`cardsPage.facetAria.${key}`), options }];
