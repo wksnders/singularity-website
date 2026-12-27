@@ -1368,6 +1368,12 @@
         "patch": "Patch"
       }
     },
+    "decks": {
+      "squad": "Need a squad?",
+      "squadLink": "Pick a ready-made deck, or build your own",
+      "next": "Where next?",
+      "nextLink": "Pick a deck, or build your own"
+    },
     "tutorial": {
       "next": "Next",
       "back": "Back"
@@ -1453,6 +1459,9 @@
     },
     "rules": {
       "lede": "When a game hinges on exactly how a card works, the answer is here — searchable, current, and linkable, so you can settle it and get back to playing.",
+      "deckBuilding": {
+        "body": "Ready-made decks to start with, and the rules for building your own."
+      },
       "modes": {
         "body": "Free-for-all, 2v2 teams, Draft, Incursions"
       },

@@ -84,6 +84,7 @@ const played = ref(false);
 const story = computed(() => learnTexts('top', 'story'));
 
 const rulesHub = [
+  { key: 'deckBuilding', title: 'deckBuilding.title', to: to('deckBuilding') },
   { key: 'modes', title: 'ia.learn.modes.label', to: to('modes') },
   { key: 'reference', title: 'learn.rules.reference.title', to: to('rules') },
   { key: 'errata', title: 'learn.rules.errata.title', to: soon('#errata') },
@@ -151,8 +152,21 @@ const rulesHub = [
       <span v-if="i === 0" class="learn__seam" aria-hidden="true"><span /><span /><span /></span>
       <div class="l-wrap">
         <h2 class="learn__heading">{{ t(LABELS[id]) }}</h2>
+        <p v-if="id === 'setup'" class="learn__lead">
+          {{ t('learn.decks.squad') }}
+          <BaseLink :to="to('deckBuilding')">{{ t('learn.decks.squadLink') }} <span aria-hidden="true">→</span></BaseLink>
+        </p>
         <p v-if="id === 'turn'" class="learn__lead">{{ learnText('turn', 'turn') }}</p>
-        <LearnTutorial class="learn__lesson" :chapter="id" :next="after(id)" />
+        <LearnTutorial class="learn__lesson" :chapter="id" :next="after(id)">
+          <template v-if="id === 'end'" #last>
+            <div class="learn__next">
+              <h4 class="learn__next-title">{{ t('learn.decks.next') }}</h4>
+              <UiButton variant="quiet" :to="to('deckBuilding')">{{ t('learn.decks.nextLink') }}<span aria-hidden="true">&nbsp;→</span></UiButton>
+              <UiButton variant="quiet" :to="{ hash: '#try' }">{{ t(LABELS.try) }}<span aria-hidden="true">&nbsp;↓</span></UiButton>
+              <UiButton variant="quiet" :to="to('modes')">{{ t('ia.learn.modes.label') }}<span aria-hidden="true">&nbsp;→</span></UiButton>
+            </div>
+          </template>
+        </LearnTutorial>
       </div>
     </TextureBand>
 
@@ -421,6 +435,24 @@ const rulesHub = [
 
 .learn__lesson {
   margin-top: 1.1rem;
+}
+
+.learn__next {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-line);
+}
+
+.learn__next-title {
+  margin-bottom: calc(-1 * var(--space-1));
+  font-size: var(--size-body-xl);
+}
+
+.learn__next .c-btn {
+  white-space: normal;
 }
 
 .learn__block,

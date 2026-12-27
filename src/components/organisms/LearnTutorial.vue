@@ -20,6 +20,9 @@ const props = defineProps<{
   next: { id: string; label: string };
 }>();
 
+/** `last` stands under the last step's words. */
+defineSlots<{ last?(): unknown }>();
+
 /* Matches the breakpoint in the styles. */
 const wide = useMediaQuery('(min-width: 60em)');
 const uid = useId();
@@ -172,19 +175,22 @@ function onTerm(state: TermState): void {
       </div>
 
       <div class="c-lesson__steps">
-        <div aria-live="polite">
-          <LearnStepWords
-            :key="tab.key"
-            :id-base="uid"
-            :tab="tab"
-            :row="row"
-            :line="line"
-            @row="pickRow"
-            @line="pickLine"
-            @peek="(r, l) => (peek = boardOf(tab.rows[r], l))"
-            @unpeek="peek = null"
-            @term="onTerm"
-          />
+        <div>
+          <div aria-live="polite">
+            <LearnStepWords
+              :key="tab.key"
+              :id-base="uid"
+              :tab="tab"
+              :row="row"
+              :line="line"
+              @row="pickRow"
+              @line="pickLine"
+              @peek="(r, l) => (peek = boardOf(tab.rows[r], l))"
+              @unpeek="peek = null"
+              @term="onTerm"
+            />
+          </div>
+          <slot v-if="last" name="last" />
         </div>
         <!-- Every step, unseen in the same cell, so the plate is as tall as its tallest and nothing below it moves. -->
         <template v-if="wide">
