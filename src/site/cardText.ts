@@ -128,18 +128,27 @@ export function termPattern(term: QueryTerm, loose = false): string {
   return alts.length > 1 ? `(?:${alts.join('|')})` : alts[0];
 }
 
-export const hasWord = (text: string, pattern: string): boolean =>
-  new RegExp(`(^|[^a-z0-9])${pattern}([^a-z0-9]|$)`).test(text);
+const wordRe = (pattern: string) => new RegExp(`(^|[^a-z0-9])${pattern}([^a-z0-9]|$)`);
 
-function hits(haystack: string, names: string, term: QueryTerm, loose: boolean): boolean {
+export const hasWord = (text: string, pattern: string): boolean => wordRe(pattern).test(text);
+
+type TextTest = (haystack: string, names: string) => boolean;
+
+function compileTerm(term: QueryTerm, loose: boolean): TextTest {
   const q = term.text;
-  if (loose) return haystack.includes(q) || names.includes(q);
-  if (!isWordTerm(term)) return haystack.includes(q);
-  if (hasWord(haystack, termPattern(term))) return true;
+  if (loose) return (haystack, names) => haystack.includes(q) || names.includes(q);
+  if (!isWordTerm(term)) return (haystack) => haystack.includes(q);
+  const word = wordRe(termPattern(term));
   /* A quoted term is verbatim, so it never reaches for the half-typed-name prefix. */
-  return !term.phrase && Boolean(names) && new RegExp(`(^|[^a-z0-9])${q}`).test(names);
+  const start = term.phrase ? null : new RegExp(`(^|[^a-z0-9])${q}`);
+  return (haystack, names) => word.test(haystack) || Boolean(start?.test(names));
 }
 
 /** Every plain term must hit and no minus term may; `names` is matched by word PREFIX so a half-typed name still finds its card, `haystack` only on whole words, and `loose` is the substring pass a caller runs when the strict one found nothing. */
+export function compileQuery(query: string, loose: boolean): TextTest {
+  const terms = parseQuery(query).map((term) => ({ exclude: term.exclude, test: compileTerm(term, loose) }));
+  return (haystack, names) => terms.every(({ exclude, test }) => test(haystack, names) !== exclude);
+}
+
 export const matchesQuery = (haystack: string, query: string, names = '', loose = false): boolean =>
-  parseQuery(query).every((term) => hits(haystack, names, term, loose) !== term.exclude);
+  compileQuery(query, loose)(haystack, names);

@@ -21,7 +21,7 @@ import {
   ringNeighbours,
 } from '@/data/universe';
 import { brandOneLiner, brandRowNote } from '@/site/brands';
-import { cardRows, defaultFacets, matches } from '@/site/cards';
+import { cardRows, defaultFacets, inFacets } from '@/site/cards';
 import { factionTags } from '@/site/characters';
 import { environmentSources, isHidden, to } from '@/site/links';
 import type { Character } from '@/data/types';
@@ -45,7 +45,7 @@ const programTotal = computed(() =>
 /* Counted through the gallery's own filter, so the exit card cannot drift from what the link lands on: it takes characters and any-faction cards too, not just this faction's programs. */
 const galleryTotal = computed(
   () =>
-    cardRows.filter((row) => matches(row, { ...defaultFacets(), faction: props.factionId }, ''))
+    cardRows.filter((row) => inFacets(row, { ...defaultFacets(), faction: props.factionId }))
       .length,
 );
 

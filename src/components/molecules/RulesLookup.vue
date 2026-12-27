@@ -7,7 +7,7 @@ import RuleText from '@/components/molecules/RuleText.vue';
 import { t } from '@/content';
 import { useChrome } from '@/composables/useChrome';
 import { outbound, to } from '@/site/links';
-import { answerRules, askedTerms, rulesEntries } from '@/site/rules';
+import { answerRules, askedTerms, linkRules } from '@/site/rules';
 import type { Art } from '@/data/types';
 import type { ResolvedLink } from '@/site/links';
 
@@ -24,7 +24,7 @@ const query = ref('');
 const focused = ref(false);
 const active = ref(0);
 
-const index = computed(() => rulesEntries());
+const index = computed(() => linkRules());
 const searching = computed(() => askedTerms(query.value) !== '');
 const found = computed(() =>
   searching.value ? answerRules(index.value, query.value, LIMIT) : { answers: [], total: 0, partial: '' },

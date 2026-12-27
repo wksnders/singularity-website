@@ -1,7 +1,7 @@
 /* Every entry `id` is a published URL fragment (`/learn/rules#crash`): renaming one breaks every printed and pasted link. */
 
 import { getCollection } from '@/content';
-import { expandIcons, hasWord, isWordTerm, matchesQuery, parseQuery, termPattern } from '@/site/cardText';
+import { compileQuery, expandIcons, hasWord, isWordTerm, matchesQuery, parseQuery, termPattern } from '@/site/cardText';
 import { programs } from '@/data/universe';
 import { escapeRe } from '@/site/highlight';
 import type { QueryTerm } from '@/site/cardText';
@@ -90,6 +90,15 @@ interface Span {
   target?: string;
 }
 
+interface LinkedLine {
+  text: string;
+  spans: Span[];
+}
+
+export interface LinkedRule extends Omit<RuleEntry, 'blocks'> {
+  blocks: { kind: BlockKind; line: LinkedLine; items: LinkedLine[] }[];
+}
+
 interface LinkCtx {
 
   refs: Map<string, string>;
@@ -174,10 +183,10 @@ function pieces(text: string, re: RegExp | null, base: Omit<Span, 's' | 'e'>, ou
   if (at < text.length) push(text.slice(at), false);
 }
 
-function segment(text: string, ctx: LinkCtx, re: RegExp | null): RuleSeg[] {
+function segment({ text, spans }: LinkedLine, re: RegExp | null): RuleSeg[] {
   const out: RuleSeg[] = [];
   let at = 0;
-  for (const span of collect(text, ctx)) {
+  for (const span of spans) {
     if (span.s > at) pieces(text.slice(at, span.s), re, { kind: 'text' }, out);
     const slice = text.slice(span.s, span.e);
     /* Never split a token: RuleText looks its glyph up by the whole text. */
@@ -220,7 +229,7 @@ export function askedTerms(query: string): string {
 
 let warned = false;
 
-/** Must follow `matchesRule`'s matching. */
+/** A pattern wider than `compileQuery`'s matching highlights words the search did not match. */
 function hitRe(asked: string, loose: boolean): RegExp | null {
   const terms = parseQuery(asked).filter((term) => !term.exclude);
   const pattern = (term: QueryTerm) => termPattern(term, loose);
@@ -238,7 +247,8 @@ function hitRe(asked: string, loose: boolean): RegExp | null {
   return branches.length ? new RegExp(branches.join('|'), 'ig') : null;
 }
 
-export function rulesEntries(asked = '', loose = false, only?: ReadonlySet<string>): RuleEntry[] {
+/** A result kept outside a `computed` goes stale when the locale changes. */
+export function linkRules(): LinkedRule[] {
   const sources = [...getCollection<RuleSource>('rules')].sort((a, b) =>
     a.id === INTRO_ID ? -1 : b.id === INTRO_ID ? 1 : bareOf(a.title).localeCompare(bareOf(b.title)),
   );
@@ -263,18 +273,14 @@ export function rulesEntries(asked = '', loose = false, only?: ReadonlySet<strin
   );
 
   const label = new Map(sources.map((s) => [s.id, bareOf(s.title)]));
-  const re = hitRe(asked, loose);
 
-  return sources.filter((source) => !only || only.has(source.id)).map((source): RuleEntry => {
+  return sources.map((source): LinkedRule => {
     const ctx: LinkCtx = { refs, tokens, cards, self: source.id, linked: new Set() };
     const lines = source.blocks.flatMap((b) => [b.text, ...(b.items ?? [])]);
-    const blocks = source.blocks.map((block) => ({
-      kind: block.kind,
-      segs: segment(block.text, ctx, re),
-      items: (block.items ?? []).map((item) => segment(item, ctx, re)),
-    }));
+    const link = (text: string): LinkedLine => ({ text, spans: collect(text, ctx) });
+    const blocks = source.blocks.map((block) => ({ kind: block.kind, line: link(block.text), items: (block.items ?? []).map(link) }));
 
-    const pointer = source.pointer ? blocks[0]?.segs.find((s) => s.kind === 'ref') : undefined;
+    const pointer = source.pointer ? blocks[0]?.line.spans.find((s) => s.kind === 'ref') : undefined;
 
     return {
       id: source.id,
@@ -295,14 +301,21 @@ export function rulesEntries(asked = '', loose = false, only?: ReadonlySet<strin
   });
 }
 
+const markRule = (rule: LinkedRule, re: RegExp | null): RuleEntry => ({
+  ...rule,
+  blocks: rule.blocks.map(({ kind, line, items }) => ({ kind, segs: segment(line, re), items: items.map((item) => segment(item, re)) })),
+});
+
+export function markRules(rules: LinkedRule[], asked: string, loose: boolean): RuleEntry[] {
+  const re = hitRe(asked, loose);
+  return rules.map((rule) => markRule(rule, re));
+}
+
 const fold = (parts: string[]) =>
   parts
     .map((part) => `${part} ${expandIcons(part)}`)
     .join(' ')
     .toLowerCase();
-
-const matchesRule = (entry: RuleEntry, asked: string, loose = false) =>
-  matchesQuery(entry.haystack, asked, entry.names, loose);
 
 export interface RulesFound {
   ids: Set<string>;
@@ -313,9 +326,11 @@ export interface RulesFound {
   partial: boolean;
 }
 
-export function searchRules(index: RuleEntry[], query: string): RulesFound {
-  const matching = (asked: string, loose = false) =>
-    new Set(index.filter((entry) => entry.id !== INTRO_ID && matchesRule(entry, asked, loose)).map((entry) => entry.id));
+export function searchRules(index: LinkedRule[], query: string): RulesFound {
+  const matching = (asked: string, loose = false) => {
+    const test = compileQuery(asked, loose);
+    return new Set(index.filter((entry) => entry.id !== INTRO_ID && test(entry.haystack, entry.names)).map((entry) => entry.id));
+  };
 
   const asked = askedTerms(query);
   const strict = matching(asked);
@@ -339,7 +354,7 @@ export interface RuleAnswer {
 
 const NEAR = { title: 0, titleStart: 1, alias: 2, titleWord: 3, aliasStart: 4, phrase: 5, someName: 6, mention: 7 };
 
-function nearness(entry: RuleEntry, phrase: string): number {
+function nearness(entry: LinkedRule, phrase: string): number {
   const named = (text: string, words: string) => hasWord(text, termPattern({ text: words, phrase: false, exclude: false }));
   const title = entry.bare.toLowerCase();
   /* A question loses its filler, so a title with "a" or "and" in it must match without them too. */
@@ -361,11 +376,11 @@ export interface RuleAnswers {
   partial: string;
 }
 
-export function answerRules(index: RuleEntry[], query: string, limit: number): RuleAnswers {
+export function answerRules(index: LinkedRule[], query: string, limit: number): RuleAnswers {
   const { ids, asked, widened, partial } = searchRules(index, query);
   const phrase = parseQuery(asked).filter((term) => !term.exclude).map((term) => term.text).join(' ');
   const byId = new Map(index.map((entry) => [entry.id, entry]));
-  const mentions = (entry: RuleEntry) => index.filter((other) => other.haystack.includes(entry.bare.toLowerCase())).length;
+  const mentions = (entry: LinkedRule) => index.filter((other) => other.haystack.includes(entry.bare.toLowerCase())).length;
 
   const near = new Map<string, number>();
   for (const id of ids) {
@@ -382,9 +397,9 @@ export function answerRules(index: RuleEntry[], query: string, limit: number): R
     .sort((a, b) => a.far - b.far || b.mentions - a.mentions)
     .slice(0, limit);
 
-  const marked = new Map(rulesEntries(asked, widened, new Set(best.map(({ entry }) => entry.id))).map((entry) => [entry.id, entry]));
+  const re = hitRe(asked, widened);
   const answers = best.map(({ entry }) => {
-    const rules = (marked.get(entry.id) ?? entry).blocks.filter((block) => block.kind !== 'example');
+    const rules = markRule(entry, re).blocks.filter((block) => block.kind !== 'example');
     const marks = (block: RuleBlock) => block.segs.filter((seg) => seg.hit).length;
     const titled = [NEAR.title, NEAR.titleStart, NEAR.titleWord].includes(nearness(entry, phrase));
     const rule = titled ? rules[0] : rules.reduce((a, b) => (marks(b) > marks(a) ? b : a), rules[0]);

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 
-import { computed, nextTick, onMounted, ref, watch, watchEffect } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue';
 import { useRoute } from 'vue-router';
 import BaseLink from '@/components/atoms/BaseLink.vue';
 import FilterChip from '@/components/atoms/FilterChip.vue';
@@ -21,6 +21,7 @@ import { t } from '@/content';
 import { useChrome } from '@/composables/useChrome';
 import { useCardParam } from '@/composables/useCardParam';
 import { useCopy } from '@/composables/useCopy';
+import { viewHeight } from '@/composables/useMediaQuery';
 import { useQueryFilter } from '@/composables/useQueryFilter';
 import { useSearchQuery } from '@/composables/useSearchQuery';
 import { useSlashFocus } from '@/composables/useSlashFocus';
@@ -31,7 +32,8 @@ import {
   assertRulesShape,
   CLASS_ORDER,
   INTRO_ID,
-  rulesEntries,
+  linkRules,
+  markRules,
   rulesLetters,
   searchRules,
 } from '@/site/rules';
@@ -42,7 +44,7 @@ import type { SectionEntry } from '@/site/sections';
 const route = useRoute();
 
 const heroSources = pictureSources(rulesHeroArt.src);
-const { navHidden } = useChrome();
+const { navHidden, holdNavHidden, keepNav } = useChrome();
 
 const { draft, searching, search, clear, field: searchField } = useSearchQuery('q');
 
@@ -58,12 +60,12 @@ const card = useCardParam({ isKnown: (slug) => Boolean(cardBySlug(slug)) });
 const activeCard = computed(() => (card.slug.value ? cardBySlug(card.slug.value) : null));
 const stickyField = ref<InstanceType<typeof TextField> | null>(null);
 
-const index = rulesEntries();
+const index = computed(() => linkRules());
 
-const found = computed(() => searchRules(index, draft.value));
+const found = computed(() => searchRules(index.value, draft.value));
 const widened = computed(() => found.value.widened);
 
-const all = computed(() => rulesEntries(found.value.asked, widened.value));
+const all = computed(() => markRules(index.value, found.value.asked, widened.value));
 const intro = computed(() => all.value.find((entry) => entry.id === INTRO_ID) ?? null);
 const activeClass = computed(() => (cls.value.value ?? '') as RuleClass | '');
 
@@ -120,10 +122,30 @@ const hitIds = computed(() => hits.value.map((entry) => entry.id));
 const cursor = ref(0);
 watch(hitIds, () => (cursor.value = 0));
 
+const emptyBand = ref<HTMLElement | null>(null);
+const footBand = ref<HTMLElement | null>(null);
+
+/* A shorter list can leave the reader below it, looking at the footer. */
+watch(
+  hitIds,
+  ([first]) => {
+    if (!footBand.value || document.activeElement !== stickyField.value?.el) return;
+    if (footBand.value.getBoundingClientRect().top > viewHeight() / 2) return;
+    const target = first ? document.getElementById(first) : emptyBand.value;
+    target?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  },
+  { flush: 'post' },
+);
+
 function step(by: number): void {
   if (!hitIds.value.length) return;
   cursor.value = (cursor.value + by + hitIds.value.length) % hitIds.value.length;
   jump(hitIds.value[cursor.value]);
+  keepNav();
+}
+
+function onStickyBlur(event: FocusEvent): void {
+  if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) holdNavHidden(false);
 }
 
 function jump(id: string): void {
@@ -169,6 +191,8 @@ onMounted(() => {
 });
 
 watch(() => route.hash, applyHash);
+
+onBeforeUnmount(() => holdNavHidden(false));
 </script>
 
 <template>
@@ -261,7 +285,7 @@ watch(() => route.hash, applyHash);
     </nav>
   </PageHero>
  
-  <div v-if="navHidden" class="rules__sticky">
+  <div v-if="navHidden" class="rules__sticky" @focusin="holdNavHidden(true)" @focusout="onStickyBlur">
     <div class="l-wrap rules__sticky-row">
       <TextField
         ref="stickyField"
@@ -292,7 +316,7 @@ watch(() => route.hash, applyHash);
 
   <ScrollSpyRail :sections="sections" :hide-over-ids="['rules-hero']" />
 
-  <section v-if="noResults" class="l-band">
+  <section v-if="noResults" ref="emptyBand" class="l-band rules__empty">
     <div class="l-wrap"> 
       <EmptyState
         variant="noResults"
@@ -329,7 +353,7 @@ watch(() => route.hash, applyHash);
     </div>
   </section>
 
-  <section class="l-band l-band--tight l-band--line-top">
+  <section ref="footBand" class="l-band l-band--tight l-band--line-top">
     <div class="l-wrap l-wrap--reading rules__foot">
       <p>{{ t('rules.errata.body') }}</p>
       <UiButton variant="quiet" :to="to('soon', {}, { hash: '#errata' })">
@@ -455,6 +479,10 @@ watch(() => route.hash, applyHash);
   background: transparent;
   color: var(--color-ink-soft);
   cursor: pointer;
+}
+
+.rules__empty {
+  scroll-margin-top: var(--nav-height);
 }
 
 .rules__band {

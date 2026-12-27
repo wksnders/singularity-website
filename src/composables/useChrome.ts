@@ -21,6 +21,8 @@ const heroIntro = ref<'wait' | 'play' | null>(window.location.hash ? null : 'wai
 /* Once over, the entrance never hides or dims the nav again this page load. */
 let introOver = heroIntro.value === null;
 const navHidden = ref(false);
+/* True while a page's own bar, shown in the nav's place, has focus. */
+let navHeld = false;
 const megaOpen = ref<string | null>(null);
 /* True while the open menu's search is in use: leaving, hovering another link or scrolling must not close the menu. */
 const megaHeld = ref(false);
@@ -52,7 +54,7 @@ function onScroll(): void {
   const down = y > lastY + 6;
   const up = y < lastY - 6;
   if (down && mayRetract(y)) navHidden.value = true;
-  else if (up || y < RETRACT_AFTER || heroHolds) navHidden.value = false;
+  else if (heroHolds || (!navHeld && (up || y < RETRACT_AFTER))) navHidden.value = false;
   if (down && !megaHeld.value) megaOpen.value = null;
   if (down || up) lastDown = down;
   lastY = y;
@@ -137,6 +139,14 @@ export function useChrome() {
       if (wide.value && megaOpen.value !== key) {
         megaOpen.value = key;
       }
+    },
+    holdNavHidden(on: boolean) {
+      navHeld = on;
+      if (!on && lastY < RETRACT_AFTER) navHidden.value = false;
+    },
+    /** Called straight after a page's own jump, which would otherwise count as the reader scrolling. */
+    keepNav() {
+      lastY = Math.max(0, window.scrollY);
     },
     holdMega(on: boolean) {
       megaHeld.value = on;
