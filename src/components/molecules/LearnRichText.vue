@@ -8,8 +8,13 @@ import LearnTerm from '@/components/molecules/LearnTerm.vue';
 import type { TermState } from '@/components/molecules/LearnTerm.vue';
 import { brandById } from '@/data/universe';
 import { inlineRuns } from '@/site/learnPlay';
+import type { LearnBlock } from '@/site/learnPlay';
 
-const props = defineProps<{ text: string }>();
+const props = defineProps<{
+  text: string;
+  /** Blocks added at the end of a rollover, by the id of its mark. */
+  more?: Record<string, LearnBlock[]>;
+}>();
 defineEmits<{ term: [state: TermState] }>();
 
 const runs = computed(() => inlineRuns(props.text));
@@ -20,7 +25,7 @@ const runs = computed(() => inlineRuns(props.text));
     ><span v-for="(run, r) in runs" :key="r" :class="{ 'c-rich__run': run.nowrap }"
       ><template v-for="(seg, i) in run.segments" :key="i"
         ><CardText v-if="seg.kind === 'text'" :text="seg.text" /><strong v-else-if="seg.kind === 'bold'"><CardText :text="seg.text" /></strong
-        ><LearnTerm v-else-if="seg.kind === 'term'" :id="seg.id" :text="seg.text" @change="$emit('term', $event)" /><CardGlyph
+        ><LearnTerm v-else-if="seg.kind === 'term'" :id="seg.id" :text="seg.text" :more="more?.[seg.id]" @change="$emit('term', $event)" /><CardGlyph
           v-else-if="seg.kind === 'glyph'"
           :name="seg.name" /><BrandMark
           v-else-if="seg.kind === 'brand'"

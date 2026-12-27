@@ -94,16 +94,16 @@ export const lessonSpots = (tabs: LessonTab[]): LessonSpot[] =>
     ),
   );
 
-/* "Your move": three stacks, top program first, each program with the damage it does here. Every order of presses must be able to crash the opponent, as there is no undo. Bass Drop Jutsu costs more than the RAM there is, so its 0 is never used. */
-const MOVE = {
+/* "Your move": three stacks, top program first, each program with the damage it does here. Every order of presses must crash the opponent before an `under` program comes up, as none is recorded with its damage. Bass Drop Jutsu costs more than the RAM there is, so its 0 is never used. */
+const MOVE: { foe: string; damage: number; ram: number; stacks: { character: string; programs: [string, number][]; under: string[] }[] } = {
   foe: 'snap-dragon-lily',
   damage: 5,
   ram: 4,
   stacks: [
-    { character: 'toshiro', programs: [['jab', 2], ['backhand', 1]] },
-    { character: 'shred', programs: [['folded-steel-strike', 4]] },
-    { character: 'benobasa', programs: [['bass-drop-jutsu', 0]] },
-  ] as { character: string; programs: [string, number][] }[],
+    { character: 'toshiro', programs: [['jab', 2], ['backhand', 1]], under: ['bamboo-splitter'] },
+    { character: 'shred', programs: [['folded-steel-strike', 4]], under: ['irritant-scratch', 'maul'] },
+    { character: 'benobasa', programs: [['bass-drop-jutsu', 0]], under: ['stone-hands', 'dragon-feet'] },
+  ],
 };
 
 export interface PracticeProgram {
@@ -116,7 +116,7 @@ export interface PracticeTurn {
   foeCard: CardRow;
   damage: number;
   ram: number;
-  stacks: { character: Character; programs: PracticeProgram[] }[];
+  stacks: { character: Character; programs: PracticeProgram[]; under: Program[] }[];
 }
 
 function need<T>(card: T | null | undefined, name: string): T {
@@ -129,8 +129,9 @@ export const practiceTurn = (): PracticeTurn => ({
   foeCard: need(cardBySlug(MOVE.foe), MOVE.foe),
   damage: MOVE.damage,
   ram: MOVE.ram,
-  stacks: MOVE.stacks.map(({ character, programs }) => ({
+  stacks: MOVE.stacks.map(({ character, programs, under }) => ({
     character: need(characterById(character), character),
     programs: programs.map(([slug, damage]) => ({ program: need(programBySlug(slug), slug), damage })),
+    under: under.map((slug) => need(programBySlug(slug), slug)),
   })),
 });

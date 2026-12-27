@@ -66,6 +66,7 @@
   --rgb-lamp: 255, 236, 222;
   /* Keep the tile larger than any panel it sits on: its broad noise does not stitch cleanly at the edge. */
   --texture-slate: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='1200'%3E%3Cfilter id='g' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 .06'/%3E%3C/filter%3E%3Cfilter id='b' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='.33 .33 .33 0 0 .33 .33 .33 0 0 .33 .33 .33 0 0 0 0 0 0 .1'/%3E%3C/filter%3E%3Crect width='100%' height='100%' fill='%2305020a'/%3E%3Crect width='100%' height='100%' filter='url(%23b)'/%3E%3Crect width='100%' height='100%' filter='url(%23g)'/%3E%3C/svg%3E") 0 0 / 1200px 1200px repeat;
+  --texture-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23n%29'/%3E%3C/svg%3E");
   /* Encounter art colours, for Invader's and Calebrena's cards only. */
   --rgb-invader-edge: 200, 140, 255;
   --color-invader-type: #f6cfff;
@@ -345,6 +346,8 @@
   --rail-gap: 1.5rem;
 
   --scroll-offset: 6rem;
+
+  --border-rollover: 1px dashed rgba(var(--rgb-accent-text), 0.45);
 
   --radius-s: 0.5rem;
   --radius-m: 0.875rem;

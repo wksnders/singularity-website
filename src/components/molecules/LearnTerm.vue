@@ -8,9 +8,6 @@ export interface TermState {
   reveal: boolean;
   tip: HTMLElement | null;
 }
-
-/* One open at a time, across the page. */
-let closeOpen: (() => void) | null = null;
 </script>
 
 <script setup lang="ts">
@@ -22,9 +19,10 @@ import LearnRichText from '@/components/molecules/LearnRichText.vue';
 import { revealBox } from '@/site/glide';
 import { termBlocks } from '@/site/learnPlay';
 import type { LearnBlock } from '@/site/learnPlay';
+import { claimRollover, releaseRollover } from '@/site/openRollover';
 import { pageScale } from '@/site/pageScale';
 
-const props = defineProps<{ id: string; text: string }>();
+const props = defineProps<{ id: string; text: string; more?: LearnBlock[] }>();
 const emit = defineEmits<{ change: [state: TermState] }>();
 
 /* Narrower than this, pointing with a mouse opens nothing; a press or keyboard focus still does. */
@@ -33,7 +31,7 @@ const EDGE_GAP = 8;
 /* The dots round the cost of a Patch: Self, Ally and Any, in the order termBlocks lists them. */
 const TARGET_DOTS: GemDot[][] = [['b'], ['l', 'r', 'b'], ['t', 'l', 'r', 'b']];
 
-const blocks = computed(() => termBlocks(props.id));
+const blocks = computed(() => [...termBlocks(props.id), ...(props.more ?? [])]);
 /* A description is read out as one flat run, so a rollover with a list in it is a group the reader moves on into, not a tooltip. */
 const isList = (block: LearnBlock) => block.kind === 'list' || block.kind === 'targets';
 const listed = computed(() => blocks.value.some(isList));
@@ -68,9 +66,8 @@ async function place(mayMove: boolean): Promise<void> {
 
 function show(mayMove: boolean): void {
   if (open.value) return;
-  closeOpen?.();
+  claimRollover(close);
   open.value = true;
-  closeOpen = close;
   document.addEventListener('keydown', onKey);
   document.addEventListener('pointerup', onPress);
   document.addEventListener('click', onPress);
@@ -83,7 +80,7 @@ function close(): void {
   if (!open.value) return;
   pinned.value = false;
   open.value = false;
-  if (closeOpen === close) closeOpen = null;
+  releaseRollover(close);
   document.removeEventListener('keydown', onKey);
   document.removeEventListener('pointerup', onPress);
   document.removeEventListener('click', onPress);
@@ -204,9 +201,10 @@ onBeforeUnmount(close);
   display: block;
   width: min(17rem, 80vw);
   padding: var(--space-3);
-  border: 1px dashed rgba(var(--rgb-accent-text), 0.45);
+  border: var(--border-rollover);
   background: var(--color-plate);
   color: var(--color-ink-soft);
+  font-family: var(--font-body);
   font-size: var(--size-m);
   font-weight: 400;
   line-height: 1.45;

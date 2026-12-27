@@ -186,6 +186,9 @@ export const learnHeroArt: Art = {
   focal: { x: 0.52, y: 0.3 },
 };
 
+/** LearnPracticeTurn places its cards on this picture's printed spaces: a new crop moves them. */
+export const playmatArt: Art = { src: '/learn/playmat-1920.webp', alt: '' };
+
 export const rulesHeroArt: Art = {
   src: '/rules/subnet-operations-2560.webp',
   alt: '',

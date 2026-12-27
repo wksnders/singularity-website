@@ -146,7 +146,7 @@ const rulesHub = [
       :key="id"
       as="section"
       class="learn__band learn__band--lesson"
-      :class="{ 'learn__band--cut': i === 0 }"
+      :class="{ 'learn__band--cut': i === 0, 'learn__band--over-table': i === LESSONS.length - 1 }"
     >
       <span v-if="i === 0" class="learn__seam" aria-hidden="true"><span /><span /><span /></span>
       <div class="l-wrap">
@@ -156,13 +156,15 @@ const rulesHub = [
       </div>
     </TextureBand>
 
-    <TextureBand id="move" as="section" class="learn__band">
+    <section id="move" class="learn__band learn__band--table">
+      <span class="learn__table" aria-hidden="true" />
+      <span class="learn__seam" aria-hidden="true"><span /><span /><span /></span>
+      <span class="learn__seam learn__seam--foot" aria-hidden="true"><span /><span /><span /></span>
       <div class="l-wrap">
         <h2 class="learn__heading">{{ t('learn.move.heading') }}</h2>
-        <p class="learn__lead">{{ t('learn.move.lead') }}</p>
         <LearnPracticeTurn class="learn__block" />
       </div>
-    </TextureBand>
+    </section>
 
     <section id="try" class="learn__band">
       <div class="l-wrap">
@@ -206,6 +208,8 @@ const rulesHub = [
 /* A rollover is laid out before it is moved inside the window. Unclipped, that one frame widens a phone's layout viewport and the page zooms out. */
 .learn {
   overflow-x: clip;
+  --seam-step: 1.25rem;
+  --cut-top: 0 var(--seam-step), 50% var(--seam-step), calc(50% + var(--seam-step)) 0, 100% 0;
 }
 
 /* No stacking context, so the jump bar's texture rises over the painting's foot but stays under the words and the video. Two classes beat PageHero's own rule whatever order a build puts the stylesheets in. */
@@ -336,13 +340,9 @@ const rulesHub = [
   padding-block: 2.75rem;
 }
 
-/* The cut edge: the seam's three pieces trace the same step as the texture's clip-path, so change the two together. */
-.learn__band--cut {
-  --seam-step: 1.25rem;
-}
-
+/* The cut edge: the seam's three pieces trace the same step as the clip-path of both textures and of the table, so change them together. */
 .learn__band--cut > .c-texture-band__texture {
-  clip-path: polygon(0 var(--seam-step), 50% var(--seam-step), calc(50% + var(--seam-step)) 0, 100% 0, 100% 100%, 0 100%);
+  clip-path: polygon(var(--cut-top), 100% 100%, 0 100%);
 }
 
 .learn__seam {
@@ -375,6 +375,48 @@ const rulesHub = [
   flex: 1;
   height: 1px;
   background: linear-gradient(to right, var(--seam-ink) 64%, transparent);
+}
+
+.learn__seam--foot {
+  inset: auto 0 0;
+  rotate: 180deg;
+}
+
+.learn .learn__band--over-table {
+  --tex-under: var(--seam-step);
+
+  border-bottom-color: transparent;
+}
+
+/* Clipped to the cut, as an open rollover lifts this band, texture and all, over the table. */
+.learn__band--over-table > .c-texture-band__texture {
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--seam-step)), calc(50% + var(--seam-step)) calc(100% - var(--seam-step)), 50% 100%, 0 100%);
+}
+
+.learn__band--table {
+  isolation: isolate;
+  border-bottom-color: transparent;
+}
+
+.learn__table {
+  --lamp: radial-gradient(ellipse 22rem 30rem at 50% 62%, rgba(var(--rgb-ink), 0.15), rgba(var(--rgb-ink), 0.05) 58%, transparent);
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    var(--texture-grain) 0 0 / 15rem,
+    var(--lamp),
+    linear-gradient(to bottom, rgba(var(--rgb-shade), 0.45), transparent 9rem),
+    color-mix(in srgb, var(--color-round-table), var(--color-ink) 6%);
+  clip-path: polygon(
+    var(--cut-top),
+    100% calc(100% - var(--seam-step)),
+    50% calc(100% - var(--seam-step)),
+    calc(50% - var(--seam-step)) 100%,
+    0 100%
+  );
 }
 
 .learn__lesson {
@@ -436,6 +478,12 @@ const rulesHub = [
 
   .learn__band--lesson {
     padding-block: 3.25rem 4.5rem;
+  }
+
+  .learn__table {
+    --lamp:
+      radial-gradient(ellipse 36rem 27rem at 50% 62%, rgba(var(--rgb-ink), 0.15), rgba(var(--rgb-ink), 0.05) 58%, transparent),
+      linear-gradient(to right, rgba(var(--rgb-shade), 0.55), transparent 26%, transparent 74%, rgba(var(--rgb-shade), 0.55));
   }
 
   .learn__lesson {

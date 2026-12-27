@@ -87,6 +87,7 @@ const CALEBRENA_TABLE_WIDTHS = { avif: [240, 480], webp: [240, 480] };
 const HAND_CARD_WIDTHS = { avif: [480, 960], webp: [480, 960] };
 const TRY_WIDTHS = { avif: [480, 960, 1200], webp: [480, 1200] };
 const HERO_ART_WIDTHS = { avif: [640, 1280, 1920, 2560, 3200], webp: [1280, 2560] };
+const PLAYMAT_WIDTHS = { avif: [640, 1280, 1920], webp: [1280, 1920] };
 /** Rulebook diagrams on the Game Modes page, drawn at most about 22rem wide. */
 const MODES_DIAGRAM_WIDTHS = { avif: [360, 720, 1080], webp: [720] };
 
@@ -114,6 +115,7 @@ const WIDTHS_BY_PREFIX: [string, { avif: number[]; webp: number[] }][] = [
   ['/incursions/', INCURSION_WIDTHS],
   ['/try-it/', TRY_WIDTHS],
   ['/learn/modes/', MODES_DIAGRAM_WIDTHS],
+  ['/learn/playmat-', PLAYMAT_WIDTHS],
   ['/learn/', HERO_ART_WIDTHS],
   ['/rules/', HERO_ART_WIDTHS],
   ['/faq/', HERO_ART_WIDTHS],

@@ -46,7 +46,7 @@ function ruleBlock(entry: string, index: number): RuleSource['blocks'][number] |
 }
 
 /** The rules reference's line already says "health" beside its symbol, so the symbol is made silent. */
-export function crashRule(): string {
+function crashRule(): string {
   const text = ruleBlock('crash', 0)?.text ?? '';
   if (import.meta.env.DEV && !text.includes('[H]')) throw new Error('[learn] the crash line in rules.json moved');
   return text.replace('[H]', '[~health]');
@@ -59,8 +59,11 @@ function attachTargets(): string[] {
   return lines.slice(0, 3);
 }
 
-export const termBlocks = (id: string): LearnBlock[] =>
-  id === 'attach-target' ? [{ kind: 'targets', items: attachTargets() }] : (learnRecord('terms', id)?.blocks ?? []);
+export function termBlocks(id: string): LearnBlock[] {
+  if (id === 'attach-target') return [{ kind: 'targets', items: attachTargets() }];
+  if (id === 'crashed') return [{ kind: 'p', text: crashRule() }];
+  return learnRecord('terms', id)?.blocks ?? [];
+}
 
 export type InlineSegment =
   | { kind: 'text'; text: string }
