@@ -12,7 +12,7 @@ export interface TermState {
 
 <script setup lang="ts">
 /* WCAG 1.4.13: Esc closes the rollover, and the pointer can move onto it. It is built from spans, with roles for its list, because it sits inside a paragraph. */
-import { computed, nextTick, onBeforeUnmount, ref, useId } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, useId, useSlots } from 'vue';
 import CostGem from '@/components/atoms/CostGem.vue';
 import type { GemDot } from '@/components/atoms/CostGem.vue';
 import LearnRichText from '@/components/molecules/LearnRichText.vue';
@@ -22,7 +22,15 @@ import type { LearnBlock } from '@/site/learnPlay';
 import { claimRollover, releaseRollover } from '@/site/openRollover';
 import { pageScale } from '@/site/pageScale';
 
-const props = defineProps<{ id: string; text: string; more?: LearnBlock[] }>();
+const props = defineProps<{
+  id: string;
+  text: string;
+  more?: LearnBlock[];
+  /** The rollover's text, when the word is not one of the Learn page's terms. */
+  own?: LearnBlock[];
+}>();
+/* What the default slot holds, such as links, sits at the rollover's foot. */
+const slots = useSlots();
 const emit = defineEmits<{ change: [state: TermState] }>();
 
 /* Narrower than this, pointing with a mouse opens nothing; a press or keyboard focus still does. */
@@ -31,14 +39,15 @@ const EDGE_GAP = 8;
 /* The dots round the cost of a Patch: Self, Ally and Any, in the order termBlocks lists them. */
 const TARGET_DOTS: GemDot[][] = [['b'], ['l', 'r', 'b'], ['t', 'l', 'r', 'b']];
 
-const blocks = computed(() => [...termBlocks(props.id), ...(props.more ?? [])]);
-/* A description is read out as one flat run, so a rollover with a list in it is a group the reader moves on into, not a tooltip. */
+const blocks = computed(() => [...(props.own ?? termBlocks(props.id)), ...(props.more ?? [])]);
+/* A description is read out as one flat run, so a rollover with a list or links in it is a group the reader moves on into, not a tooltip. */
 const isList = (block: LearnBlock) => block.kind === 'list' || block.kind === 'targets';
-const listed = computed(() => blocks.value.some(isList));
+const listed = computed(() => blocks.value.some(isList) || Boolean(slots.default));
 
 const open = ref(false);
 const pinned = ref(false);
 const root = ref<HTMLElement | null>(null);
+const word = ref<HTMLElement | null>(null);
 const tip = ref<HTMLElement | null>(null);
 const shift = ref(0);
 const uid = useId();
@@ -66,7 +75,7 @@ async function place(mayMove: boolean): Promise<void> {
 
 function show(mayMove: boolean): void {
   if (open.value) return;
-  claimRollover(close);
+  claimRollover(dismiss);
   open.value = true;
   document.addEventListener('keydown', onKey);
   document.addEventListener('pointerup', onPress);
@@ -80,13 +89,19 @@ function close(): void {
   if (!open.value) return;
   pinned.value = false;
   open.value = false;
-  releaseRollover(close);
+  releaseRollover(dismiss);
   document.removeEventListener('keydown', onKey);
   document.removeEventListener('pointerup', onPress);
   document.removeEventListener('click', onPress);
   document.removeEventListener('focusin', onFocus);
   removeEventListener('resize', onResize);
   void nextTick(() => tell(false));
+}
+
+/* Closing removes a focused link and drops focus to the page, so focus goes to the word first: moved afterwards, it would open the rollover again. */
+function dismiss(): void {
+  if (tip.value?.contains(document.activeElement)) word.value?.focus({ preventScroll: true });
+  close();
 }
 
 function toggle(): void {
@@ -101,7 +116,7 @@ function onEnter(event: PointerEvent): void {
 }
 
 function onLeave(): void {
-  if (!pinned.value) close();
+  if (!pinned.value) dismiss();
 }
 
 /* On the way up, not down: a finger that goes on to scroll the page never gets here. The click is for what keeps its pointerup to itself, as the grown card in LearnReadPrograms does. */
@@ -116,7 +131,7 @@ function onFocus(event: FocusEvent): void {
 }
 
 function onKey(event: KeyboardEvent): void {
-  if (event.key === 'Escape') close();
+  if (event.key === 'Escape') dismiss();
 }
 
 function onResize(): void {
@@ -130,6 +145,7 @@ onBeforeUnmount(close);
   <span v-if="blocks.length" ref="root" class="c-term" @pointerenter="onEnter" @pointerleave="onLeave" @click.stop
     ><button
       :id="wordId"
+      ref="word"
       type="button"
       class="c-term__word"
       :class="{ 'is-pinned': pinned }"
@@ -155,7 +171,7 @@ onBeforeUnmount(close);
             ><CostGem v-if="block.kind === 'targets'" :dots="TARGET_DOTS[i]" /><span v-else>{{ i + 1 }}. </span
             ><LearnRichText :text="item" /></span></span
         ><span v-else class="c-term__p" :class="`c-term__p--${block.kind}`"
-          ><span v-for="(line, l) in block.items ?? [block.text ?? '']" :key="l" class="c-term__line"><LearnRichText :text="line" /></span></span></template></span
+          ><span v-for="(line, l) in block.items ?? [block.text ?? '']" :key="l" class="c-term__line"><LearnRichText :text="line" /></span></span></template><slot /></span
   ></span>
   <template v-else>{{ text }}</template>
 </template>

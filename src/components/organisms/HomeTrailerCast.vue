@@ -13,7 +13,7 @@ import { factionById } from '@/data/universe';
 import { runSpark, type SparkWire } from '@/site/castSpark';
 import { castWires, dialTurn, drawnWires, sweepAngle, type Box, type CastGeo, type Side, type Wire } from '@/site/castWires';
 import { pageScale, rectScale, scaledSizes, settledScale, zoomable } from '@/site/pageScale';
-import { seedsFor } from '@/data/starterStacks';
+import { seedsFor } from '@/data/expansionDecks';
 import { currentLocale } from '@/i18n/locales';
 import { cardBySlug, placeholderOf } from '@/site/cards';
 import { asset } from '@/site/links';

@@ -10,6 +10,7 @@ import { t } from '@/content';
 import { useCopy } from '@/composables/useCopy';
 import type { StackSeed } from '@/data/starterStacks';
 import type { Program } from '@/data/types';
+import { brandById } from '@/data/universe';
 
 export interface StackSlot {
   key: string;
@@ -36,6 +37,11 @@ const emit = defineEmits<{
 }>();
 
 
+
+function originOf(seed: StackSeed): string {
+  if (seed.brandId) return t('deckBuilding.decks.expansion', { name: brandById(seed.brandId)!.name });
+  return t(seed.kind === 'starter' ? 'character.seedInBox' : 'character.seedInBook');
+}
 
 const { copied, copy } = useCopy();
 
@@ -70,7 +76,7 @@ function copyLink(): void {
           >
             {{ seed.deckName }}
             <MonoLabel tone="muted" as="span">
-              {{ seed.kind === 'starter' ? t('character.seedInBox') : t('character.seedInBook') }}
+              {{ originOf(seed) }}
             </MonoLabel>
           </button>
         </div>
@@ -213,10 +219,13 @@ function copyLink(): void {
 
 .c-stack__seed {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  align-content: center;
+  gap: 0 var(--space-2);
+  max-width: 100%;
   min-height: 2.75rem;
-  padding-inline: var(--space-4);
+  padding: var(--space-1) var(--space-4);
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-pill);
   background: transparent;

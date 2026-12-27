@@ -314,6 +314,7 @@ const footerAll: IaGroup[] = [
     key: 'footer.learn',
     items: [
       { key: 'learn.paths', to: to('learn') },
+      { key: 'learn.deckBuilding', to: to('deckBuilding') },
       { key: 'learn.modes', to: to('modes') },
       { key: 'learn.reference', to: to('rules') },
       { key: 'learn.errata', to: to('soon', {}, { hash: '#errata' }) },

@@ -39,6 +39,7 @@ const LINK_TARGETS: Record<string, () => RouteLocationRaw | ResolvedLink> = {
   universal: () => to('universal'),
   learnPaths: () => to('learn'),
   learnModes: () => to('modes'),
+  deckBuilding: () => to('deckBuilding'),
   learnVideos: () => outbound('youtube'),
   support: () => to('community', {}, { hash: '#support' }),
   discord: () => to('community', {}, { hash: '#discord' }),

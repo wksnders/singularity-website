@@ -11,6 +11,8 @@ export interface JumpLink {
   to: RouteLocationRaw;
   /** Links off the page. */
   out?: boolean;
+  /** Drawn with an arrow pointing back. */
+  back?: boolean;
   /** Sits at the far end of the row, as a link off the page does. */
   apart?: boolean;
 }
@@ -28,11 +30,11 @@ const plain = computed(() => props.links.every((link) => !link.detail));
         :key="link.key"
         :to="link.to"
         class="c-modes-jump__link"
-        :class="{ 'c-modes-jump__link--out': link.out || link.apart }"
+        :class="{ 'c-modes-jump__link--out': link.out || link.apart, 'c-modes-jump__link--exit': link.out }"
         aria-current="false"
       >
-        <span class="c-modes-jump__name">{{ link.name }}</span>
-        <span class="c-modes-jump__detail"
+        <span class="c-modes-jump__name"><span v-if="link.back" aria-hidden="true">←&nbsp;</span>{{ link.name }}</span>
+        <span v-if="link.detail || !link.out" class="c-modes-jump__detail"
           >{{ link.detail }}<span v-if="!link.out" class="c-modes-jump__down" aria-hidden="true">&nbsp;↓</span></span
         >
       </BaseLink>
@@ -77,6 +79,10 @@ const plain = computed(() => props.links.every((link) => !link.detail));
 /* Narrow enough that the Learn page's seven names fit one row from 72em; below that the row can wrap, so nothing is pushed to its end. */
 .c-modes-jump__row--plain .c-modes-jump__link {
   padding-inline: 1.1rem;
+}
+
+.c-modes-jump__row--plain .c-modes-jump__link--exit {
+  align-items: center;
 }
 
 @media (max-width: 71.99em) {
@@ -157,6 +163,9 @@ const plain = computed(() => props.links.every((link) => !link.detail));
     gap: var(--space-2);
   }
 
+  /* A link off the page has a row to itself, and so does an odd name before it. */
+  .c-modes-jump__row--plain .c-modes-jump__link--exit,
+  .c-modes-jump__row--plain .c-modes-jump__link:nth-child(odd):has(+ .c-modes-jump__link--exit),
   .c-modes-jump__row--plain .c-modes-jump__link:last-child:nth-child(odd) {
     grid-column: 1 / -1;
   }

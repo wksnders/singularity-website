@@ -107,7 +107,7 @@ const HERO_FOCAL = { x: 0.5, y: 0.58 };
       </p>
     </PageHero>
 
-    <section class="l-band l-band--line-top">
+    <section id="characters" tabindex="-1" class="l-band l-band--line-top">
       <div class="l-wrap">
         <h2 class="faction__h2">{{ t('faction.cast.title') }} {{ shortName }}</h2>
         <div class="l-grid l-grid--tiles faction__gap">

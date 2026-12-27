@@ -379,6 +379,10 @@
     "group": "playing",
     "question": "Do I have to build a deck?",
     "answer": "No, the core box comes with 4 balanced starter decks and 8 ready-made decklists, and building your own squad is there when you want it and can start with some of the suggestions for how to modify each starter deck. All 12 are in the [rulebook](rulebook).",
+    "link": {
+      "key": "deckBuilding",
+      "label": "Deck building"
+    },
     "keywords": [
       "deck building",
       "deckbuilding",

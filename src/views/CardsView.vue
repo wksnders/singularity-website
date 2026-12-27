@@ -298,7 +298,7 @@ onMounted(() => {
       </div>
     </div>
 
-    <MissingCardNote :slug="db.card.missing.value" @dismiss="db.card.dismissMissing()" />
+    <MissingCardNote listed :slug="db.card.missing.value" @dismiss="db.card.dismissMissing()" />
 
     <div
       v-if="shown.length"

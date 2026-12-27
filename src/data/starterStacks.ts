@@ -8,7 +8,7 @@ export type SlotKey = (typeof SLOT_KEYS)[number];
 
 export const STACK_SIZE = SLOT_KEYS.length;
 
-// No published stack may use a special-construction brand; the exception copy is owed before such a seed can ship.
+// A stack may use one of these brands only in a deck with a `library`: the deck building page states the exception, the character pages do not.
 export const SPECIAL_CONSTRUCTION_BRAND_IDS = ['forbidden-archives'];
 
 export type DeckKind = 'starter' | 'list';
@@ -22,7 +22,7 @@ export interface DeckStack {
 export interface StarterDeck {
   id: string;
   name: string;
-  /** `starter` is one of the four decks in the box; `list` is book-only. */
+  /** `starter` is sold preassembled, in the box or in an expansion; `list` is book-only. */
   kind: DeckKind;
   factionId: string;
   source: string;
@@ -34,8 +34,11 @@ export interface StackSeed extends DeckStack {
   deckName: string;
   kind: DeckKind;
   source: string;
+  /** The expansion's brand, on its own deck's stacks only. */
+  brandId?: string;
 }
 
+/* Stacks keep the book's order: one suggested inactive character, three active, one inactive. */
 export const starterDecks: StarterDeck[] = [
   {
     id: 'blaze-of-shadow',
@@ -207,27 +210,20 @@ export const starterDecks: StarterDeck[] = [
   },
 ];
 
-export function seedsFor(characterId: string): StackSeed[] {
-  const out: StackSeed[] = [];
-  for (const deck of starterDecks) {
-    for (const stack of deck.stacks) {
-      if (stack.characterId !== characterId) continue;
-      out.push({
-        deckId: deck.id,
-        deckName: deck.name,
-        kind: deck.kind,
-        source: deck.source,
-        characterId: stack.characterId,
-        programSlugs: stack.programSlugs,
-      });
-    }
+function assertLibrary(deck: StarterDeck, library: string[], archivists: number): void {
+  if (library.length !== archivists || new Set(library).size !== library.length) {
+    console.warn(`[starterStacks] ${deck.id}: the library needs ${archivists} different Scrolls, one for each Archivist.`);
   }
-  return out;
+  for (const slug of library) {
+    if (!programBySlug(slug)?.subType?.split(' ').includes('Scroll')) console.warn(`[starterStacks] ${deck.id}: "${slug}" is not a Scroll.`);
+    if (deck.stacks.some((stack) => stack.programSlugs.includes(slug))) console.warn(`[starterStacks] ${deck.id}: "${slug}" is in the library and in a stack.`);
+  }
 }
 
-function assertStarterStacks(): void {
+export function assertDecks(decks: (StarterDeck & { library?: string[] })[]): void {
   if (import.meta.env.PROD) return;
-  for (const deck of starterDecks) {
+  for (const deck of decks) {
+    let archivists = 0;
     for (const stack of deck.stacks) {
       const where = `${deck.id}/${stack.characterId}`;
       const character = characters.find((c) => c.id === stack.characterId);
@@ -241,9 +237,12 @@ function assertStarterStacks(): void {
         'common',
       ];
       if (brandIds.some((id) => SPECIAL_CONSTRUCTION_BRAND_IDS.includes(id))) {
-        console.warn(
-          `[starterStacks] ${where} plays a special-construction brand; the exception copy is owed before this seed can ship.`,
-        );
+        archivists++;
+        if (!deck.library) {
+          console.warn(
+            `[starterStacks] ${where} plays a special-construction brand; the exception copy is owed before this seed can ship.`,
+          );
+        }
       }
       const pool = new Set(brandIds.flatMap((id) => programsOfBrand(id).map((p) => p.slug)));
       for (const slug of stack.programSlugs) {
@@ -251,6 +250,7 @@ function assertStarterStacks(): void {
         else if (!pool.has(slug)) console.warn(`[starterStacks] ${where}: "${slug}" is outside their brand access.`);
       }
     }
+    if (deck.library) assertLibrary(deck, deck.library, archivists);
   }
 }
-assertStarterStacks();
+assertDecks(starterDecks);

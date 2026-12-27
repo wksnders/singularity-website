@@ -406,10 +406,6 @@
         "title": "That page is still being written",
         "body": "It is on the list, and it is not live yet. Here is what is open on the site today."
       },
-      "deck-building": {
-        "name": "Deck building",
-        "title": "The deck building page is being written"
-      },
       "errata": {
         "title": "The errata log is being written",
         "body": "Every change will be dated and will point at the cards and rules it touches."
@@ -714,7 +710,8 @@
     "exitKeywords": "Keywords in the rules reference",
     "footnote": "{shown} of {total} printed cards are transcribed",
     "missingTitle": "That card isn't in the database",
-    "missingBody": "It may be unrevealed, or the link may be out of date. Everything printed so far is below.",
+    "missingBody": "It may be unrevealed, or the link may be out of date.",
+    "missingListed": "Everything printed so far is below.",
     "missingDismiss": "Dismiss",
     "kindOne": {
       "character": "Character card",
@@ -1662,6 +1659,82 @@
     "strategy": "Strategy",
     "exit": "Look up a term in the rules reference →"
   },
+  "deckBuilding": {
+    "title": "Deck building",
+    "back": "Back to Learn to play",
+    "rules": {
+      "title": "Deckbuilding rules",
+      "lede": "You can construct your deck however you like, using any cards you own, as long as you follow these rules:",
+      "r1": "Your deck must include **five characters** that {allegiance|share a faction allegiance}.",
+      "r2": "Each character must have exactly **three programs** in {origin|their stack}.",
+      "r3": "A character’s stack may only include programs from their {brands|allowed brands}.",
+      "r4": "Your deck may not include more than **one copy** of any individual **character or program**.",
+      "allowed": "Allowed brands",
+      "stack": "Their stack",
+      "terms": {
+        "allegiance": "{name} is allied with both, so {name} can join a squad of either.",
+        "allegianceLink": "All {name} characters",
+        "universal": "Universal characters can join any squad, whatever its faction.",
+        "universalLink": "Universal characters",
+        "origin": "Each character starts the game with a three-program origin stack. A program’s origin stack is the stack of the character that brought that program.",
+        "brands": "Every character is allowed to use the Common brand [~CMN].",
+        "color": "The color behind a brand shows its faction."
+      }
+    },
+    "decks": {
+      "title": "Prebuilt decks",
+      "lede": "The Core Server includes four preassembled decks and another 8 ready-to-play deck lists, each built around a unique theme and core strategy.",
+      "overlap": "Unlike the starters, the deck lists may share cards, so check for overlaps if building more than one from a single Core Server.",
+      "pick": "Choose a deck",
+      "starter": "Starter deck",
+      "list": "Deck list",
+      "active": "Suggested active",
+      "inactive": "Suggested inactive",
+      "library": "Library",
+      "d": {
+        "blaze-of-shadow": "This Celestial Shogunate deck hides in shadow before swiftly dispatching the opposition. If piloted well, your opponent won’t see the threat until it’s too late. Stealth will create an impenetrable wall of darkness around you, forcing opponents to waste resources and opportunities just to target your characters.",
+        "blade-and-bastion": "Toshiro is your hidden blade, and Benobasa is your shield. This agile squad thrives on movement and reactive adaptation. Don’t sit still. With Wall Hacks and Hanbei, few can rival your ability to weave characters in and out of battle. Swap often to trigger Toshiro’s Oni Shift as often as possible, and use your flexibility to stay one step ahead as the battlefield evolves.",
+        "rune-of-the-stars": "This relic-fueled Shogunate build is ruthlessly efficient. Open with Skeleton Key to start reducing costs early and often. Yama Uba is your engine. Keep her safe, and use controlled self-damage to load up relic tokens on your patches. Avoid feeding Max RAM to Zodiac Reliquary programs unless absolutely necessary. Keep the relic tokens flowing, and your relative power will go unmatched.",
+        "metal-reign": "The Monarchy of Boom wins through sheer force of will, and you’ve got endless ways to overpower the opposition. This armor-focused deck is highly adaptive. Bunker down and weather the storm, or spend your armor to rip your foes apart in a hail of jagged scrap.",
+        "block-party": "Leave your opponent dazed and reeling as this high-tempo control squad runs the show. Predict their moves, then shut them down with targeted suspends. Light up the stage with Disco Hand Grenade, Doorway to Dreamland, and Bliztron’s Ambush, dazzling your crowd before Grandmaster Hash burns them all down.",
+        "no-no-hit-me": "This fast-paced, reactive build turns defense into spectacle. Constant swapping will fuel armor generation on Zaximus Defender, generating huge value as you shift your available targets. While your opponent scrambles for a weak spot, you are building toward the final blow. When Crisis Engine or Monarchy’s Rumble come online in the late game, you’ll leave nothing standing.",
+        "terras-anchor": "This Hana Mori squad weathers the storm with potent healing, then turns into an unstoppable force as your patches take root. Totems are your engine, powering EXEs, storing resources, and unlocking your true strength once fully online.",
+        "twisted-totems": "Dial totemic power to eleven through Twisted-6’s ferocious character ability. This build creates relentless pressure, using EXE and Reactions to sneak damage past defenses. Mi-KO’s Cascading Illumination and J-Kuma’s ambush can smooth over rough turns while Twisted-6 does what she does best: tear your enemies apart. Fall back on Nightshade Needles and Muramasa to help close if needed.",
+        "frostflower-toxins": "Adaptive, patient, and deadly, this multi-dimensional deck showcases an intersection of different strategies. Healing, burst damage, and damage over time synergize powerfully in this toxic blend. Don’t worry about value from Jean’s Ambush. She is here for brand access. Bring her in early to set up Polar Flip, then Kodama and Yvelette’s Ambush can quickly evaporate a key target.",
+        "terminus-complex": "Welcome to the aggressive, disruptive world of Subnet 86: fast, flexible, and ruthlessly controlling. However, with low health totals across your squad, every turn must count. This deck aims to seize the spotlight early and never give it back, piling on damage while forcing your opponent to burn resources untangling your proactive disruption.",
+        "lazer-tag": "Tag high-priority targets and take them out with concentrated laser fire, then regroup and reload, cycling in fresh programs to eliminate threats and run up the score. Hypothetical Scenario and Bit Trail pressure low-health enemies while you cycle away your opponent’s most dangerous programs. When the moment’s right, convert that cycling power into massive damage with Feedback Matrix.",
+        "catalytic-control": "A complex and deeply rewarding deck to pilot, this Hana Mori squad builds toward a devastating lock. Survive the early game with high health pools and surgical disruption, then use Tooth and Claw to anchor a boosted Ravening Swarm on your opponent’s board. Silt of the Swamp and Catalyst will ensure your corrosive suite rapidly consumes your opposition.",
+        "breakroom-brawl": "Mega Byte brings a new flavor of program: Food patches. They provide outsized value, but at the cost of keeping your characters suspended to eat them. This deck balances the huge RAM value of Food with the inflexibility of having a largely suspended squad. The raw volume of work your Food can do is enormous, but if you can’t plan ahead, you’ll find yourself locked into an unresponsive torpor while your opponents pick you apart. Great cuisine comes with great responsibility.",
+        "endless-library": "Forbidden Archives empowers you to write your own programs during a battle using a new program type: Scrolls. To customize a Scroll, you’ll need transcribable effects and ink tokens, but with both, you’ll be composing some of the most destructive programs on the network. This brand is an engine that starts slow, but quickly spirals out of control, providing massive value, adaptability, and damage. Setting up your strokes and gaining the necessary ink to scribe them takes effort, but watching your masterpiece Scrolls erase your opponent will be worth the setup.",
+        "wrath-of-the-undying": "Even the crashed are not beyond the grasp of the Hana Mori. Animate deconstructed code with the awesome power of De-Crypt, and stop your opponent cold with a wall of indestructible, programmatic undead. Powerful reclamation programs are designed to crash, and become more powerful when they do, giving your full squad permanent access to their necromantic designs. With De-Crypt, digital death is a convenient step to victory.",
+        "a-dance-to-remember": "The soul code that comprises a digital spirit is not unrewritable, it is just taboo to do so. That means nothing to the Masquerade. A clandestine and underworld cadre of social manipulators, the Masquerade use forbidden code to influence their foes against their will. Masks are insidious programs that slot into your opponent’s program stacks, making them punish themselves or assist your victory. Make your opponent question who their strategy is really helping."
+      },
+      "expansions": "Each expansion has a starter deck of its own, which also uses cards from the Core Server.",
+      "expansion": "{name} expansion",
+      "tag": {
+        "breakroom-brawl": "Serve up delicious destruction as your characters feast their way to victory.",
+        "endless-library": "Use ink and scroll to create new programs that rewrite the destiny of battle.",
+        "wrath-of-the-undying": "Harness esoteric necromancy to raise the crashed from the dead.",
+        "a-dance-to-remember": "Sabotage your enemy’s strategy from within, sowing discord in their ranks with insidious Masks."
+      },
+      "coop": "Adapt this deck for co-op",
+      "swappedIn": "swapped in for co-op",
+      "printed": "Show the original deck",
+      "adapted": "Adapted for co-op",
+      "prev": "Previous deck",
+      "next": "Next deck",
+      "position": "{n} of {total}",
+      "all": "All decks"
+    },
+    "side": {
+      "title": "Sideboards and larger decks",
+      "lede": "Sideboards add depth and flexibility to Singularity, especially in extended play formats like best-of-five series or tournaments.",
+      "r1": "A **sideboard** consists of **2 additional characters**, each with their own 3-card stacks, increasing your squad to **7 total characters**.",
+      "r2": "**Before each game**, and **before the Lock in Stacks step**, choose any **5 of your 7 characters** to play that game.",
+      "r3": "The 5 selected characters must still follow all standard **Deck Construction rules**, including shared faction allegiance and brand compatibility.",
+      "r4": "There are **no restrictions** on what characters or programs you can include in your sideboard. However, during a best-of-match, **you may not move programs between character stacks as part of sideboarding**."
+    }
+  },
   "competition": {
     "hero": {
       "crumb": "Competition rules",
@@ -2055,6 +2128,9 @@
       "paths": {
         "label": "Learn to play",
         "note": "Start here"
+      },
+      "deckBuilding": {
+        "label": "Deck building"
       },
       "blurb": "How to play, rules & game modes"
     },

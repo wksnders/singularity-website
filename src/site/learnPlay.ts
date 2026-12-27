@@ -38,8 +38,8 @@ export function learnText(chapter: LearnChapter, key: string): string {
   return texts[0] ?? '';
 }
 
-/** Reads rules.json by position: moving a block in an entry used here changes what the Learn page says. */
-function ruleBlock(entry: string, index: number): RuleSource['blocks'][number] | null {
+/** Reads rules.json by position: moving a block in an entry used here changes what the Learn and deck building pages say. */
+export function ruleBlock(entry: string, index: number): RuleSource['blocks'][number] | null {
   const block = getCollection<RuleSource>('rules').find((r) => r.id === entry)?.blocks[index];
   if (!block && import.meta.env.DEV) throw new Error(`[learn] rules.json "${entry}" has no block ${index}`);
   return block ?? null;

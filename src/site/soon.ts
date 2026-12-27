@@ -12,8 +12,6 @@ export interface SoonDestination {
   id: string;
   kind: 'page' | 'link' | 'missing';
   also: SoonAlso[];
-  /** Shows this destination's line under the title in place of its own. */
-  bodyOf?: string;
 }
 
 const DESTINATIONS: SoonDestination[] = [
@@ -53,17 +51,6 @@ const DESTINATIONS: SoonDestination[] = [
     id: 'news-archive',
     kind: 'page',
     also: [{ key: 'ia.news.label', to: to('news') }],
-  },
-  {
-    /* Shown at `/learn/deck-building`: `meta.soon` in the router names this id. */
-    id: 'deck-building',
-    kind: 'page',
-    bodyOf: 'generic',
-    also: [
-      { key: 'ia.learn.paths.label', to: to('learn') },
-      { key: 'ia.learn.reference.label', to: to('rules') },
-      { key: 'ia.universe.cards.label', to: to('cards') },
-    ],
   },
   {
     id: 'vote',

@@ -104,8 +104,8 @@ const routes: RouteRecordRaw[] = [
   {
     path: path('learn/deck-building'),
     name: 'deckBuilding',
-    component: () => import('@/views/SoonView.vue'),
-    meta: { titleKey: 'meta.deckBuilding', soon: 'deck-building' },
+    component: () => import('@/views/DeckBuildingView.vue'),
+    meta: { titleKey: 'meta.deckBuilding' },
   },
   {
     path: path('learn/rules'),

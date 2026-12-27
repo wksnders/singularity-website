@@ -34,7 +34,8 @@ import { useZoomUpgrade } from '@/composables/useZoomUpgrade';
 import { t } from '@/content';
 import { firstParagraph } from '@/content/excerpt';
 import { cardBySlug } from '@/site/cards';
-import { seedsFor, SLOT_KEYS } from '@/data/starterStacks';
+import { seedsFor } from '@/data/expansionDecks';
+import { SLOT_KEYS } from '@/data/starterStacks';
 import type { StackSeed } from '@/data/starterStacks';
 import {
   brandById,
