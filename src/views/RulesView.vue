@@ -21,6 +21,7 @@ import { t } from '@/content';
 import { useChrome } from '@/composables/useChrome';
 import { useCardParam } from '@/composables/useCardParam';
 import { useCopy } from '@/composables/useCopy';
+import { viewHeight } from '@/composables/useMediaQuery';
 import { useQueryFilter } from '@/composables/useQueryFilter';
 import { useSearchQuery } from '@/composables/useSearchQuery';
 import { useSlashFocus } from '@/composables/useSlashFocus';
@@ -120,6 +121,21 @@ const updated = computed(() => game.rulesUpdated);
 const hitIds = computed(() => hits.value.map((entry) => entry.id));
 const cursor = ref(0);
 watch(hitIds, () => (cursor.value = 0));
+
+const emptyBand = ref<HTMLElement | null>(null);
+const footBand = ref<HTMLElement | null>(null);
+
+/* A shorter list can leave the reader below it, looking at the footer. */
+watch(
+  hitIds,
+  ([first]) => {
+    if (!footBand.value || document.activeElement !== stickyField.value?.el) return;
+    if (footBand.value.getBoundingClientRect().top > viewHeight() / 2) return;
+    const target = first ? document.getElementById(first) : emptyBand.value;
+    target?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  },
+  { flush: 'post' },
+);
 
 function step(by: number): void {
   if (!hitIds.value.length) return;
@@ -300,7 +316,7 @@ onBeforeUnmount(() => holdNavHidden(false));
 
   <ScrollSpyRail :sections="sections" :hide-over-ids="['rules-hero']" />
 
-  <section v-if="noResults" class="l-band">
+  <section v-if="noResults" ref="emptyBand" class="l-band rules__empty">
     <div class="l-wrap"> 
       <EmptyState
         variant="noResults"
@@ -337,7 +353,7 @@ onBeforeUnmount(() => holdNavHidden(false));
     </div>
   </section>
 
-  <section class="l-band l-band--tight l-band--line-top">
+  <section ref="footBand" class="l-band l-band--tight l-band--line-top">
     <div class="l-wrap l-wrap--reading rules__foot">
       <p>{{ t('rules.errata.body') }}</p>
       <UiButton variant="quiet" :to="to('soon', {}, { hash: '#errata' })">
@@ -463,6 +479,10 @@ onBeforeUnmount(() => holdNavHidden(false));
   background: transparent;
   color: var(--color-ink-soft);
   cursor: pointer;
+}
+
+.rules__empty {
+  scroll-margin-top: var(--nav-height);
 }
 
 .rules__band {
