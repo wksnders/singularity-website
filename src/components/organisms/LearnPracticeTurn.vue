@@ -4,18 +4,18 @@ import type { ComponentPublicInstance } from 'vue';
 import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import CardImage from '@/components/atoms/CardImage.vue';
 import UiButton from '@/components/atoms/UiButton.vue';
-import CardFace from '@/components/molecules/CardFace.vue';
 import CardText from '@/components/molecules/CardText.vue';
 import LearnRichText from '@/components/molecules/LearnRichText.vue';
+import TableCharacter from '@/components/molecules/TableCharacter.vue';
 import TokenButton from '@/components/molecules/TokenButton.vue';
 import CardDetail from '@/components/organisms/CardDetail.vue';
 import { useCardParam } from '@/composables/useCardParam';
-import { FINE_HOVER, prefersReducedMotion, useMediaQuery } from '@/composables/useMediaQuery';
+import { FINE_HOVER, prefersReducedMotion, UNDER_48EM, useMediaQuery } from '@/composables/useMediaQuery';
 import { t } from '@/content';
 import type { Program } from '@/data/types';
 import { playmatArt } from '@/data/universe';
 import { vHoldIdle } from '@/directives/holdIdle';
-import { cardBySlug, linesOf } from '@/site/cards';
+import { cardBySlug } from '@/site/cards';
 import { revealBox } from '@/site/glide';
 import { practiceTurn } from '@/site/learnLanding';
 import type { PracticeProgram } from '@/site/learnLanding';
@@ -27,20 +27,20 @@ import { scaledSizes } from '@/site/pageScale';
 import { token, tokenMs } from '@/site/tokens';
 
 /* The widest each is drawn, as an <img> `sizes`: change with the styles below. */
-const FOE_SIZES = '(min-width: 60em) 152px, (min-width: 30em) 144px, 30vw';
-const CARD_SIZES = '(min-width: 60em) 140px, (min-width: 32em) 130px, 26vw';
-/* CARD_SIZES times the scale of a picked program: 1.5 from 60em, 2.2 below. */
-const PROGRAM_SIZES = '(min-width: 60em) 210px, (min-width: 32em) 286px, 57vw';
+const FOE_SIZES = '(min-width: 48em) 212px, (min-width: 30em) 166px, 35vw';
+const CHARACTER_SIZES = '(min-width: 48em) 212px, (min-width: 32em) 150px, 30vw';
+const RESOLVING_SIZES = '(min-width: 48em) 174px, (min-width: 32em) 130px, 26vw';
+/* The program's width times --picked. */
+const PROGRAM_SIZES = '(min-width: 48em) 318px, (min-width: 32em) 286px, 57vw';
 const DAMAGE_SIZES = '60px';
 const RAM_SIZES = '72px';
-const MAT_SIZES = '(min-width: 60em) 808px, (min-width: 32.5em) 764px, 147vw';
+const MAT_SIZES = '(min-width: 48em) 1080px, (min-width: 32.5em) 764px, 147vw';
 const RESOLVING_MS = 1500;
-const FLIGHT_PASSES = 6;
 
 const turn = practiceTurn();
 const piles = turn.stacks.map(({ programs, under }) => [...programs.map(({ program }) => program), ...under]);
 
-const stacked = useMediaQuery('(max-width: 59.99em)');
+const stacked = useMediaQuery(UNDER_48EM);
 /* Where this is false, or by touch or pen, the first press picks a program up and the second activates it. */
 const canPoint = useMediaQuery(`${FINE_HOVER} and (min-width: 40em)`);
 
@@ -51,7 +51,7 @@ const outcome = shallowRef<Outcome | null>(null);
 const presses = ref(0);
 const failed = ref<number | null>(null);
 const picked = ref<number | null>(null);
-const resolving = shallowRef<{ program: Program; key: number; width: number } | null>(null);
+const resolving = shallowRef<{ program: Program; key: number } | null>(null);
 let resolvingTimer = 0;
 
 const damage = computed(() => played.value.reduce((n, p) => n + p.damage, turn.damage));
@@ -136,7 +136,7 @@ async function activate(i: number): Promise<void> {
   if (paid) {
     played.value = [...played.value, move];
     outcome.value = { kind: 'standing', program: name, character: character.name, next: topOf(i).name };
-    resolving.value = { program: move.program, key: presses.value, width: card?.offsetWidth ?? 0 };
+    resolving.value = { program: move.program, key: presses.value };
     window.clearTimeout(resolvingTimer);
     resolvingTimer = window.setTimeout(() => (resolving.value = null), RESOLVING_MS);
   } else {
@@ -153,25 +153,13 @@ async function activate(i: number): Promise<void> {
   revealBox({ top: said.top, bottom }, () => words.value !== null);
 }
 
-/* The table is leaned back, so a px of the page is not a px of it: the start is found by placing and measuring. The fade is on the card inside, as both animate translate. */
+/* The fade is on the card inside, as both animate translate. */
 function fly(el: HTMLElement, from: DOMRect): void {
   if (prefersReducedMotion()) return;
-  let x = 0;
-  let y = 0;
-  let size = 1;
-  for (let i = 0; i < FLIGHT_PASSES; i += 1) {
-    el.style.translate = `${x}px ${y}px`;
-    el.style.scale = String(size);
-    const at = el.getBoundingClientRect();
-    size *= from.width / at.width;
-    x += from.left - at.left;
-    y += from.top - at.top;
-  }
-  el.style.translate = '';
-  el.style.scale = '';
+  const at = el.getBoundingClientRect();
   el.animate(
     [
-      { translate: `${x}px ${y}px`, scale: size },
+      { translate: `${from.left - at.left}px ${from.top - at.top}px`, scale: from.width / at.width },
       { translate: '0 0', scale: 1 },
     ],
     { duration: tokenMs('--dur-4'), easing: token('--ease-out') },
@@ -197,22 +185,23 @@ async function reset(): Promise<void> {
     <div class="c-practice__table">
       <div class="c-practice__her">
         <h3 class="l-sr-only">{{ turn.foe.name }}</h3>
-        <div class="c-practice__foe-card">
-          <CardFace :art="turn.foe.cardArt" :placeholder="turn.foe.name" :lines="linesOf(turn.foeCard)" :sizes="FOE_SIZES" />
-          <button type="button" class="c-practice__look" aria-haspopup="dialog" :aria-label="turn.foe.name" @click="zoom.openCard(turn.foe.id)" />
-          <div class="c-practice__damage">
-            <TokenButton class="c-practice__damage-tokens" tip="below" :says="damageSays">
-              <span class="c-practice__tokens">
-                <img v-for="(worth, k) in damageTokens(turn.damage)" :key="k" v-bind="damageTokenSources(worth)" :sizes="scaledSizes(DAMAGE_SIZES)" alt="" />
-              </span>
-              <span v-for="(move, p) in played" :key="p" class="c-practice__tokens c-practice__tokens--new">
-                <img v-for="(worth, k) in damageTokens(move.damage)" :key="k" v-bind="damageTokenSources(worth)" :sizes="scaledSizes(DAMAGE_SIZES)" alt="" />
-              </span>
-            </TokenButton>
+        <div class="c-practice__lean">
+          <div class="c-practice__foe-card">
+            <TableCharacter :character="turn.foe" :sizes="FOE_SIZES" @click="zoom.openCard(turn.foe.id)" />
+            <div class="c-practice__damage">
+              <TokenButton class="c-practice__damage-tokens" :tip="stacked ? 'below' : 'beside'" :says="damageSays">
+                <span class="c-practice__tokens">
+                  <img v-for="(worth, k) in damageTokens(turn.damage)" :key="k" v-bind="damageTokenSources(worth)" :sizes="scaledSizes(DAMAGE_SIZES)" alt="" />
+                </span>
+                <span v-for="(move, p) in played" :key="p" class="c-practice__tokens c-practice__tokens--new">
+                  <img v-for="(worth, k) in damageTokens(move.damage)" :key="k" v-bind="damageTokenSources(worth)" :sizes="scaledSizes(DAMAGE_SIZES)" alt="" />
+                </span>
+              </TokenButton>
+            </div>
           </div>
         </div>
-        <div v-if="resolving" :key="resolving.key" ref="laid" class="c-practice__resolving" :style="{ width: `${resolving.width}px`, '--lies': `${RESOLVING_MS}ms` }" aria-hidden="true">
-          <CardImage :art="{ ...resolving.program.cardArt, alt: '' }" :placeholder="resolving.program.name" :sizes="CARD_SIZES" />
+        <div v-if="resolving" :key="resolving.key" ref="laid" class="c-practice__resolving" :style="{ '--lies': `${RESOLVING_MS}ms` }" aria-hidden="true">
+          <CardImage :art="{ ...resolving.program.cardArt, alt: '' }" :placeholder="resolving.program.name" :sizes="RESOLVING_SIZES" />
         </div>
       </div>
 
@@ -236,19 +225,23 @@ async function reset(): Promise<void> {
       </div>
 
       <div ref="mat" class="c-mat">
-        <div class="c-mat__art" aria-hidden="true">
+        <div class="c-practice__lean">
+          <div class="c-mat__art" aria-hidden="true">
+            <div class="c-mat__sheet">
+              <ArtFrame :art="playmatArt" ratio="var(--mat-w) / var(--mat-h)" placeholder="" :sources="pictureSources(playmatArt.src)" :sizes="MAT_SIZES" />
+            </div>
+          </div>
           <div class="c-mat__sheet">
-            <ArtFrame :art="playmatArt" ratio="var(--mat-w) / var(--mat-h)" placeholder="" :sources="pictureSources(playmatArt.src)" :sizes="MAT_SIZES" />
+            <TokenButton class="c-mat__rams" tip="beside" :says="ramSays" :style="{ '--rams': turn.ram }">
+              <img v-for="k in turn.ram" :key="k" class="c-mat__ram" :class="{ 'is-short': failed !== null }" :style="{ '--n': k - 1 }" v-bind="ramFace(k)" :sizes="scaledSizes(RAM_SIZES)" alt="" />
+            </TokenButton>
+            <div v-for="({ character }, i) in turn.stacks" :key="character.id" class="c-mat__character" :style="{ '--k': i }">
+              <TableCharacter :character="character" :sizes="CHARACTER_SIZES" @click="zoom.openCard(character.id)" />
+            </div>
           </div>
         </div>
-        <div class="c-mat__sheet">
-          <TokenButton class="c-mat__rams" tip="beside" :says="ramSays" :style="{ '--rams': turn.ram }">
-            <img v-for="k in turn.ram" :key="k" class="c-mat__ram" :class="{ 'is-short': failed !== null }" :style="{ '--n': k - 1 }" v-bind="ramFace(k)" :sizes="scaledSizes(RAM_SIZES)" alt="" />
-          </TokenButton>
-          <div v-for="({ character }, i) in turn.stacks" :key="character.id" class="c-mat__stack" :style="{ '--k': i }">
-            <button type="button" class="c-mat__card c-mat__character" aria-haspopup="dialog" :aria-label="character.name" @click="zoom.openCard(character.id)">
-              <CardImage :art="{ ...character.cardArt, alt: '' }" :placeholder="character.name" :sizes="CARD_SIZES" />
-            </button>
+        <div class="c-mat__sheet c-mat__programs">
+          <template v-for="({ character }, i) in turn.stacks" :key="character.id">
             <!-- The programs under the top are disabled buttons too: another element there would skip the pile's transition. -->
             <button
               v-for="(program, p) in piles[i]"
@@ -256,14 +249,15 @@ async function reset(): Promise<void> {
               :ref="keep(program.slug)"
               v-hold-idle
               type="button"
-              class="c-mat__card c-mat__program"
+              class="c-mat__program"
               :class="{
+                'is-top': depthOf(i, p) === 0,
                 'is-live': depthOf(i, p) === 0 && !crashed,
                 'is-failed': failed === i && depthOf(i, p) === 0,
                 'is-picked': picked === i && depthOf(i, p) === 0,
                 'is-away': resolving?.program.slug === program.slug,
               }"
-              :style="{ '--d': depthOf(i, p) }"
+              :style="{ '--k': i, '--d': depthOf(i, p) }"
               :disabled="depthOf(i, p) !== 0"
               :aria-hidden="depthOf(i, p) !== 0 ? 'true' : undefined"
               :aria-haspopup="crashed ? 'dialog' : undefined"
@@ -280,11 +274,11 @@ async function reset(): Promise<void> {
                 {{ t('learn.move.onStack', { name: character.name }) }}
               </span>
             </button>
-          </div>
+          </template>
         </div>
       </div>
 
-      <!-- Below 60em the mat's RAM spaces are outside its window. -->
+      <!-- Below 48em the mat's RAM spaces are outside its window. -->
       <div class="c-practice__ram" :class="{ 'is-short': failed !== null }">
         <TokenButton class="c-practice__ram-tokens" tip="above" :says="ramSays">
           <img v-for="k in turn.ram" :key="k" v-bind="ramFace(k)" :sizes="scaledSizes(RAM_SIZES)" alt="" />
@@ -306,10 +300,26 @@ async function reset(): Promise<void> {
 .c-practice__table {
   --mat-w: 2230;
   --mat-h: 1247;
-  --stack-x: 863;
-  --stack-w: 386;
+  /* --x0, --y0, --rw and --rh are the part of the picture in view. */
+  --x0: 820;
+  --y0: 10;
+  --rw: 1402;
+  --rh: 1237;
+  /* One of the picture's units, on the page. */
+  --u: calc(100cqi / var(--rw));
+  --stack-mid: 1056;
   --stack-step: 464.5;
+  --card-w: 376;
+  --program-w: 376;
+  --program-foot: 1219;
+  --resolving-w: 376;
+  /* The scale of a picked program: change with PROGRAM_SIZES. */
+  --picked: 2.2;
   --her: clamp(6.5rem, 30vw, 9rem);
+  /* How many times its size a leaning box is laid out at: it is drawn that large, then shrunk, or its words blur. */
+  --drawn: 1;
+
+  container-type: inline-size;
 
   position: relative;
   isolation: isolate;
@@ -325,12 +335,19 @@ async function reset(): Promise<void> {
   min-width: 0;
 }
 
-/* Over the mat, as an activated program flies up from it; no pointer, as from 60em this box also covers the words and the buttons. */
+/* Over the mat, as an activated program flies up from it; no pointer, as from 48em this box also covers the words and the buttons. */
 .c-practice__her {
   position: relative;
   z-index: var(--z-above);
   height: calc(var(--her) / (var(--ratio-card)));
   pointer-events: none;
+}
+
+/* A length in here that is not a share of the box is in em, which grows with --drawn. */
+.c-practice__lean {
+  position: absolute;
+  inset: 0;
+  font-size: calc(var(--drawn) * 1rem);
 }
 
 .c-practice__foe-card {
@@ -339,14 +356,12 @@ async function reset(): Promise<void> {
   top: 0;
   left: calc(50% - var(--her) / 2);
   width: var(--her);
+  border-radius: 4.4% / 3.15%;
+  box-shadow:
+    0 0.25em 0.4em rgba(var(--rgb-shade), 0.6),
+    0 1.1em 1.75em rgba(var(--rgb-shade), 0.6);
   pointer-events: auto;
   transition: rotate var(--dur-4) var(--ease-out);
-}
-
-.c-practice__foe-card .c-art {
-  box-shadow:
-    0 0.25rem 0.4rem rgba(var(--rgb-shade), 0.6),
-    0 1.1rem 1.75rem rgba(var(--rgb-shade), 0.6);
 }
 
 .c-practice__foe-card .c-art__img {
@@ -363,19 +378,6 @@ async function reset(): Promise<void> {
 
 .c-practice.is-crashed .c-practice__foe-card .c-art__img {
   filter: grayscale(1) brightness(0.55);
-}
-
-.c-practice__look,
-.c-mat__card {
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: zoom-in;
-}
-
-.c-practice__look {
-  position: absolute;
-  inset: 0;
 }
 
 .c-practice__damage {
@@ -401,11 +403,11 @@ async function reset(): Promise<void> {
   width: 30cqi;
   height: 30cqi;
   object-fit: contain;
-  filter: drop-shadow(0 0.15rem 0.3rem rgba(var(--rgb-shade), 0.75));
+  filter: drop-shadow(0 0.15em 0.3em rgba(var(--rgb-shade), 0.75));
 }
 
 .c-practice__tokens--new img {
-  filter: drop-shadow(0 0 0.5rem rgba(var(--rgb-threat), 0.95));
+  filter: drop-shadow(0 0 0.5em rgba(var(--rgb-threat), 0.95));
   animation: c-practice-drop var(--dur-4) var(--ease-out) backwards;
 }
 
@@ -425,6 +427,7 @@ async function reset(): Promise<void> {
   top: 0;
   right: calc(50% + var(--her) / 2 + 0.6rem);
   bottom: 0;
+  width: calc(var(--resolving-w) * var(--u));
   height: fit-content;
   margin-block: auto;
   transform-origin: 0 0;
@@ -456,7 +459,7 @@ async function reset(): Promise<void> {
   line-height: 1.4;
 }
 
-/* Room for the longest message below 60em, so the mat holds still: measure again if the wording changes. */
+/* Room for the longest message below 48em, so the mat holds still: measure again if the wording changes. */
 .c-practice__words {
   min-height: 6.5rem;
   margin-top: calc(var(--space-2) - var(--space-4));
@@ -554,7 +557,12 @@ async function reset(): Promise<void> {
   }
 }
 
-@media (max-width: 59.99em) {
+@media (max-width: 47.99em) {
+  /* Clear of her name. */
+  .c-practice__damage {
+    bottom: 22%;
+  }
+
   .c-practice.is-crashed .c-practice__acts {
     grid-column: 1 / -1;
   }
@@ -577,18 +585,11 @@ async function reset(): Promise<void> {
 @keyframes c-practice-ram {
   40% {
     scale: 1.18;
-    filter: drop-shadow(0 0 0.5rem rgba(var(--rgb-threat), 0.9));
+    filter: drop-shadow(0 0 0.5em rgba(var(--rgb-threat), 0.9));
   }
 }
 
-/* --x0, --y0, --rw and --rh are the part of the picture in view. */
 .c-mat {
-  --x0: 820;
-  --y0: 10;
-  --rw: 1402;
-  --rh: 1237;
-  --card-shadow: 0 0.3rem 0.9rem rgba(var(--rgb-shade), 0.6);
-
   position: relative;
   z-index: var(--z-raised);
   aspect-ratio: var(--rw) / var(--rh);
@@ -599,10 +600,10 @@ async function reset(): Promise<void> {
   position: absolute;
   inset: 0;
   overflow: hidden;
-  border-radius: var(--radius-m);
+  border-radius: 0.875em;
   box-shadow:
-    0 0.3rem 0.5rem rgba(var(--rgb-shade), 0.6),
-    0 1.5rem 2.5rem rgba(var(--rgb-shade), 0.65);
+    0 0.3em 0.5em rgba(var(--rgb-shade), 0.6),
+    0 1.5em 2.5em rgba(var(--rgb-shade), 0.65);
 }
 
 .c-mat__art::after {
@@ -611,8 +612,8 @@ async function reset(): Promise<void> {
   inset: 0;
   border-radius: inherit;
   box-shadow:
-    inset 0 0 0 1px rgba(var(--rgb-ink), 0.16),
-    inset 0 0 3.5rem rgba(var(--rgb-shade), 0.45);
+    inset 0 0 0 0.0625em rgba(var(--rgb-ink), 0.16),
+    inset 0 0 3.5em rgba(var(--rgb-shade), 0.45);
 }
 
 .c-mat__sheet {
@@ -623,41 +624,55 @@ async function reset(): Promise<void> {
   aspect-ratio: var(--mat-w) / var(--mat-h);
 }
 
-.c-mat__stack {
+.c-mat__character {
   position: absolute;
-  left: calc((var(--stack-x) + var(--stack-step) * var(--k)) / var(--mat-w) * 100%);
+  left: calc((var(--stack-mid) + var(--stack-step) * var(--k) - var(--card-w) / 2) / var(--mat-w) * 100%);
   top: calc(52 / var(--mat-h) * 100%);
-  width: calc(var(--stack-w) / var(--mat-w) * 100%);
-  height: calc(1188 / var(--mat-h) * 100%);
+  width: calc(var(--card-w) / var(--mat-w) * 100%);
+  border-radius: 4.4% / 3.15%;
+  box-shadow: 0 0.3em 0.9em rgba(var(--rgb-shade), 0.6);
 }
 
-.c-mat__card {
-  position: absolute;
-  left: 1.3%;
-  display: block;
-  width: 97.4%;
-  transition:
-    top var(--dur-3) var(--ease-out),
-    scale var(--dur-2) var(--ease-out),
-    filter var(--dur-2) var(--ease-out);
-}
-
-.c-mat__card img {
+/* Over the characters, so only its cards take the pointer. */
+.c-mat__programs {
   pointer-events: none;
 }
 
-.c-mat__card .c-art {
+.c-mat__program {
+  --big: 1;
+  /* The first stack grows from its left and the last from its right, to stay on the mat. */
+  --shift: calc((1 - var(--k)) * (var(--big) - 1) * 50%);
+  --deep: calc(var(--d) * -24 * var(--u));
+  --card-shadow: 0 0.3rem 0.9rem rgba(var(--rgb-shade), 0.6);
+
+  position: absolute;
+  left: calc((var(--stack-mid) + var(--stack-step) * var(--k) - var(--program-w) / 2) / var(--mat-w) * 100%);
+  bottom: calc((var(--mat-h) - var(--program-foot)) / var(--mat-h) * 100%);
+  z-index: calc(3 - var(--d));
+  width: calc(var(--program-w) / var(--mat-w) * 100%);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+  pointer-events: auto;
+  transform-origin: 50% 100%;
+  transform: translateY(var(--deep));
+  scale: var(--big);
+  translate: var(--shift) 0;
+  transition:
+    transform var(--dur-3) var(--ease-out),
+    scale var(--dur-2) var(--ease-out),
+    translate var(--dur-2) var(--ease-out),
+    filter var(--dur-2) var(--ease-out);
+}
+
+.c-mat__program img {
+  pointer-events: none;
+}
+
+.c-mat__program .c-art {
   box-shadow: var(--card-shadow);
   transition: translate var(--dur-2) var(--ease-out);
-}
-
-.c-mat__character {
-  top: 0;
-}
-
-.c-mat__program {
-  top: calc((642 - var(--d) * 24) / 1188 * 100%);
-  z-index: calc(3 - var(--d));
 }
 
 .c-mat__program:disabled {
@@ -665,9 +680,7 @@ async function reset(): Promise<void> {
   pointer-events: none;
 }
 
-/* The first stack grows from its left and the last from its right, to stay on the mat. */
 .c-mat__program.is-live {
-  transform-origin: calc(var(--k) * 50%) 100%;
   cursor: pointer;
 }
 
@@ -701,11 +714,11 @@ async function reset(): Promise<void> {
 @keyframes c-practice-nudge {
   20%,
   60% {
-    translate: -0.4rem 0;
+    translate: calc(var(--shift) - 0.4rem) 0;
   }
   40%,
   80% {
-    translate: 0.4rem 0;
+    translate: calc(var(--shift) + 0.4rem) 0;
   }
 }
 
@@ -725,22 +738,24 @@ async function reset(): Promise<void> {
   }
 
   /* The card inside is lifted, not the button: that would leave the pointer at its foot, and flicker. */
-  .c-mat__card:hover .c-art {
+  .c-mat__program:hover .c-art {
     translate: 0 -0.2rem;
   }
 }
 
 @media (min-width: 40em) {
   .c-mat__program.is-live:focus-visible {
+    --big: 1.5;
+
     z-index: 20;
-    scale: 1.5;
   }
 }
 
 @media (hover: hover) and (min-width: 40em) {
   .c-mat__program.is-live:hover {
+    --big: 1.5;
+
     z-index: 20;
-    scale: 1.5;
     transition-delay: var(--dur-1);
   }
 
@@ -751,8 +766,9 @@ async function reset(): Promise<void> {
 }
 
 .c-mat__program.is-live.is-picked {
+  --big: var(--picked);
+
   z-index: 20;
-  scale: 2.2;
 }
 
 .c-mat__program.is-live.is-picked .c-art {
@@ -781,74 +797,111 @@ async function reset(): Promise<void> {
   width: 100%;
   aspect-ratio: 1;
   object-fit: contain;
-  filter: drop-shadow(0 0.15rem 0.3rem rgba(var(--rgb-shade), 0.7));
+  filter: drop-shadow(0 0.15em 0.3em rgba(var(--rgb-shade), 0.7));
 }
 
-@media (min-width: 60em) {
+@media (min-width: 48em) {
   .c-practice__table {
-    --her: 9.5rem;
+    --x0: 0;
+    --y0: 0;
+    --rw: var(--mat-w);
+    --rh: var(--mat-h);
+    --program-w: 437;
+    --program-foot: 1267;
+    --resolving-w: 357;
+    --her: calc(var(--card-w) * var(--u));
+    --her-h: calc(var(--her) / (var(--ratio-card)) + var(--space-4));
+    --picked: 2;
     --tilt: 10deg;
+    --drawn: 2;
 
-    container-type: inline-size;
     grid-template-columns: 36% minmax(0, 1fr);
-    grid-template-rows: auto 1fr auto auto;
+    grid-template-rows: minmax(0, 1fr) auto auto auto auto;
     gap: 0;
-    max-width: 50.5rem;
-    perspective: 80rem;
-    perspective-origin: 50% 0;
+    /* Small enough for a short window to hold the words and the programs together. */
+    max-width: max(50.5rem, 1.76 * (100svh - 13.5rem));
   }
 
-  /* Two boxes leaned as one table: both hinge on the mat's near edge, which from her box is past the mat's margin and height. */
+  /* Three views of one table: each has the eye in the same place, over the middle of the top of her card. */
   .c-practice__her,
-  .c-mat {
-    transform: rotateX(var(--tilt));
+  .c-mat,
+  .c-mat__programs {
+    perspective: 80rem;
+  }
+
+  .c-mat,
+  .c-mat__programs {
+    perspective-origin: 50% calc(-1 * var(--her-h));
+  }
+
+  /* --edge is how far below a box's top the mat's near edge is, which every leaning thing hinges on. */
+  .c-practice__lean {
+    --edge: calc(var(--mat-h) * var(--u));
+
+    inset: 0 auto auto 0;
+    width: calc(var(--drawn) * 100%);
+    height: calc(var(--drawn) * 100%);
+    transform-origin: 0 0;
+    transform: translateY(var(--edge)) rotateX(var(--tilt)) translateY(calc(-1 * var(--edge))) scale(calc(1 / var(--drawn)));
+  }
+
+  /* The site's focus ring and the rollovers are sized in rem. */
+  .c-practice__lean :focus-visible {
+    outline-width: calc(var(--drawn) * 0.125rem);
+    box-shadow:
+      0 0 0 calc(var(--drawn) * 0.125rem) var(--color-bg),
+      0 0 0 calc(var(--drawn) * 0.25rem) var(--color-accent);
+  }
+
+  .c-practice__lean .c-token__tip {
+    scale: var(--drawn);
+    transform-origin: calc(-1 * var(--gap)) 0;
+  }
+
+  .c-practice__her .c-practice__lean {
+    --edge: calc(var(--her-h) + var(--mat-h) * var(--u));
   }
 
   .c-practice__her {
-    grid-row: 1 / 4;
-    height: auto;
-    min-height: calc(var(--her) / (var(--ratio-card)));
-    transform-origin: 50% calc(100% + var(--space-4) + 100cqi * var(--mat-h) / var(--mat-w));
+    grid-row: 1 / 5;
+    align-self: end;
+    perspective-origin: 50% 0;
+    /* Room for the longest message beside her, so the mat holds still: measure again if the wording changes. */
+    margin-top: max(0px, 12.75rem - var(--her) / (var(--ratio-card)));
   }
 
   .c-practice__foe-card {
-    left: calc((var(--stack-x) + var(--stack-step) + var(--stack-w) / 2) / var(--mat-w) * 100% - var(--her) / 2);
+    left: calc((var(--stack-mid) + var(--stack-step) - var(--card-w) / 2) / var(--mat-w) * 100%);
+    width: calc(var(--card-w) / var(--mat-w) * 100%);
   }
 
   .c-practice__resolving {
     right: auto;
-    left: calc(var(--stack-x) / var(--mat-w) * 100%);
+    left: calc((var(--stack-mid) - var(--resolving-w) / 2) * var(--u));
   }
 
   .c-practice__task {
     grid-column: 1;
-    grid-row: 1;
+    grid-row: 2;
   }
 
   .c-practice__words {
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 3;
     min-height: 0;
     margin-top: var(--space-2);
   }
 
   .c-practice__acts {
-    grid-column: 1;
-    grid-row: 3;
-    align-self: end;
+    grid-column: 1 / -1;
+    grid-row: 4;
     justify-self: start;
     margin-top: var(--space-3);
   }
 
   .c-mat {
-    --x0: 0;
-    --y0: 0;
-    --rw: var(--mat-w);
-    --rh: var(--mat-h);
-
-    grid-row: 4;
+    grid-row: 5;
     margin-top: var(--space-4);
-    transform-origin: 50% 100%;
   }
 
   .c-mat .c-mat__rams {
@@ -859,15 +912,27 @@ async function reset(): Promise<void> {
     display: none;
   }
 
-  .c-mat__program.is-live.is-picked {
-    scale: 1.5;
+  /* Lying on the mat, then standing at its edge: the same functions in the same order, or it does not turn from one to the other. */
+  .c-mat__program {
+    transform: translateY(calc((var(--mat-h) - var(--program-foot)) * var(--u))) rotateX(var(--tilt)) translateY(calc(-28 * var(--u) + var(--deep))) scale(calc(var(--card-w) / var(--program-w)));
+    transition-duration: var(--dur-4), var(--dur-2), var(--dur-2), var(--dur-2);
+  }
+
+  .c-mat__program.is-top {
+    transform: translateY(0) rotateX(0deg) translateY(0) scale(1);
+  }
+}
+
+@media (min-width: 64em) {
+  .c-practice__table {
+    --picked: 1.5;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .c-practice__foe-card,
   .c-practice__foe-card .c-art__img,
-  .c-mat__card {
+  .c-mat__program {
     transition: none;
   }
 
