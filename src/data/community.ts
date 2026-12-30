@@ -20,4 +20,4 @@ export const creators: Creator[] = [
 ];
 
 /** Null shows the placeholder frame. */
-export const communityPhoto: string | null = '/community/gencon-2026-hall-tables-699.webp';
+export const communityPhoto: string | null = '/community/gencon-2026-real-cards-1920.webp';

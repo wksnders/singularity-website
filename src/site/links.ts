@@ -70,8 +70,8 @@ export function asset(path: string): string {
 const PRESS_WIDTHS = { avif: [560, 1080], webp: [560, 1080] };
 const BOX_WIDTHS = { avif: [360, 480, 720, 960, 1200], webp: [480, 960] };
 const TRAILER_WIDTHS = { avif: [640, 960, 1280], webp: [640, 1280] };
-/** Capped at the photo's own width. */
-const COMMUNITY_WIDTHS = { avif: [480, 699], webp: [699] };
+/** The full-bleed Gen Con photo. */
+const COMMUNITY_WIDTHS = { avif: [480, 960, 1440, 1920, 2560], webp: [960, 1920] };
 const AVATAR_WIDTHS = { avif: [256, 512], webp: [512] };
 const FRAMED_AVATAR_WIDTHS = { avif: [184], webp: [184] };
 const WALLPAPER_WIDTHS = { avif: [480, 960, 1600], webp: [960] };
