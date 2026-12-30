@@ -2,6 +2,7 @@
 // Chrome shows faction colour only on the faction links in the desktop and mobile menus.
 import MegaPanel from './MegaPanel.vue';
 import BaseLink from '@/components/atoms/BaseLink.vue';
+import DiscordMark from '@/components/atoms/DiscordMark.vue';
 import SiteMark from '@/components/atoms/SiteMark.vue';
 import { t } from '@/content';
 import { primaryNav } from '@/site/ia';
@@ -194,9 +195,16 @@ const intro = computed(() => (onHome.value ? heroIntro.value : null));
       </nav>
 
       <div class="c-nav__spacer" />
-      <BaseLink :link="outbound('buy')" class="c-nav__buy">
-        {{ wide ? t('chrome.buy') : t('chrome.buyShort') }}
-      </BaseLink>
+      <div class="c-nav__acts">
+        <BaseLink :link="outbound('discord')" class="c-nav__discord" :aria-label="t('chrome.joinDiscord')">
+          <DiscordMark :size="20" />
+          <span class="c-nav__discord-full">{{ t('chrome.joinDiscord') }}</span>
+          <span class="c-nav__discord-short">{{ t('chrome.social.discord') }}</span>
+        </BaseLink>
+        <BaseLink :link="outbound('buy')" class="c-nav__buy">
+          {{ wide ? t('chrome.buy') : t('chrome.buyShort') }}
+        </BaseLink>
+      </div>
 
       <button
         v-if="!wide"
@@ -296,21 +304,22 @@ const intro = computed(() => (onHome.value ? heroIntro.value : null));
 }
 
 .c-nav__links,
-.c-nav__buy,
+.c-nav__acts,
+.c-nav__discord,
 .c-nav__burger {
   transition: opacity var(--dur-4) var(--ease-out);
 }
 
 /* Home's entrance: hidden until the art arrives, links quiet until the badge shows. Hover and focus override both so the nav stays reachable. */
-.c-nav.is-intro-wait:not(:hover, :focus-within) :is(.c-nav__links, .c-nav__buy, .c-nav__burger) {
+.c-nav.is-intro-wait:not(:hover, :focus-within) :is(.c-nav__links, .c-nav__acts, .c-nav__burger) {
   opacity: 0;
 }
 
-.c-nav.is-intro-play:not(:hover, :focus-within) :is(.c-nav__links, .c-nav__burger) {
+.c-nav.is-intro-play:not(:hover, :focus-within) :is(.c-nav__links, .c-nav__discord, .c-nav__burger) {
   opacity: 0.75;
 }
 
-.c-nav:is(:hover, :focus-within) :is(.c-nav__links, .c-nav__buy, .c-nav__burger) {
+.c-nav:is(:hover, :focus-within) :is(.c-nav__links, .c-nav__acts, .c-nav__discord, .c-nav__burger) {
   transition-duration: 0s;
 }
 
@@ -418,6 +427,70 @@ const intro = computed(() => (onHome.value ? heroIntro.value : null));
   stroke-width: 1.7;
 }
 
+.c-nav__acts {
+  flex: 0 0 auto;
+  display: flex;
+  gap: var(--space-3);
+}
+
+.c-nav__discord {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding-inline: var(--space-4);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink);
+  font-size: var(--size-m);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.c-nav:not(.is-solid) .c-nav__discord {
+  background: rgba(var(--rgb-bg), 0.35);
+}
+
+.c-nav .c-nav__discord:hover {
+  background: rgba(var(--rgb-ink), 0.08);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.c-nav__discord-short {
+  display: none;
+}
+
+/* The bar's links leave no room for the full label. */
+@media (min-width: 56.25em) and (max-width: 63.99em) {
+  .c-nav__discord-full {
+    display: none;
+  }
+
+  .c-nav__discord-short {
+    display: inline;
+  }
+}
+
+/* The mark is white, and so is the bar in a light high-contrast theme. */
+@media (forced-colors: active) {
+  .c-nav__discord svg {
+    fill: CanvasText;
+  }
+}
+
+@media (max-width: 29.99em) {
+  .c-nav__discord {
+    padding-inline: 0;
+  }
+
+  .c-nav__discord-full {
+    display: none;
+  }
+}
+
 .c-nav__buy {
   flex: 0 0 auto;
   display: inline-flex;
@@ -503,7 +576,8 @@ const intro = computed(() => (onHome.value ? heroIntro.value : null));
 }
 
 @media (max-width: 25em) {
-  .c-nav__bar {
+  .c-nav__bar,
+  .c-nav__acts {
     gap: var(--space-2);
   }
 }
