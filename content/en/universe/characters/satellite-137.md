@@ -7,4 +7,4 @@ Of all relics of bygone wars, Satellite 137 is one of the most enigmatic. Found 
 
 Upon awakening, 137 demonstrated keen, if silent, intelligence, as well as an eerily selective obedience. It promptly follows most orders issued by those with the Shogunate sign, but not all.
 
-Studying its behavior from afar, Scrapper believes Satellite 137 is still following some ancient directive beyond comprehension — one that involves assembling the Singularity. Regardless of 137's true motive or purpose, many in the Shogunate readily welcome such a formidable and imposing ally.
+Studying its behavior from afar, Scrapper believes Satellite 137 is still following some ancient directive beyond comprehension, particularly one that involves assembling the Singularity. Regardless of 137's true motive or purpose, many in the Shogunate readily welcome such a formidable and imposing ally.
