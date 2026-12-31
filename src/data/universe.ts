@@ -80,7 +80,8 @@ export const buyStoreName = 'Gamefound';
 
 /** Launch-day replacements happen HERE, not in nine page templates. */
 export const urls: OutboundUrls = {
-  buy: 'https://gamefound.com/en/projects/octothorpe/singularityexe/rewards#/section/rewards',
+  /* `refcode` credits the site for pledges in Gamefound's referral report. It must stay before the `#`, or Gamefound never receives it. */
+  buy: 'https://gamefound.com/en/projects/octothorpe/singularityexe/rewards?refcode=ikMU3D5XuUeADhDK1JzFGQ#/section/rewards',
   printAndPlay: '/downloads/singularity-competitive-print-and-play.zip',
   /* This Workshop item id will not change: the same item becomes the full game at ship, and the "preview" wording lives in the `tts` route's `caveatKey` below. */
   tabletopSimulator: 'https://steamcommunity.com/sharedfiles/filedetails/?id=2968522499',
