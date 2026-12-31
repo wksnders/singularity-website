@@ -20,12 +20,12 @@ const DOT_RING = 15;
 
 const outlines = computed(() => props.card.parts.filter((part) => part.slot === props.shown).map((part) => part.outline));
 const rings = computed(() => (props.shown === props.card.brandSlot ? props.card.rings : []));
-/* The type line is printed on white, where an outline does not show, so it is tinted instead. */
-const tinted = computed(() => props.shown === 'type');
+/* The type line gets no mark on the card: a box over words that small hides them. Its name and line point it out. */
+const plain = computed(() => props.shown === 'type');
 /* Leaves out an outline already drawn as a ring, as a program's brand is. */
-const boxed = computed(() => outlines.value.filter((outline) => !rings.value.some((ring) => ring.outline === outline)));
+const boxed = computed(() => (plain.value ? [] : outlines.value).filter((outline) => !rings.value.some((ring) => ring.outline === outline)));
 
-const dimmed = computed(() => Boolean(props.dims) && !tinted.value);
+const dimmed = computed(() => Boolean(props.dims) && !plain.value);
 /* Kept while the dimming fades out, so the hole does not close before it has gone. */
 const hole = ref('');
 watch(
@@ -52,7 +52,7 @@ watch(
           @pointerleave="$emit('leave', part.slot)"
         />
         <path v-if="dims" class="c-read-face__dim" :class="{ 'is-on': dimmed }" :d="FACE_OUTLINE + hole" />
-        <path v-for="outline in boxed" :key="outline" class="c-read-face__hot" :class="{ 'c-read-face__hot--tint': tinted }" :d="outline" />
+        <path v-for="outline in boxed" :key="outline" class="c-read-face__hot" :d="outline" />
         <path v-for="ring in rings" :key="ring.outline" class="c-read-face__ring" :style="{ '--ring': ring.color }" :d="ring.outline" />
         <template v-if="shown === 'cost'">
           <circle v-for="dot in card.dots" :key="dot.dot" class="c-read-face__dot" :cx="dot.at[0]" :cy="dot.at[1]" :r="DOT_RING" />
@@ -131,11 +131,6 @@ watch(
 .c-read-face--fine .c-read-face__ring {
   vector-effect: non-scaling-stroke;
   stroke-width: 3px;
-}
-
-.c-read-face__hot--tint {
-  fill: rgba(var(--rgb-accent), 0.26);
-  filter: drop-shadow(0 0 0.3rem rgba(var(--rgb-bg), 0.95)) drop-shadow(0 0 0.875rem rgba(var(--rgb-accent), 0.9));
 }
 
 @media (prefers-reduced-motion: reduce) {
