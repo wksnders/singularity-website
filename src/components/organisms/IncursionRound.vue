@@ -2,7 +2,7 @@
 import { computed, nextTick, ref } from 'vue';
 import BrandMark from '@/components/atoms/BrandMark.vue';
 import RoundRing from '@/components/molecules/RoundRing.vue';
-import RoundSetup from '@/components/molecules/RoundSetup.vue';
+import RoundRules from '@/components/molecules/RoundRules.vue';
 import RoundTurn from '@/components/molecules/RoundTurn.vue';
 import { useIntersection } from '@/composables/useIntersection';
 import { UNDER_48EM, useMediaQuery, viewHeight } from '@/composables/useMediaQuery';
@@ -15,7 +15,7 @@ import { scaledSizes } from '@/site/pageScale';
 import { slotted } from '@/site/paths';
 import { patternUrl } from '@/site/patterns';
 import { roundBosses } from '@/site/roundArt';
-import { phaseAt, playerAt, ROUND_BOSSES, ROUND_PLAYERS, STEPS, VIEW } from '@/site/roundRing';
+import { END, phaseAt, playerAt, ROUND_BOSSES, ROUND_PLAYERS, STEPS, STRIKE, VIEW } from '@/site/roundRing';
 import type { RoundBoss } from '@/site/roundRing';
 
 /** Less of the ring than this on screen is too little to follow. */
@@ -27,7 +27,7 @@ const k = (key: string, params?: Record<string, string | number>) => t(`incursio
 
 const players = ref(4);
 const boss = ref<RoundBoss>('calebrena');
-/* The stylesheets' `min-width: 60em`, here and in RoundSetup. */
+/* The stylesheet's `min-width: 60em`. */
 const wide = useMediaQuery('(min-width: 60em)');
 const phone = useMediaQuery(UNDER_48EM);
 /* A zoomed desktop window is as narrow as a phone, but has a mouse or keyboard to press the steps with. */
@@ -44,6 +44,7 @@ const bosses = ROUND_BOSSES.map((id) => {
 
 const say = ref<HTMLElement | null>(null);
 const ring = ref<HTMLElement | null>(null);
+const caption = ref<HTMLElement | null>(null);
 const turn = ref<HTMLElement | null>(null);
 
 const away = ref(false);
@@ -64,11 +65,12 @@ async function artReady(): Promise<void> {
 
 async function intoView(): Promise<boolean> {
   await nextTick();
-  if (!say.value || !ring.value || !turn.value) return false;
+  if (!say.value || !ring.value || !caption.value || !turn.value) return false;
   const box = ring.value.getBoundingClientRect();
   const header = parseFloat(getComputedStyle(ring.value).scrollMarginTop) || 0;
-  if (box.top >= header - 1 && box.bottom <= viewHeight() + 1) return true;
-  const whole = Math.max(box.bottom, turn.value.getBoundingClientRect().bottom) - say.value.getBoundingClientRect().top;
+  const bottom = caption.value.getBoundingClientRect().bottom;
+  if (box.top >= header - 1 && bottom <= viewHeight() + 1) return true;
+  const whole = Math.max(bottom, turn.value.getBoundingClientRect().bottom) - say.value.getBoundingClientRect().top;
   await glideToElement(whole <= viewHeight() - header ? say.value : ring.value, false, { focus: false });
   return inView();
 }
@@ -83,6 +85,14 @@ const { at, passed, drawing, playing, label, toggle, jump, turnTo } = useRoundDe
 
 const player = computed(() => playerAt(at.value));
 const phase = computed(() => phaseAt(at.value));
+
+/** What the ring is showing, in a few plain words. */
+const line = computed(() => {
+  const n = player.value + 1;
+  if (phase.value === STRIKE) return k(`captions.strike.${boss.value}`);
+  if (phase.value === END) return k(players.value === 1 ? 'captions.nextAlone' : 'captions.next', { n: n === players.value ? 1 : n + 1 });
+  return k(`captions.${['startUp', 'activation', 'refresh'][phase.value]}`, { n });
+});
 </script>
 
 <template>
@@ -120,6 +130,8 @@ const phase = computed(() => phaseAt(at.value));
         <RoundRing :players="players" :boss="boss" :at="at" :passed="passed" :drawing="drawing" :playing="playing" :label="label" @turn="turnTo" @toggle="toggle" />
       </div>
 
+      <p ref="caption" class="c-round__caption" :class="{ 'is-strike': phase === STRIKE }" :aria-live="playing ? 'off' : 'polite'">{{ line }}</p>
+
       <div ref="turn" class="c-round__turn">
         <RoundTurn
           :player="player"
@@ -135,7 +147,7 @@ const phase = computed(() => phaseAt(at.value));
         />
       </div>
 
-      <RoundSetup class="c-round__setup" :mutation-back="roundBosses[boss].mutationBack" :fold="phone" />
+      <RoundRules class="c-round__rules" :boss="boss" />
     </div>
   </section>
 </template>
@@ -328,7 +340,7 @@ const phase = computed(() => phaseAt(at.value));
 }
 
 .c-round__ring {
-  width: min(100%, 29rem, max(16.5rem, 100vh - 13rem));
+  width: min(100%, 29rem, max(16.5rem, 100vh - 16rem));
   margin-inline: auto;
 }
 
@@ -336,16 +348,35 @@ const phase = computed(() => phaseAt(at.value));
   min-width: 0;
 }
 
-.c-round__setup {
-  margin-top: var(--space-3);
+/* Its own part of the panel, under a line in the panel's edge colours. */
+.c-round__rules {
+  margin-top: var(--space-10);
+  padding-top: var(--space-12);
+  background: linear-gradient(90deg, transparent, var(--color-threat-text) 35% 65%, transparent) top / 100% 2px no-repeat;
+}
+
+/* Room for two lines, so nothing under it moves as the words change. */
+.c-round__caption {
+  min-height: 2.4em;
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--color-ink-bright);
+}
+
+.c-round__caption.is-strike {
+  color: var(--color-threat-text);
 }
 
 @media (min-width: 60em) {
   .c-round__layout {
-    grid-template-columns: minmax(0, 18rem) minmax(0, 28rem) minmax(0, 18.5rem);
+    grid-template-columns: minmax(0, 36rem) minmax(0, 24rem);
     align-items: center;
     justify-content: center;
-    column-gap: var(--space-7);
+    column-gap: var(--space-16);
   }
 
   .c-round__say {
@@ -360,16 +391,19 @@ const phase = computed(() => phaseAt(at.value));
   }
 
   .c-round__ring {
-    grid-area: 2 / 2;
+    grid-area: 2 / 1;
+  }
+
+  .c-round__caption {
+    grid-area: 3 / 1;
   }
 
   .c-round__turn {
-    grid-area: 2 / 3;
+    grid-area: 2 / 2 / span 2;
   }
 
-  .c-round__setup {
-    grid-area: 2 / 1;
-    margin-top: 0;
+  .c-round__rules {
+    grid-column: 1 / -1;
   }
 }
 
@@ -412,8 +446,9 @@ const phase = computed(() => phaseAt(at.value));
     width: min(100%, 18.5rem);
   }
 
-  .c-round__setup {
-    margin-top: var(--space-5);
+  .c-round__rules {
+    margin-top: var(--space-8);
+    padding-top: var(--space-9);
   }
 }
 

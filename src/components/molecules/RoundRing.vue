@@ -7,6 +7,7 @@ import RoundStrike from '@/components/molecules/RoundStrike.vue';
 import { t } from '@/content';
 import { roundSeats } from '@/data/universe';
 import { asset, pictureSources } from '@/site/links';
+import { tokenSources } from '@/site/modes';
 import { DRAWN, PAINTING_SIZES, roundBosses, roundPaths } from '@/site/roundArt';
 import { ACTIVATION, ARROW, END, phaseAt, playerAt, RING, SEAT, slices as slicesFor, STEPS, STRIKE, struck, VIEW } from '@/site/roundRing';
 import type { RoundBoss } from '@/site/roundRing';
@@ -28,6 +29,8 @@ const emit = defineEmits<{ turn: [player: number]; toggle: [] }>();
 
 const VIEW_BOX = `${-VIEW.width / 2} ${-VIEW.height / 2} ${VIEW.width} ${VIEW.height}`;
 const UNITS = { '--view': VIEW.width, '--ring': RING, '--seat': SEAT };
+/** Runtime priority: whoever goes first has it. */
+const FIRST = tokenSources('runtime-priority');
 const FACES = roundSeats.map((src) => ({ src, alt: '' }));
 
 const art = computed(() => roundBosses[props.boss]);
@@ -118,6 +121,8 @@ const filled = (p: number) => (state(p, ACTIVATION)['is-now'] ? Math.max(0.04, p
     >
       <ArtFrame class="c-round-ring__face" :art="FACES[p]" ratio="1" style="border-radius: 50%" />
     </component>
+
+    <img class="c-round-ring__at c-round-ring__first" :src="FIRST.src" :srcset="FIRST.srcset" sizes="60px" alt="" width="240" height="252" loading="lazy" decoding="async" />
   </div>
 </template>
 
@@ -393,6 +398,16 @@ button.c-round-ring__seat {
 
 :is(.is-turn, .is-held) > .c-round-ring__face img {
   opacity: 1;
+}
+
+/* Beside the first player's portrait, clear of the arrow on its other side. */
+.c-round-ring__first {
+  --w: 54;
+  --turn: 13.5;
+  --out: 292;
+
+  height: auto;
+  pointer-events: none;
 }
 
 @keyframes c-round-ring-flash {

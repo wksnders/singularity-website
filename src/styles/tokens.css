@@ -451,8 +451,8 @@
   --dur-inv-lift: 450ms;
   --dur-inv-lift-gap: 140ms;
   /* The ring's play-through, read by script: a quiet step, Activation, then each Incursion's phase, which must outlast its strike below. */
-  --dur-round-quiet: 400ms;
-  --dur-round-activation: 1500ms;
+  --dur-round-quiet: 1700ms;
+  --dur-round-activation: 2600ms;
   --dur-round-paths: 3000ms;
   --dur-round-calebrena: 2500ms;
   --dur-round-invader: 2600ms;

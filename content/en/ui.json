@@ -1196,6 +1196,37 @@
         "incursion": "Incursion",
         "end": "End of turn"
       },
+      "captions": {
+        "startUp": "Player {n} gains RAM.",
+        "activation": "Player {n} spends RAM to activate programs.",
+        "refresh": "Player {n} readies their squad.",
+        "strike": {
+          "paths-of-terminus": "Paths of Terminus act.",
+          "calebrena": "Calebrena acts.",
+          "invader": "Invader acts."
+        },
+        "next": "Now it’s player {n}’s turn.",
+        "nextAlone": "Then it’s your turn again."
+      },
+      "rules": {
+        "title": "What every Incursion changes",
+        "phase": {
+          "title": "It attacks after every turn",
+          "body": "Finish your turn, and it comes for you."
+        },
+        "block": {
+          "title": "Blocking costs you a card",
+          "body": "Stop its program, and the card that stopped it is out of the game."
+        },
+        "battery": {
+          "title": "Everyone gets a battery",
+          "body": "Spend it on your turn for 1 extra RAM."
+        },
+        "difficulty": {
+          "title": "You set the difficulty",
+          "body": "Architech Designs make it easier. Mutations make it harder."
+        }
+      },
       "play": "Play a round",
       "pause": "Pause",
       "resume": "Resume",
