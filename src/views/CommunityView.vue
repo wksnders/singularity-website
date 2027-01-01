@@ -138,6 +138,7 @@ const factSheet = computed(() => [
   { label: t('community.facts.length'), value: t('community.facts.lengthValue', { minutes: game.minutesPerPlayer }), reserved: false },
   { label: t('community.facts.ages'), value: game.ageRating, reserved: true },
   { label: t('community.facts.available'), value: buyStoreName, reserved: false, link: outbound('buy') },
+  { label: t('chrome.boardgamegeek'), value: game.name, reserved: false, link: outbound('boardgamegeek') },
   {
     label: t('community.facts.publisher'),
     value: `${game.studio} · ${t('footer.publishedBy').toLowerCase()} ${game.publisher}`,

@@ -4,6 +4,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import BaseLink from '@/components/atoms/BaseLink.vue';
+import BggMark from '@/components/atoms/BggMark.vue';
 import MonoLabel from '@/components/atoms/MonoLabel.vue';
 import UiButton from '@/components/atoms/UiButton.vue';
 import ContentCard from '@/components/molecules/ContentCard.vue';
@@ -138,6 +139,9 @@ onBeforeUnmount(() => window.removeEventListener('resize', aimLater));
         <BaseLink :link="outbound('buy')" class="home__offer-cta">
           {{ t('home.offer.cta') }} →
         </BaseLink>
+        <BaseLink :link="outbound('boardgamegeek')" class="home__offer-bgg">
+          <BggMark />{{ t('home.offer.bgg') }}
+        </BaseLink>
       </p>
     </section>
 
@@ -266,6 +270,37 @@ onBeforeUnmount(() => window.removeEventListener('resize', aimLater));
   min-height: 2.75rem;
   font-weight: 500;
   white-space: nowrap;
+}
+
+.home__offer-bgg {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding-inline-start: var(--space-4);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--color-ink-muted);
+}
+
+.home__offer-bgg:hover {
+  color: var(--color-ink);
+}
+
+.home__offer-bgg::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  height: 1.25rem;
+  border-inline-start: 1px solid rgba(var(--rgb-ink), 0.2);
+}
+
+/* Phones keep the bar to the offer alone. */
+@media (max-width: 47.99em) {
+  .home__offer-bgg {
+    display: none;
+  }
 }
 
 .home__h2 {

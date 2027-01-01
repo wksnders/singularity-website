@@ -38,6 +38,7 @@
     "buy": "Buy the Box",
     "buyShort": "Buy",
     "joinDiscord": "Join the Discord",
+    "boardgamegeek": "BoardGameGeek",
     "backToTop": "Back to top",
     "logoAlt": "Singularity.exe",
     "menuShortcuts": "Jump straight in",
@@ -253,7 +254,8 @@
       "badge": "While supplies last",
       "from": "From",
       "priceQualifier": "USD + shipping",
-      "cta": "Get it now"
+      "cta": "Get it now",
+      "bgg": "See it on BoardGameGeek"
     },
     "waysToPlay": {
       "title": "Two ways to play",

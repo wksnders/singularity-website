@@ -3,6 +3,7 @@
 import { computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import BaseLink from '@/components/atoms/BaseLink.vue';
+import BggMark from '@/components/atoms/BggMark.vue';
 import MonoLabel from '@/components/atoms/MonoLabel.vue';
 import { useMenuLanding } from '@/composables/useMenuLanding';
 import { t } from '@/content';
@@ -54,7 +55,8 @@ function toTop(event: MouseEvent): void {
       <div class="c-footer__rule">
         <div class="l-row">
           <BaseLink v-for="key in socialKeys" :key="key" :link="outbound(key)" class="c-footer__social">
-            {{ t(`chrome.social.${key}`) }}
+            <template v-if="key === 'boardgamegeek'"><BggMark />{{ t('chrome.boardgamegeek') }}</template>
+            <template v-else>{{ t(`chrome.social.${key}`) }}</template>
           </BaseLink>
         </div>
       </div>
@@ -120,6 +122,7 @@ function toTop(event: MouseEvent): void {
 .c-footer__social {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-2);
   min-height: 3rem;
   padding-inline: var(--space-4);
   border: 1px solid var(--color-line-strong);
