@@ -89,6 +89,7 @@ function toTop(event: MouseEvent): void {
       <div class="c-footer__legal">
         <p class="c-footer__rights">{{ rights }}</p>
         <span>{{ t('footer.publishedBy') }} {{ game.publisher }}</span>
+        <RouterLink :to="to('privacy')" class="c-footer__privacy">{{ t('footer.privacy') }}</RouterLink>
       </div>
     </div>
   </footer>
@@ -151,6 +152,11 @@ function toTop(event: MouseEvent): void {
   flex-basis: 100%;
   max-width: 60rem;
   line-height: 1.6;
+}
+
+.c-footer__privacy {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .c-footer__legal {

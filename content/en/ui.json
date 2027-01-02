@@ -7,6 +7,7 @@
     "cards": "Card database — Singularity.exe",
     "incursions": "Incursions — Singularity.exe",
     "universal": "Universal — Singularity.exe",
+    "privacy": "Privacy — Singularity.exe",
     "story": "Story — Singularity.exe",
     "learn": "Learn to play — Singularity.exe",
     "deckBuilding": "Deck building — Singularity.exe",
@@ -47,7 +48,13 @@
     "youAreHere": "You are here",
     "contact": "Contact us"
   },
+  "privacy": {
+    "title": "Privacy",
+    "pending": "Our privacy policy is on its way.",
+    "contact": "If you have a privacy question in the meantime, email us at"
+  },
   "footer": {
+    "privacy": "Privacy",
     "publishedBy": "Published by",
     "rights": "© {years} {owner}. {game} and all related logos, characters, names and distinctive likenesses thereof are exclusive property of {owner}. All Rights Reserved."
   },
@@ -212,6 +219,8 @@
     "submit": "Send to support",
     "sending": "Sending…",
     "fallback": "Or email us directly:",
+    "privacyLead": "See how we handle your message in our",
+    "privacyLink": "privacy policy",
     "done": "Sent. We answer order and refund questions in around 2-5 working days.",
     "error": "That didn't send, the message never left this page, so nothing has reached us. Copy your text somewhere safe, then try again in a few minutes or use the email route above.",
     "closed": "Support is not in this web page yet. Nothing typed here would reach us, so the form stays shut until it can."

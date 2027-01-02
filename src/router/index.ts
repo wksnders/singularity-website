@@ -144,6 +144,12 @@ const routes: RouteRecordRaw[] = [
     meta: { titleKey: 'meta.community' },
   },
   {
+    path: path('privacy'),
+    name: 'privacy',
+    component: () => import('@/views/PrivacyView.vue'),
+    meta: { titleKey: 'meta.privacy' },
+  },
+  {
     path: path('start'),
     redirect: (r) => ({ name: 'learn', params: localeOf(r.params), query: FROM_QR }),
   },
