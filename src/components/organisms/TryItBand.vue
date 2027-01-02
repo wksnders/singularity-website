@@ -2,6 +2,7 @@
 import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import BaseLink from '@/components/atoms/BaseLink.vue';
 import UiButton from '@/components/atoms/UiButton.vue';
+import TriedItLine from '@/components/molecules/TriedItLine.vue';
 import TryFreeCard from '@/components/molecules/TryFreeCard.vue';
 import { t } from '@/content';
 import { coreBoxRender, coreProduct } from '@/data/universe';
@@ -22,6 +23,7 @@ const BOX_SIZES = '(min-width: 64em) 290px, (min-width: 45em) 260px, 65vw';
       <div class="c-try__grid">
         <TryFreeCard route="tts" row class="c-try__tts" />
         <TryFreeCard route="printAndPlay" row class="c-try__pnp" />
+        <TriedItLine class="c-try__tried" />
 
         <div class="c-try__box">
           <div class="c-try__render" :class="{ 'c-try__render--cutout': boxArt }">
@@ -101,13 +103,14 @@ const BOX_SIZES = '(min-width: 64em) 290px, (min-width: 45em) 260px, 65vw';
   text-wrap: balance;
 }
 
-/* One source order at every width (TTS · print & play · box); only the room changes. */
+/* One source order at every width (TTS · print & play · tried it · box); only the room changes. */
 .c-try__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas:
     'tts'
     'pnp'
+    'tried'
     'box';
   gap: 0.625rem;
   margin-top: clamp(1.25rem, 3vw, 1.75rem);
@@ -119,6 +122,10 @@ const BOX_SIZES = '(min-width: 64em) 290px, (min-width: 45em) 260px, 65vw';
 
 .c-try__pnp {
   grid-area: pnp;
+}
+
+.c-try__tried {
+  grid-area: tried;
 }
 
 .c-try__box {
@@ -226,6 +233,7 @@ const BOX_SIZES = '(min-width: 64em) 290px, (min-width: 45em) 260px, 65vw';
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       'tts pnp'
+      '. tried'
       'box box';
     gap: var(--space-4);
   }
@@ -250,7 +258,10 @@ const BOX_SIZES = '(min-width: 64em) 290px, (min-width: 45em) 260px, 65vw';
     grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
     grid-template-areas:
       'tts box'
-      'pnp box';
+      'pnp box'
+      'tried box';
+    /* The box is the taller column: its spare height goes to the cards, not the line. */
+    grid-template-rows: 1fr 1fr auto;
   }
 
   .c-try__box {

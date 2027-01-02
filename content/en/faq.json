@@ -709,7 +709,7 @@
     "id": "community",
     "group": "help",
     "question": "Where does the community talk?",
-    "answer": "Discord. There is a rules desk the designers read, and channels for squad lists and incursion logs.",
+    "answer": "Discord. There is a rules desk the designers read, and channels for squad lists and incursion logs. You can also rate and discuss the game on [BoardGameGeek](boardgamegeek).",
     "link": {
       "key": "discord",
       "label": "Join the Discord"
@@ -717,6 +717,9 @@
     "keywords": [
       "discord",
       "community",
+      "boardgamegeek",
+      "bgg",
+      "rating",
       "forum",
       "reddit",
       "facebook",

@@ -3,6 +3,7 @@
 import { computed, reactive } from 'vue';
 import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import BaseLink from '@/components/atoms/BaseLink.vue';
+import BggMark from '@/components/atoms/BggMark.vue';
 import JumpChip from '@/components/atoms/JumpChip.vue';
 import MonoLabel from '@/components/atoms/MonoLabel.vue';
 import TbdValue from '@/components/atoms/TbdValue.vue';
@@ -459,7 +460,13 @@ const factSheet = computed(() => [
 
     <p class="comm__meta">{{ t('footer.publishedBy') }} {{ game.publisher }}.</p>
 
-    <BandFoot :to="to('community', {}, { hash: '#discord' })" :label="t('community.team.exit')" />
+    <div class="comm__feedback">
+      <h3 class="comm__feedback-title">{{ t('community.team.feedback.title') }}</h3>
+      <p class="comm__feedback-body">
+        {{ t('community.team.feedback.body') }}
+        <BaseLink :link="outbound('boardgamegeek')" class="comm__feedback-link"><BggMark />{{ t('chrome.boardgamegeek') }}</BaseLink>
+      </p>
+    </div>
   </SectionBand>
 </template>
 
@@ -750,6 +757,33 @@ const factSheet = computed(() => [
   font-family: var(--font-display);
   font-size: var(--size-h3);
   font-weight: 700;
+}
+
+.comm__feedback {
+  margin-top: var(--space-8);
+}
+
+.comm__feedback-title {
+  font-size: 1.75rem;
+  line-height: 1.15;
+}
+
+.comm__feedback-body {
+  margin-top: var(--space-3);
+  color: var(--color-ink-soft);
+}
+
+/* Padding rather than a min-height: it gives the 44px target and leaves the link on its sentence's baseline. */
+.comm__feedback-link {
+  padding-block: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.comm__feedback-link svg {
+  display: inline-block;
+  margin-right: 0.35rem;
+  vertical-align: -0.125em;
 }
 
 .comm__meta {

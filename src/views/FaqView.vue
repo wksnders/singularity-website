@@ -21,7 +21,7 @@ import { useSlashFocus } from '@/composables/useSlashFocus';
 import { faqHeroArt } from '@/data/universe';
 import { assertFaqShape, faqEntries, faqGroups } from '@/site/faq';
 import { markHtml, matcher, segments } from '@/site/highlight';
-import { pictureSources, resolveLink, to } from '@/site/links';
+import { outbound, pictureSources, resolveLink, to } from '@/site/links';
 import type { FaqEntry } from '@/site/faq';
 import type { SectionEntry } from '@/site/sections';
 
@@ -240,7 +240,7 @@ const routing = [
         <UiButton variant="quiet" :to="to('rules')">
           {{ t('faq.empty.rules') }}
         </UiButton>
-        <UiButton variant="quiet" :to="to('community', {}, { hash: '#discord' })">
+        <UiButton variant="quiet" :link="outbound('discord')">
           {{ t('faq.stuck.discord') }}
         </UiButton>
         <UiButton variant="quiet" :to="to('community', {}, { hash: '#support' })">
@@ -327,7 +327,7 @@ const routing = [
       <h2 class="faq__stuck-title">{{ t('faq.stuck.title') }}</h2>
       <p class="faq__stuck-body">{{ t('faq.stuck.body') }}</p>
       <div class="l-row faq__stuck-row">
-        <UiButton variant="secondary" :to="to('community', {}, { hash: '#discord' })">
+        <UiButton variant="secondary" :link="outbound('discord')">
           {{ t('faq.stuck.discord') }}
         </UiButton>
         <UiButton variant="secondary" :to="to('community', {}, { hash: '#support' })">

@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import UiButton from '@/components/atoms/UiButton.vue';
 import GodRays from '@/components/molecules/GodRays.vue';
+import TriedItLine from '@/components/molecules/TriedItLine.vue';
 import { useScrollFrame } from '@/composables/useScrollFrame';
 import { viewHeight } from '@/composables/useMediaQuery';
 import { t } from '@/content';
@@ -104,6 +105,7 @@ useScrollFrame(() => [root.value], () => {
             {{ t(`incursion.calebrena.sendoff.face.${ai.id}`) }}
           </UiButton>
         </div>
+        <TriedItLine class="c-cal-sendoff__tried" />
       </div>
     </div>
   </section>
@@ -286,6 +288,11 @@ useScrollFrame(() => [root.value], () => {
   align-items: center;
   gap: var(--space-3);
   margin-top: var(--space-8);
+}
+
+.c-cal-sendoff__tried {
+  justify-content: center;
+  margin-top: var(--space-5);
 }
 
 @media (max-width: 47.99em) {

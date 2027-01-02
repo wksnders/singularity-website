@@ -8,6 +8,7 @@ import ContentCard from '@/components/molecules/ContentCard.vue';
 import ModesJump from '@/components/molecules/ModesJump.vue';
 import type { JumpLink } from '@/components/molecules/ModesJump.vue';
 import ScrollSpyRail from '@/components/molecules/ScrollSpyRail.vue';
+import TriedItLine from '@/components/molecules/TriedItLine.vue';
 import TryFreeCard from '@/components/molecules/TryFreeCard.vue';
 import LearnPracticeTurn from '@/components/organisms/LearnPracticeTurn.vue';
 import LearnReader from '@/components/organisms/LearnReader.vue';
@@ -187,6 +188,7 @@ const rulesHub = [
           <TryFreeCard route="tts" />
           <TryFreeCard route="printAndPlay" />
         </div>
+        <TriedItLine class="learn__tried" />
         <BandFoot v-if="!isHidden(to('story'))" :to="to('story', {}, { hash: '#chapters' })" :label="t('learn.try.exit')" />
         <BandFoot v-else :to="to('cards')" :label="t('learn.try.cardsExit')" />
       </div>
@@ -470,6 +472,10 @@ const rulesHub = [
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.625rem;
+}
+
+.learn__tried {
+  margin-top: var(--space-5);
 }
 
 .learn__note {

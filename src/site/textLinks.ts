@@ -22,6 +22,7 @@ const LINK_TARGETS: Record<string, LinkTarget> = {
   youtube: { link: () => outbound('youtube') },
   discord: { link: () => outbound('discord') },
   rulebook: { link: () => outbound('rulebook') },
+  boardgamegeek: { link: () => outbound('boardgamegeek') },
 };
 
 export type TextSegment = { text: string; link?: ResolvedLink; address?: boolean };

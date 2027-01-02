@@ -2,6 +2,7 @@
 import ArtFrame from '@/components/atoms/ArtFrame.vue';
 import UiButton from '@/components/atoms/UiButton.vue';
 import RitualCircle from '@/components/molecules/RitualCircle.vue';
+import TriedItLine from '@/components/molecules/TriedItLine.vue';
 import { t } from '@/content';
 import { game, pathsOfTerminus, rogueAIs } from '@/data/universe';
 import { outbound, pictureSources, to } from '@/site/links';
@@ -32,6 +33,7 @@ const others = rogueAIs.filter((ai) => ai.id !== props.aiId);
           {{ t('incursion.paths.sendoff.face', { name: ai.name }) }}
         </UiButton>
       </div>
+      <TriedItLine class="c-paths-sendoff__tried" />
     </div>
   </section>
 </template>
@@ -106,5 +108,10 @@ const others = rogueAIs.filter((ai) => ai.id !== props.aiId);
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-3);
+}
+
+.c-paths-sendoff__tried {
+  justify-content: center;
+  margin-top: calc(-1 * var(--space-3));
 }
 </style>

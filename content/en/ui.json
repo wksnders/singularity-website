@@ -254,8 +254,7 @@
       "badge": "While supplies last",
       "from": "From",
       "priceQualifier": "USD + shipping",
-      "cta": "Get it now",
-      "bgg": "See it on BoardGameGeek"
+      "cta": "Get it now"
     },
     "waysToPlay": {
       "title": "Two ways to play",
@@ -350,6 +349,10 @@
       },
       "copy": "Copy link for my computer",
       "copied": "Link copied. Open it on your computer.",
+      "bgg": {
+        "lead": "Tried it?",
+        "link": "Tell BoardGameGeek what you thought"
+      },
       "box": {
         "title": "Your server awaits",
         "placeholder": "[ core box render — 1:1 ]",
@@ -2023,7 +2026,10 @@
       "aiFaq": "Also in the FAQ →",
       "creditKicker": "How we credit",
       "credits": "This page names the people who built the game and the artists who drew it, including those who have since moved on to other things.",
-      "exit": "Come say hello in the Discord →"
+      "feedback": {
+        "title": "Enjoy the game we made?",
+        "body": "Share your feedback on"
+      }
     }
   },
   "ia": {

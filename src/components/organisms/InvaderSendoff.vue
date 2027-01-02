@@ -2,6 +2,7 @@
 import BinaryStrip from '@/components/atoms/BinaryStrip.vue';
 import UiButton from '@/components/atoms/UiButton.vue';
 import FractureBand from '@/components/molecules/FractureBand.vue';
+import TriedItLine from '@/components/molecules/TriedItLine.vue';
 import { t } from '@/content';
 import { game, invader, rogueAIs } from '@/data/universe';
 import { outbound, to } from '@/site/links';
@@ -27,6 +28,7 @@ const facts = [k('players', { players: game.incursionsPlayers }), t('incursion.h
           <UiButton variant="primary" :link="outbound('buy')">{{ t('chrome.buy') }}</UiButton>
           <UiButton v-for="ai in others" :key="ai.id" :to="to('incursion', { aiId: ai.id })">{{ k(`face.${ai.id}`) }}</UiButton>
         </div>
+        <TriedItLine class="c-inv-sendoff__tried" />
         <BinaryStrip class="c-inv-sendoff__binary" message="one" />
       </div>
     </div>
@@ -85,6 +87,10 @@ const facts = [k('players', { players: game.incursionsPlayers }), t('incursion.h
   flex-wrap: wrap;
   gap: 0.75rem 0.875rem;
   margin-top: 2.5rem;
+}
+
+.c-inv-sendoff__tried {
+  margin-top: var(--space-5);
 }
 
 .c-inv-sendoff__binary {
